@@ -124,15 +124,15 @@ def test_build_and_write():
         check('full text section', '# Claims ledger\n\nURL: https://machinebehavior.io/research/claims/\nDate: 2026-10-01\n'
                                    'Published: 2026-09-01\nMarkdown: https://machinebehavior.io/research/claims/index.html.md' in full, full[:600])
         check('full text page count', 'Pages: 2.' in full, full[:400])
-        check('full text names the licence (ADR-0055)', f'are under {b.LICENCE} ({b.LICENCE_URL}). Credit "{b.CREDIT}"' in full, full[:700])
+        check('full text names the licence (ADR-0055)', f'are under {b.LICENCE} ({b.LICENCE_URL}). Credit "{b.CREDIT}" with a link to the page used. {b.EXCEPT}' in full, full[:700])
         idx = json.loads((root / b.PASSAGES).read_text(encoding='utf-8'))
         check('index tokenizer', idx['tokenizer'] == b.TOKENIZER)
-        check('index names the licence (ADR-0055)', (idx.get('license'), idx.get('credit')) == (b.LICENCE_URL, b.CREDIT), idx.get('license'))
-        import mini_yaml  # the one source of the licence values is site/nav.yml; this script carries a copy
-        lic = mini_yaml.load_file(Path(__file__).resolve().parent.parent / 'site' / 'nav.yml')['site']['licence']
-        check('licence values match site/nav.yml', (lic['name'], lic['url'], lic['attribution']) == (b.LICENCE, b.LICENCE_URL, b.CREDIT), lic)
-        llms = (Path(__file__).resolve().parent.parent / 'llms.txt').read_text(encoding='utf-8')  # the hand-written third copy
-        check('llms.txt names the same licence and credit', b.LICENCE in llms and b.LICENCE_URL in llms and f'"{b.CREDIT}"' in llms)
+        check('index fields unchanged', sorted(idx) == ['bm25', 'generated', 'pages', 'passages', 'site', 'source', 'tokenizer'], sorted(idx))
+        # llms.txt is written by hand: its Licence section must name what site.licence in site/nav.yml names (ADR-0055)
+        llms = (Path(__file__).resolve().parent.parent / 'llms.txt').read_text(encoding='utf-8')
+        section = llms[llms.index('## Licence'):].split('\n## ', 1)[0] if '## Licence' in llms else ''
+        for name, value in (('name', b.LICENCE), ('url', b.LICENCE_URL), ('credit', f'"{b.CREDIT}"'), ('exception', b.EXCEPT)):
+            check(f'llms.txt Licence section has the {name} of site/nav.yml', value in section, section[:300])
         check('index pages', [p['u'] for p in idx['pages']] == [BASE + '/', BASE + '/research/claims/'], idx['pages'])
         check('passage length cap', all(len(p['x']) <= b.PASSAGE_MAX for p in idx['passages']),
               max(len(p['x']) for p in idx['passages']))

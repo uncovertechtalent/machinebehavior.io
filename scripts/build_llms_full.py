@@ -22,7 +22,7 @@ repository's .private-terms-allow, and exits 1 on a hit. The list stays on the o
 owner's dry run (conformity/README.md), never in CI; the gate's own scan skips files over 2 MB, and llms-full.txt is
 larger, so this scan reads every byte.
 
-Stdlib only. Run from the repo root:
+Stdlib and scripts/mini_yaml.py only. Run from the repo root:
     python3 scripts/build_llms_full.py [--root <site dir>] [--private-terms <file>] [--check-only]
 """
 import argparse, datetime, html, json, math, re, sys, unicodedata
@@ -32,16 +32,18 @@ from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
 sys.dont_write_bytecode = True  # no __pycache__ in the repository
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mini_yaml  # noqa: E402  site/nav.yml, for the licence of the site's own text
+
 ROOT = Path(__file__).resolve().parent.parent
 BASE = 'https://machinebehavior.io'
 TWIN = 'index.html.md'
 FULL = 'llms-full.txt'
 PASSAGES = 'llms-passages.json'
-# The licence of the site's own text (ADR-0051), named in every twin, in llms-full.txt and in the passage index (ADR-0055).
-# The same values as site.licence in site/nav.yml; scripts/test_build_llms_full.py compares the two.
-LICENCE = 'CC BY 4.0'
-LICENCE_URL = 'https://creativecommons.org/licenses/by/4.0/'
-CREDIT = 'Stefan Coetzee, machinebehavior.io'
+# The licence of the site's own text (ADR-0051), named in every twin and in llms-full.txt (ADR-0055). The wording has one
+# source, site.licence in site/nav.yml of this repository, whatever --root says: the footer of every page reads the same entry.
+_LIC = mini_yaml.load_file(ROOT / 'site' / 'nav.yml')['site']['licence']
+LICENCE, LICENCE_URL, CREDIT, EXCEPT = _LIC['name'], _LIC['url'], _LIC['attribution'], _LIC['except']
 TOKENIZER = 'nfkd-lower-alnum-v1'  # the server refuses an index whose tokenizer name it does not know
 PASSAGE_MAX = 1200
 
@@ -450,7 +452,7 @@ def build(root):
              f'in their harness, as markdown: one section per page with its URL and date. Cite the page URL. Index: '
              f'{BASE}/llms.txt. Each page also has a markdown twin at its URL plus {TWIN}.\n\n'
              f'Licence: the site\'s own text, images, and data files are under {LICENCE} ({LICENCE_URL}). Credit '
-             f'"{CREDIT}" with a link to the page used. Quotations from other works stay under their authors\' rights.\n\n'
+             f'"{CREDIT}" with a link to the page used. {EXCEPT}\n\n'
              f'Generated: {generated}. Pages: {len(pages)}.\n')
     files[FULL] = intro + '\n\n' + '\n---\n\n'.join(full)
 
@@ -468,8 +470,7 @@ def build(root):
             postings.setdefault(term, []).extend((pid, tf))
     lengths = [sum(c.values()) for c in docs]
     index = {
-        'generated': generated, 'site': BASE, 'source': 'machinebehavior.io, Stefan Coetzee',
-        'license': LICENCE_URL, 'credit': CREDIT, 'tokenizer': TOKENIZER,
+        'generated': generated, 'site': BASE, 'source': 'machinebehavior.io, Stefan Coetzee', 'tokenizer': TOKENIZER,
         'pages': [{k: p[k] for k in ('u', 't', 'd', 'p', 'm')} for p in pages],
         'passages': plist,
         'bm25': {'n': len(docs), 'avgdl': round(sum(lengths) / max(1, len(lengths)), 3), 'len': lengths,

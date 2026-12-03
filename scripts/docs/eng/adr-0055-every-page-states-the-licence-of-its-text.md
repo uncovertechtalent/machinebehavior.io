@@ -26,13 +26,13 @@ A reader who arrives at a page cannot learn the terms from it, and neither can a
 
 **The same licence for machines.** The managed head block of every page carries `<link rel="license">` with the URL of the deed. The JSON-LD of every page names it as `license` on the page and on the site. A page about a piece of software keeps the software's own licence on its SoftwareSourceCode node.
 
-**The model-facing files.** `llms.txt` has a section named Licence near its top. `llms-full.txt` names the licence in its opening lines, each markdown twin names it in its front matter, and the passage index carries it as a field. `scripts/build_llms_full.py` holds a copy of the values and `llms.txt` a hand-written one; the test of `scripts/build_llms_full.py` compares its copy with `site/nav.yml` and checks that `llms.txt` names the same licence and credit.
+**The model-facing files.** `llms.txt` has a section named Licence near its top. `llms-full.txt` names the licence in its opening lines, and each markdown twin names it in its front matter. `scripts/build_llms_full.py` reads the same entry of `site/nav.yml` as the footer. `llms.txt` is written by hand, so its section is a copy; the test of `scripts/build_llms_full.py` checks that the section carries the name, the URL, the attribution form, and the sentence on quotations of that entry. The passage index is unchanged.
 
 **What stays as it is.** The terms are those of ADR-0051, and `LICENSE-CONTENT` holds them. Quotations from other works stay under the rights of their authors; the footer line says so and does not relicense them.
 
 ## Consequences
 
-Every page states its terms where a reader, a crawler, and a model look for them. The footer grows by one line, so this change touches every page file once. A page generated outside this repository gets the line when the deploy job applies the chrome. A change of the licence or of the attribution form is one edit each in `site/nav.yml`, `scripts/build_llms_full.py`, and `llms.txt`, and a rebuild; the test fails when the three disagree.
+Every page states its terms where a reader, a crawler, and a model look for them. The footer grows by one line, so this change touches every page file once. A page generated outside this repository gets the line when the deploy job applies the chrome. A change of the licence or of the attribution form is one edit in `site/nav.yml`, the same edit in the section of `llms.txt`, and a rebuild; the test fails when the two disagree.
 
 ## What this changes in ADR-0051
 

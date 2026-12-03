@@ -6,7 +6,7 @@ Model behavior is what the model does. Machine behavior is what the whole assemb
 
 ## Licence
 
-The site's own text, images, and data files are under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/. Credit "Stefan Coetzee, machinebehavior.io" with a link to the page used. Quotations from other works stay under their authors' rights. The code of the site is under the MIT licence. The two licence files: https://github.com/uncovertechtalent/machinebehavior.io/blob/main/LICENSE-CONTENT and https://github.com/uncovertechtalent/machinebehavior.io/blob/main/LICENSE
+The site's own text, images, and data files are under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/. Credit "Stefan Coetzee, machinebehavior.io" with a link to the page used. Quotations from other works keep their authors' rights. The code of the site is under the MIT licence. The two licence files: https://github.com/uncovertechtalent/machinebehavior.io/blob/main/LICENSE-CONTENT and https://github.com/uncovertechtalent/machinebehavior.io/blob/main/LICENSE
 
 ## Full text
 
