@@ -355,6 +355,7 @@ class LicenceOnEveryPage(unittest.TestCase):
         self.assertEqual(self.lic['url'], 'https://creativecommons.org/licenses/by/4.0/')
         self.assertEqual(self.lic['attribution'], 'Stefan Coetzee, machinebehavior.io')
         self.assertIn('Quotations from other works', self.lic['except'])
+        self.assertIn('model output keeps any terms its provider sets', self.lic['except'])
 
     def test_footer_line(self):
         for page in (self.page, self.not_found):

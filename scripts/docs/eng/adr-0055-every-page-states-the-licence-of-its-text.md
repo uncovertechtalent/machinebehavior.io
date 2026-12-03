@@ -22,13 +22,13 @@ A reader who arrives at a page cannot learn the terms from it, and neither can a
 
 ## Decision
 
-**A licence line in the footer of every page.** `scripts/site_chrome.py` writes it into the managed footer block: the licence of the text, images, and data files with a link to the deed that carries `rel="license"`, the attribution form, the sentence that quotations from other works keep their authors' rights, and the licence of the code with a link to `LICENSE`. The wording comes from one place, the entry `licence` under `site` in `site/nav.yml`.
+**A licence line in the footer of every page.** `scripts/site_chrome.py` writes it into the managed footer block: the licence of the text, images, and data files with a link to the deed that carries `rel="license"`, the attribution form, a sentence on what the licence cannot cover, and the licence of the code with a link to `LICENSE`. That sentence names two things: quotations from other works, which keep their authors' rights, and model output, which keeps any terms its provider sets. The second follows the data folder of experiment 06, whose README says that 46 records made through a hosted API carry the provider's limit on training competing models and that CC BY 4.0 cannot remove it. The wording comes from one place, the entry `licence` under `site` in `site/nav.yml`.
 
 **The same licence for machines.** The managed head block of every page carries `<link rel="license">` with the URL of the deed. The JSON-LD of every page names it as `license` on the page and on the site. A page about a piece of software keeps the software's own licence on its SoftwareSourceCode node.
 
 **The model-facing files.** `llms.txt` has a section named Licence near its top. `llms-full.txt` names the licence in its opening lines, and each markdown twin names it in its front matter. `scripts/build_llms_full.py` reads the same entry of `site/nav.yml` as the footer. `llms.txt` is written by hand, so its section is a copy; the test of `scripts/build_llms_full.py` checks that the section carries the name, the URL, the attribution form, and the sentence on quotations of that entry. The passage index is unchanged.
 
-**What stays as it is.** The terms are those of ADR-0051, and `LICENSE-CONTENT` holds them. Quotations from other works stay under the rights of their authors; the footer line says so and does not relicense them.
+**What stays as it is.** The terms are those of ADR-0051, and `LICENSE-CONTENT` holds them. Quotations from other works stay under the rights of their authors, and a provider's terms on model output stay attached to that output; the footer line says so and relicenses neither. The data folder of experiment 06 keeps its own attribution form, which adds the experiment's name.
 
 ## Consequences
 

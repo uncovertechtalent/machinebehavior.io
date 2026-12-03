@@ -48,8 +48,9 @@ site:
     name: CC BY 4.0
     url: https://creativecommons.org/licenses/by/4.0/
     attribution: Stefan Coetzee, machinebehavior.io
-    # what the licence leaves out (LICENSE-CONTENT, ADR-0051), said in the footer line too
-    except: Quotations from other works keep their authors' rights.
+    # what the licence cannot cover, said in the footer line too: quotations (LICENSE-CONTENT, ADR-0051), and the terms a
+    # provider sets on model output, such as those the data folder of experiment 06 names for 46 records (ADR-0055)
+    except: Quotations from other works keep their authors' rights, and model output keeps any terms its provider sets.
     code: MIT
   # The author of every page, in the JSON-LD of every page (scripts/site_chrome.py page_ld, ADR-0027)
   person:
