@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tests for scripts/build_llms_full.py: the HTML to markdown pass, the twins, llms-full.txt, the passage index, and the
-private-terms scan, on small sites built in a temporary folder. The term lists here are made up. Stdlib only.
+private-terms scan, on small sites built in a temporary folder, and the licence named in each of them (ADR-0055). The term lists here are made up. Stdlib only.
 
     python3 scripts/test_build_llms_full.py
 
@@ -116,6 +116,7 @@ def test_build_and_write():
         check('twin front matter', twin.startswith('---\nurl: https://machinebehavior.io/research/claims/\ntitle: "Claims ledger"\n'
                                                    'date: 2026-10-01\npublished: 2026-09-01\n'
                                                    'description: "Every claim with \\"receipts\\"."\n'), twin[:300])
+        check('twin names the licence (ADR-0055)', f'\nlicense: {b.LICENCE} ({b.LICENCE_URL})\n---\n' in twin, twin[:400])
         check('twin has one title heading', twin.count('# Claims ledger') == 1, twin[:400])
         check('home twin path', (root / b.TWIN).is_file())
         check('noindex page skipped', not (root / 'hidden' / b.TWIN).exists())
@@ -123,8 +124,13 @@ def test_build_and_write():
         check('full text section', '# Claims ledger\n\nURL: https://machinebehavior.io/research/claims/\nDate: 2026-10-01\n'
                                    'Published: 2026-09-01\nMarkdown: https://machinebehavior.io/research/claims/index.html.md' in full, full[:600])
         check('full text page count', 'Pages: 2.' in full, full[:400])
+        check('full text names the licence (ADR-0055)', f'are under {b.LICENCE} ({b.LICENCE_URL}). Credit "{b.CREDIT}"' in full, full[:700])
         idx = json.loads((root / b.PASSAGES).read_text(encoding='utf-8'))
         check('index tokenizer', idx['tokenizer'] == b.TOKENIZER)
+        check('index names the licence (ADR-0055)', (idx.get('license'), idx.get('credit')) == (b.LICENCE_URL, b.CREDIT), idx.get('license'))
+        import mini_yaml  # the one source of the licence values is site/nav.yml; this script carries a copy
+        lic = mini_yaml.load_file(Path(__file__).resolve().parent.parent / 'site' / 'nav.yml')['site']['licence']
+        check('licence values match site/nav.yml', (lic['name'], lic['url'], lic['attribution']) == (b.LICENCE, b.LICENCE_URL, b.CREDIT), lic)
         check('index pages', [p['u'] for p in idx['pages']] == [BASE + '/', BASE + '/research/claims/'], idx['pages'])
         check('passage length cap', all(len(p['x']) <= b.PASSAGE_MAX for p in idx['passages']),
               max(len(p['x']) for p in idx['passages']))

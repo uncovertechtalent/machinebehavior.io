@@ -37,6 +37,11 @@ BASE = 'https://machinebehavior.io'
 TWIN = 'index.html.md'
 FULL = 'llms-full.txt'
 PASSAGES = 'llms-passages.json'
+# The licence of the site's own text (ADR-0051), named in every twin, in llms-full.txt and in the passage index (ADR-0055).
+# The same values as site.licence in site/nav.yml; scripts/test_build_llms_full.py compares the two.
+LICENCE = 'CC BY 4.0'
+LICENCE_URL = 'https://creativecommons.org/licenses/by/4.0/'
+CREDIT = 'Stefan Coetzee, machinebehavior.io'
 TOKENIZER = 'nfkd-lower-alnum-v1'  # the server refuses an index whose tokenizer name it does not know
 PASSAGE_MAX = 1200
 
@@ -427,7 +432,7 @@ def build(root):
             front.append(f'published: {published}')
         if desc:
             front.append(f'description: {yaml_str(desc)}')
-        front += ['source: machinebehavior.io, Stefan Coetzee', '---', '']
+        front += ['source: machinebehavior.io, Stefan Coetzee', f'license: {LICENCE} ({LICENCE_URL})', '---', '']
         body = f'# {title}\n\n{md}\n' if md else f'# {title}\n'
         files[str(twin_path(root, url).relative_to(root))] = '\n'.join(front) + body
         head = [f'# {title}', '', f'URL: {url}']
@@ -444,6 +449,8 @@ def build(root):
              f'> Every public page of {BASE}, a research program by Stefan Coetzee on the behavior of language models '
              f'in their harness, as markdown: one section per page with its URL and date. Cite the page URL. Index: '
              f'{BASE}/llms.txt. Each page also has a markdown twin at its URL plus {TWIN}.\n\n'
+             f'Licence: the site\'s own text, images, and data files are under {LICENCE} ({LICENCE_URL}). Credit '
+             f'"{CREDIT}" with a link to the page used. Quotations from other works stay under their authors\' rights.\n\n'
              f'Generated: {generated}. Pages: {len(pages)}.\n')
     files[FULL] = intro + '\n\n' + '\n---\n\n'.join(full)
 
@@ -461,7 +468,8 @@ def build(root):
             postings.setdefault(term, []).extend((pid, tf))
     lengths = [sum(c.values()) for c in docs]
     index = {
-        'generated': generated, 'site': BASE, 'source': 'machinebehavior.io, Stefan Coetzee', 'tokenizer': TOKENIZER,
+        'generated': generated, 'site': BASE, 'source': 'machinebehavior.io, Stefan Coetzee',
+        'license': LICENCE_URL, 'credit': CREDIT, 'tokenizer': TOKENIZER,
         'pages': [{k: p[k] for k in ('u', 't', 'd', 'p', 'm')} for p in pages],
         'passages': plist,
         'bm25': {'n': len(docs), 'avgdl': round(sum(lengths) / max(1, len(lengths)), 3), 'len': lengths,

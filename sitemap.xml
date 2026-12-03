@@ -109,8 +109,8 @@
   <url><loc>https://machinebehavior.io/privacy/</loc><lastmod>2026-10-19</lastmod></url>
   <url><loc>https://machinebehavior.io/press/</loc><lastmod>2026-11-03</lastmod></url>
   <!-- docs:begin (scripts/build_docs.py) -->
-  <url><loc>https://machinebehavior.io/inside/docs/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://machinebehavior.io/inside/docs/health/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/health/</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/</loc><lastmod>2026-10-25</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/access-model/</loc><lastmod>2026-10-09</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/add-a-page/</loc><lastmod>2026-10-27</lastmod></url>
@@ -168,6 +168,7 @@
   <url><loc>https://machinebehavior.io/inside/docs/eng/adr-0052-requests-through-one-issue-form-per-seat/</loc><lastmod>2026-11-03</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/adr-0053-chief-marketing-officer-seat/</loc><lastmod>2026-11-03</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/adr-0054-approval-on-the-final-head/</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/eng/adr-0055-every-page-states-the-licence-of-its-text/</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/agents/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/board/</loc><lastmod>2026-11-07</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/changelog/</loc><lastmod>2026-10-09</lastmod></url>

@@ -4,6 +4,10 @@
 
 Model behavior is what the model does. Machine behavior is what the whole assembly does: model plus harness (instruction files, hooks, tools, memory). The program studies the assembly.
 
+## Licence
+
+The site's own text, images, and data files are under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/. Credit "Stefan Coetzee, machinebehavior.io" with a link to the page used. Quotations from other works stay under their authors' rights. The code of the site is under the MIT licence. The two licence files: https://github.com/uncovertechtalent/machinebehavior.io/blob/main/LICENSE-CONTENT and https://github.com/uncovertechtalent/machinebehavior.io/blob/main/LICENSE
+
 ## Full text
 
 - [Full text of machinebehavior.io](https://machinebehavior.io/llms-full.txt): every public page of the site as markdown in one file, each page with its URL and date, rebuilt at each deploy
@@ -120,7 +124,7 @@ Stefan Coetzee: site reliability engineer (30 years), founder of r/Leathercraft 
 
 ## Inside docs
 
-The documentation tree at https://machinebehavior.io/inside/docs/ (427 pages). Search index: https://machinebehavior.io/inside/docs/search.json (docs only; the site-wide index is https://machinebehavior.io/inside/search.json). Pages from the knowledge vault (SRE Handbook, Standards and Compliance) are labelled as not reviewed against their sources. Owner, review date and type per page, and the pages past review: https://machinebehavior.io/inside/docs/health/.
+The documentation tree at https://machinebehavior.io/inside/docs/ (428 pages). Search index: https://machinebehavior.io/inside/docs/search.json (docs only; the site-wide index is https://machinebehavior.io/inside/search.json). Pages from the knowledge vault (SRE Handbook, Standards and Compliance) are labelled as not reviewed against their sources. Owner, review date and type per page, and the pages past review: https://machinebehavior.io/inside/docs/health/.
 
 ### Engineering
 
@@ -181,6 +185,7 @@ The documentation tree at https://machinebehavior.io/inside/docs/ (427 pages). S
 - [ADR-0052: Requests to the house come in through one issue form per seat](https://machinebehavior.io/inside/docs/eng/adr-0052-requests-through-one-issue-form-per-seat/)
 - [ADR-0053: A chief marketing officer seat owns reach, and public relations is one press page](https://machinebehavior.io/inside/docs/eng/adr-0053-chief-marketing-officer-seat/)
 - [ADR-0054: Stefan Coetzee approves on the final head, and the agent account pushes and merges](https://machinebehavior.io/inside/docs/eng/adr-0054-approval-on-the-final-head/)
+- [ADR-0055: Every page states the licence of its text](https://machinebehavior.io/inside/docs/eng/adr-0055-every-page-states-the-licence-of-its-text/)
 - [Agents in this repository](https://machinebehavior.io/inside/docs/eng/agents/)
 - [Ticket board](https://machinebehavior.io/inside/docs/eng/board/)
 - [Changelog](https://machinebehavior.io/inside/docs/eng/changelog/)
