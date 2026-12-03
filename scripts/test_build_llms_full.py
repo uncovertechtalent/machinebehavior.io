@@ -131,6 +131,8 @@ def test_build_and_write():
         import mini_yaml  # the one source of the licence values is site/nav.yml; this script carries a copy
         lic = mini_yaml.load_file(Path(__file__).resolve().parent.parent / 'site' / 'nav.yml')['site']['licence']
         check('licence values match site/nav.yml', (lic['name'], lic['url'], lic['attribution']) == (b.LICENCE, b.LICENCE_URL, b.CREDIT), lic)
+        llms = (Path(__file__).resolve().parent.parent / 'llms.txt').read_text(encoding='utf-8')  # the hand-written third copy
+        check('llms.txt names the same licence and credit', b.LICENCE in llms and b.LICENCE_URL in llms and f'"{b.CREDIT}"' in llms)
         check('index pages', [p['u'] for p in idx['pages']] == [BASE + '/', BASE + '/research/claims/'], idx['pages'])
         check('passage length cap', all(len(p['x']) <= b.PASSAGE_MAX for p in idx['passages']),
               max(len(p['x']) for p in idx['passages']))

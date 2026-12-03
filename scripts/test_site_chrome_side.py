@@ -354,12 +354,14 @@ class LicenceOnEveryPage(unittest.TestCase):
         self.assertEqual((self.lic['name'], self.lic['code']), ('CC BY 4.0', 'MIT'))
         self.assertEqual(self.lic['url'], 'https://creativecommons.org/licenses/by/4.0/')
         self.assertEqual(self.lic['attribution'], 'Stefan Coetzee, machinebehavior.io')
+        self.assertIn('Quotations from other works', self.lic['except'])
 
     def test_footer_line(self):
         for page in (self.page, self.not_found):
             foot = page[page.index('<footer class="mb-foot">'):page.index('</footer>')]
             self.assertIn(f'<a rel="license" href="{self.lic["url"]}">{self.lic["name"]}</a>', foot)
             self.assertIn(f'credit "{self.lic["attribution"]}" with a link to the page', foot)
+            self.assertIn(site_chrome.esc(self.lic['except']), foot)  # the line says what the licence leaves out
             self.assertIn(f'<a href="{self.t.repo}/blob/main/LICENSE">MIT</a>', foot)
             self.assertEqual(page.count('class="mb-foot-licence"'), 1)
 

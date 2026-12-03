@@ -513,7 +513,7 @@ def foot(t, url, src, title):
     if t.licence:  # the terms of the page's own text, for a reader and, through rel="license", for a machine (ADR-0055)
         lic = t.licence
         licence = (f'<p class="mb-foot-licence">Text, images, and data: <a rel="license" href="{esc(lic["url"])}">{esc(lic["name"])}</a>, '
-                   f'credit "{esc(lic["attribution"])}" with a link to the page. '
+                   f'credit "{esc(lic["attribution"])}" with a link to the page. {esc(lic["except"])} '
                    f'Code: <a href="{t.repo}/blob/main/LICENSE">{esc(lic["code"])}</a>.</p>')
     return ('<footer class="mb-foot"><div class="mb-foot-in">'
             f'<p class="mb-foot-site"><a href="/"><span aria-hidden="true">🛋️</span> {esc(t.site["name"])}</a> · {esc(t.site["owner"])}</p>'

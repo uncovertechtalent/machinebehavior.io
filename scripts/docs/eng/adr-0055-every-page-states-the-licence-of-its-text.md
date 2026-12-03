@@ -22,17 +22,17 @@ A reader who arrives at a page cannot learn the terms from it, and neither can a
 
 ## Decision
 
-**A licence line in the footer of every page.** `scripts/site_chrome.py` writes it into the managed footer block: the licence of the text, images, and data files with a link to the deed that carries `rel="license"`, the attribution form, and the licence of the code with a link to `LICENSE`. The wording comes from one place, the entry `licence` under `site` in `site/nav.yml`.
+**A licence line in the footer of every page.** `scripts/site_chrome.py` writes it into the managed footer block: the licence of the text, images, and data files with a link to the deed that carries `rel="license"`, the attribution form, the sentence that quotations from other works keep their authors' rights, and the licence of the code with a link to `LICENSE`. The wording comes from one place, the entry `licence` under `site` in `site/nav.yml`.
 
 **The same licence for machines.** The managed head block of every page carries `<link rel="license">` with the URL of the deed. The JSON-LD of every page names it as `license` on the page and on the site. A page about a piece of software keeps the software's own licence on its SoftwareSourceCode node.
 
-**The model-facing files.** `llms.txt` has a section named Licence near its top. `llms-full.txt` names the licence in its opening lines, each markdown twin names it in its front matter, and the passage index carries it as a field. `scripts/build_llms_full.py` holds a copy of the values, and its test compares the copy with `site/nav.yml`.
+**The model-facing files.** `llms.txt` has a section named Licence near its top. `llms-full.txt` names the licence in its opening lines, each markdown twin names it in its front matter, and the passage index carries it as a field. `scripts/build_llms_full.py` holds a copy of the values and `llms.txt` a hand-written one; the test of `scripts/build_llms_full.py` compares its copy with `site/nav.yml` and checks that `llms.txt` names the same licence and credit.
 
-**What stays as it is.** The terms are those of ADR-0051, and `LICENSE-CONTENT` holds them. Quotations from other works stay under the rights of their authors; the footer line does not relicense them.
+**What stays as it is.** The terms are those of ADR-0051, and `LICENSE-CONTENT` holds them. Quotations from other works stay under the rights of their authors; the footer line says so and does not relicense them.
 
 ## Consequences
 
-Every page states its terms where a reader, a crawler, and a model look for them. The footer grows by one line, so this change touches every page file once. A page generated outside this repository gets the line when the deploy job applies the chrome. A change of the licence or of the attribution form is one edit in `site/nav.yml`, one in `scripts/build_llms_full.py`, and a rebuild.
+Every page states its terms where a reader, a crawler, and a model look for them. The footer grows by one line, so this change touches every page file once. A page generated outside this repository gets the line when the deploy job applies the chrome. A change of the licence or of the attribution form is one edit each in `site/nav.yml`, `scripts/build_llms_full.py`, and `llms.txt`, and a rebuild; the test fails when the three disagree.
 
 ## What this changes in ADR-0051
 

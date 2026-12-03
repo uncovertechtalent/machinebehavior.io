@@ -47,6 +47,8 @@ site:
     name: CC BY 4.0
     url: https://creativecommons.org/licenses/by/4.0/
     attribution: Stefan Coetzee, machinebehavior.io
+    # what the licence leaves out (LICENSE-CONTENT, ADR-0051), said in the footer line too
+    except: Quotations from other works keep their authors' rights.
     code: MIT
   # The author of every page, in the JSON-LD of every page (scripts/site_chrome.py page_ld, ADR-0027)
   person:
