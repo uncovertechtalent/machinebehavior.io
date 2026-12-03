@@ -89,7 +89,7 @@ class Tree:
         self.base = self.site['base'].rstrip('/')
         self.repo = self.site['repo'].rstrip('/')
         self.legal = cfg.get('legal') or []
-        self.licence = self.site.get('licence') or {}  # the licence of the site's own text, on every page (ADR-0055)
+        self.licence = self.site['licence']  # required: every page states the licence of the site's own text (ADR-0055)
         self.bar = cfg.get('bar') or {}
         self.sections, self.by_url = [], {}
         self.home = None
@@ -509,12 +509,10 @@ def foot(t, url, src, title):
     legal = ''
     if t.legal:
         legal = '<nav class="mb-foot-legal" aria-label="Legal">' + ''.join(f'<a href="{esc(l["url"])}">{esc(l["title"])}</a>' for l in t.legal) + '</nav>'
-    licence = ''
-    if t.licence:  # the terms of the page's own text, for a reader and, through rel="license", for a machine (ADR-0055)
-        lic = t.licence
-        licence = (f'<p class="mb-foot-licence">Text, images, and data: <a rel="license" href="{esc(lic["url"])}">{esc(lic["name"])}</a>, '
-                   f'credit "{esc(lic["attribution"])}" with a link to the page. {esc(lic["except"])} '
-                   f'Code: <a href="{t.repo}/blob/main/LICENSE">{esc(lic["code"])}</a>.</p>')
+    lic = t.licence  # the terms of the page's own text, for a reader and, through rel="license", for a machine (ADR-0055)
+    licence = (f'<p class="mb-foot-licence">Text, images, and data: <a rel="license" href="{esc(lic["url"])}">{esc(lic["name"])}</a>, '
+               f'credit "{esc(lic["attribution"])}" with a link to the page. {esc(lic["except"])} '
+               f'Code: <a href="{t.repo}/blob/main/LICENSE">{esc(lic["code"])}</a>.</p>')
     return ('<footer class="mb-foot"><div class="mb-foot-in">'
             f'<p class="mb-foot-site"><a href="/"><span aria-hidden="true">🛋️</span> {esc(t.site["name"])}</a> · {esc(t.site["owner"])}</p>'
             '<p class="mb-foot-conf"><span class="conf mono" data-conformity>conformity: <a class="mono" href="/conformity/">latest run</a></span>'
@@ -582,8 +580,7 @@ def page_ld(t, node, trail, url, src, layout):
     page = {'@type': kind, '@id': base + url + '#page', 'url': base + url, 'name': title, 'inLanguage': 'en',
             'isPartOf': {'@id': site_id}, 'breadcrumb': {'@id': base + url + '#breadcrumb'},
             'author': {'@id': person_id}, 'publisher': {'@id': person_id}}
-    if t.licence:  # the site's own text is under this licence (ADR-0051), named on the page and on the site (ADR-0055)
-        website['license'] = page['license'] = t.licence['url']
+    website['license'] = page['license'] = t.licence['url']  # the site's own text (ADR-0051), on the page and the site (ADR-0055)
     if kind in ('Article', 'TechArticle'):
         page['headline'] = title[:110]
         # breadcrumb belongs to WebPage: an article names the web page it is the main entity of, and that page has the trail
@@ -632,7 +629,7 @@ def page_ld(t, node, trail, url, src, layout):
 def head(t, trail, has_fonts, ld=''):
     css = '' if has_fonts else '<link rel="stylesheet" href="/fonts/fonts.css">'
     css += '<link rel="stylesheet" href="/design/tokens.css"><link rel="stylesheet" href="/design/chrome.css"><link rel="stylesheet" href="/design/components.css">'
-    licence = f'<link rel="license" href="{esc(t.licence["url"])}">' if t.licence else ''  # ADR-0055
+    licence = f'<link rel="license" href="{esc(t.licence["url"])}">'  # ADR-0055
     return css + licence + crumbs_ld(t, trail) + ld
 
 

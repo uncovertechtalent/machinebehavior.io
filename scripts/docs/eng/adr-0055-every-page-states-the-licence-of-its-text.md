@@ -28,7 +28,9 @@ A reader who arrives at a page cannot learn the terms from it, and neither can a
 
 **The model-facing files.** `llms.txt` has a section named Licence near its top. `llms-full.txt` names the licence in its opening lines, and each markdown twin names it in its front matter. `scripts/build_llms_full.py` reads the same entry of `site/nav.yml` as the footer. `llms.txt` is written by hand, so its section is a copy; the test of `scripts/build_llms_full.py` checks that the section carries the name, the URL, the attribution form, and the sentence on quotations of that entry. The passage index is unchanged.
 
-**What stays as it is.** The terms are those of ADR-0051, and `LICENSE-CONTENT` holds them. Quotations from other works stay under the rights of their authors, and a provider's terms on model output stay attached to that output; the footer line says so and relicenses neither. The data folder of experiment 06 keeps its own attribution form, which adds the experiment's name.
+**The licence file names the same limit.** The paragraph of `LICENSE-CONTENT` that lists what is not covered, and the Licence section of `README.md`, gain the sentence on a provider's terms, so the footer says nothing that the licence file leaves out. The test checks both files.
+
+**What stays as it is.** The licence and the attribution form are those of ADR-0051, and `LICENSE-CONTENT` holds them. Quotations from other works stay under the rights of their authors, and a provider's terms on model output stay attached to that output; the footer line says so and relicenses neither. The data folder of experiment 06 keeps its own attribution form, which adds the experiment's name and applies to the files of that folder.
 
 ## Consequences
 
@@ -36,4 +38,4 @@ Every page states its terms where a reader, a crawler, and a model look for them
 
 ## What this changes in ADR-0051
 
-The sentence of ADR-0051 that leaves the page footer unchanged no longer holds. Its decision on the two licences stands.
+The sentence of ADR-0051 that leaves the page footer unchanged no longer holds, and its list of what the licence does not cover gains the provider's terms on model output. Its decision on the two licences stands.

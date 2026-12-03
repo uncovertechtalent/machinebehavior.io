@@ -43,7 +43,7 @@ site:
   # The licence of the site's own text, images, and data files, stated on every page: the footer line, <link rel="license">
   # in the head, and `license` in the JSON-LD (scripts/site_chrome.py foot(), head(), page_ld(); ADR-0051, ADR-0055).
   # scripts/build_llms_full.py reads this entry for llms-full.txt and the markdown twins; llms.txt holds a hand-written copy,
-  # which scripts/test_build_llms_full.py checks against this entry.
+  # which scripts/test_build_llms_full.py checks against this entry. The entry is required: both scripts stop without it.
   licence:
     name: CC BY 4.0
     url: https://creativecommons.org/licenses/by/4.0/

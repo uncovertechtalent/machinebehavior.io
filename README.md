@@ -26,4 +26,4 @@ python3 .github/actions/conformity/run.py --root . --config conformity/site-tier
 
 ## Licence
 
-Code: [MIT](LICENSE). The site's own text, images, and data files: [CC BY 4.0](LICENSE-CONTENT), attribution "Stefan Coetzee, machinebehavior.io" with a link to the page used. Quotations from other works stay under their authors' rights (ADR-0051).
+Code: [MIT](LICENSE). The site's own text, images, and data files: [CC BY 4.0](LICENSE-CONTENT), attribution "Stefan Coetzee, machinebehavior.io" with a link to the page used. Quotations from other works stay under their authors' rights (ADR-0051), and model output keeps any terms its provider sets (ADR-0055).

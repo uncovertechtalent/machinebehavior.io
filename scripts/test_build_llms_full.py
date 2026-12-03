@@ -133,6 +133,12 @@ def test_build_and_write():
         section = llms[llms.index('## Licence'):].split('\n## ', 1)[0] if '## Licence' in llms else ''
         for name, value in (('name', b.LICENCE), ('url', b.LICENCE_URL), ('credit', f'"{b.CREDIT}"'), ('exception', b.EXCEPT)):
             check(f'llms.txt Licence section has the {name} of site/nav.yml', value in section, section[:300])
+        repo = Path(__file__).resolve().parent.parent  # the two files that hold the terms name the same limits as the footer
+        terms = ' '.join((repo / 'LICENSE-CONTENT').read_text(encoding='utf-8').split('The full text of the licence follows')[0].split())
+        check('LICENSE-CONTENT names quotations and provider terms as not covered',
+              'quotations from other works' in terms and 'terms a model provider sets on its output' in terms, terms[:500])
+        readme = (repo / 'README.md').read_text(encoding='utf-8')
+        check('README Licence section names provider terms', 'model output keeps any terms its provider sets' in readme)
         check('index pages', [p['u'] for p in idx['pages']] == [BASE + '/', BASE + '/research/claims/'], idx['pages'])
         check('passage length cap', all(len(p['x']) <= b.PASSAGE_MAX for p in idx['passages']),
               max(len(p['x']) for p in idx['passages']))
