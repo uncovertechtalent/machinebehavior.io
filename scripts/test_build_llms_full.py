@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tests for scripts/build_llms_full.py: the HTML to markdown pass, the twins, llms-full.txt, the passage index, and the
-private-terms scan, on small sites built in a temporary folder. The term lists here are made up. Stdlib only.
+private-terms scan, on small sites built in a temporary folder, and the licence named in each of them (ADR-0055). The term lists here are made up. Stdlib only.
 
     python3 scripts/test_build_llms_full.py
 
@@ -116,6 +116,7 @@ def test_build_and_write():
         check('twin front matter', twin.startswith('---\nurl: https://machinebehavior.io/research/claims/\ntitle: "Claims ledger"\n'
                                                    'date: 2026-10-01\npublished: 2026-09-01\n'
                                                    'description: "Every claim with \\"receipts\\"."\n'), twin[:300])
+        check('twin names the licence (ADR-0055)', f'\nlicense: {b.LICENCE} ({b.LICENCE_URL})\n---\n' in twin, twin[:400])
         check('twin has one title heading', twin.count('# Claims ledger') == 1, twin[:400])
         check('home twin path', (root / b.TWIN).is_file())
         check('noindex page skipped', not (root / 'hidden' / b.TWIN).exists())
@@ -123,8 +124,21 @@ def test_build_and_write():
         check('full text section', '# Claims ledger\n\nURL: https://machinebehavior.io/research/claims/\nDate: 2026-10-01\n'
                                    'Published: 2026-09-01\nMarkdown: https://machinebehavior.io/research/claims/index.html.md' in full, full[:600])
         check('full text page count', 'Pages: 2.' in full, full[:400])
+        check('full text names the licence (ADR-0055)', f'are under {b.LICENCE} ({b.LICENCE_URL}). Credit "{b.CREDIT}" with a link to the page used. {b.EXCEPT}' in full, full[:700])
         idx = json.loads((root / b.PASSAGES).read_text(encoding='utf-8'))
         check('index tokenizer', idx['tokenizer'] == b.TOKENIZER)
+        check('index fields unchanged', sorted(idx) == ['bm25', 'generated', 'pages', 'passages', 'site', 'source', 'tokenizer'], sorted(idx))
+        # llms.txt is written by hand: its Licence section must name what site.licence in site/nav.yml names (ADR-0055)
+        llms = (Path(__file__).resolve().parent.parent / 'llms.txt').read_text(encoding='utf-8')
+        section = llms[llms.index('## Licence'):].split('\n## ', 1)[0] if '## Licence' in llms else ''
+        for name, value in (('name', b.LICENCE), ('url', b.LICENCE_URL), ('credit', f'"{b.CREDIT}"'), ('exception', b.EXCEPT)):
+            check(f'llms.txt Licence section has the {name} of site/nav.yml', value in section, section[:300])
+        repo = Path(__file__).resolve().parent.parent  # the two files that hold the terms name the same limits as the footer
+        terms = ' '.join((repo / 'LICENSE-CONTENT').read_text(encoding='utf-8').split('The full text of the licence follows')[0].split())
+        check('LICENSE-CONTENT names quotations and provider terms as not covered',
+              'quotations from other works' in terms and 'terms a model provider sets on its output' in terms, terms[:500])
+        readme = (repo / 'README.md').read_text(encoding='utf-8')
+        check('README Licence section names provider terms', 'model output keeps any terms its provider sets' in readme)
         check('index pages', [p['u'] for p in idx['pages']] == [BASE + '/', BASE + '/research/claims/'], idx['pages'])
         check('passage length cap', all(len(p['x']) <= b.PASSAGE_MAX for p in idx['passages']),
               max(len(p['x']) for p in idx['passages']))

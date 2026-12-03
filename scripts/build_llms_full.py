@@ -22,7 +22,7 @@ repository's .private-terms-allow, and exits 1 on a hit. The list stays on the o
 owner's dry run (conformity/README.md), never in CI; the gate's own scan skips files over 2 MB, and llms-full.txt is
 larger, so this scan reads every byte.
 
-Stdlib only. Run from the repo root:
+Stdlib and scripts/mini_yaml.py only. Run from the repo root:
     python3 scripts/build_llms_full.py [--root <site dir>] [--private-terms <file>] [--check-only]
 """
 import argparse, datetime, html, json, math, re, sys, unicodedata
@@ -32,11 +32,18 @@ from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
 sys.dont_write_bytecode = True  # no __pycache__ in the repository
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mini_yaml  # noqa: E402  site/nav.yml, for the licence of the site's own text
+
 ROOT = Path(__file__).resolve().parent.parent
 BASE = 'https://machinebehavior.io'
 TWIN = 'index.html.md'
 FULL = 'llms-full.txt'
 PASSAGES = 'llms-passages.json'
+# The licence of the site's own text (ADR-0051), named in every twin and in llms-full.txt (ADR-0055). The wording has one
+# source, site.licence in site/nav.yml of this repository, whatever --root says: the footer of every page reads the same entry.
+_LIC = mini_yaml.load_file(ROOT / 'site' / 'nav.yml')['site']['licence']
+LICENCE, LICENCE_URL, CREDIT, EXCEPT = _LIC['name'], _LIC['url'], _LIC['attribution'], _LIC['except']
 TOKENIZER = 'nfkd-lower-alnum-v1'  # the server refuses an index whose tokenizer name it does not know
 PASSAGE_MAX = 1200
 
@@ -427,7 +434,7 @@ def build(root):
             front.append(f'published: {published}')
         if desc:
             front.append(f'description: {yaml_str(desc)}')
-        front += ['source: machinebehavior.io, Stefan Coetzee', '---', '']
+        front += ['source: machinebehavior.io, Stefan Coetzee', f'license: {LICENCE} ({LICENCE_URL})', '---', '']
         body = f'# {title}\n\n{md}\n' if md else f'# {title}\n'
         files[str(twin_path(root, url).relative_to(root))] = '\n'.join(front) + body
         head = [f'# {title}', '', f'URL: {url}']
@@ -444,6 +451,8 @@ def build(root):
              f'> Every public page of {BASE}, a research program by Stefan Coetzee on the behavior of language models '
              f'in their harness, as markdown: one section per page with its URL and date. Cite the page URL. Index: '
              f'{BASE}/llms.txt. Each page also has a markdown twin at its URL plus {TWIN}.\n\n'
+             f'Licence: the site\'s own text, images, and data files are under {LICENCE} ({LICENCE_URL}). Credit '
+             f'"{CREDIT}" with a link to the page used. {EXCEPT}\n\n'
              f'Generated: {generated}. Pages: {len(pages)}.\n')
     files[FULL] = intro + '\n\n' + '\n---\n\n'.join(full)
 

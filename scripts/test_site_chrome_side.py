@@ -3,8 +3,9 @@
 the group holding the current page open, each group opening with its index page (All case files) and at most five of its
 pages under it, newest first where nav.yml asks, the red-team pages on the research sidebar, sidebar-only links kept out
 of the page tree, the group index in the breadcrumbs, pieces listed elsewhere on the Articles index only (ADR-0046),
-and no Topics block. Reads the real site/nav.yml. Stdlib only.
+and no Topics block. Also the licence of the site's text on every page (ADR-0055). Reads the real site/nav.yml. Stdlib only.
 Run from the repo root: python3 scripts/test_site_chrome_side.py"""
+import json
 import re
 import sys
 import tempfile
@@ -329,6 +330,63 @@ class ResearchSidebar(unittest.TestCase):
     def test_no_sidebar_lists_the_topics(self):
         for url in (PROBE, '/research/red-team/', '/conformity/', '/your-next-cto/', '/topics/'):
             self.assertNotIn('mb-topics', self.side(url), url)
+
+
+class LicenceOnEveryPage(unittest.TestCase):
+    """ADR-0055: the licence of the site's own text, from site.licence in site/nav.yml, on every page: a footer line whose
+    link carries rel="license", <link rel="license"> in the head, and `license` in the JSON-LD of the page and of the site.
+    The software node of a page about software keeps its own licence."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.t = site_chrome.tree(reload=True)
+        cls.lic = cls.t.licence
+        probe = ('<!doctype html><html lang="en"><head><title>Probe: Machine Behavior</title></head>'
+                 '<body><main><h1>Probe</h1></main></body></html>')
+        cls.page = site_chrome.apply(probe, 'probe-licence/index.html')  # a page outside the tree gets the chrome too
+        cls.not_found = site_chrome.apply(probe, site_chrome.NOT_FOUND)
+
+    def graph(self, page):
+        ld = [json.loads(x) for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)]
+        return [n for d in ld for n in d.get('@graph', [])]
+
+    def test_nav_names_the_licence(self):
+        self.assertEqual((self.lic['name'], self.lic['code']), ('CC BY 4.0', 'MIT'))
+        self.assertEqual(self.lic['url'], 'https://creativecommons.org/licenses/by/4.0/')
+        self.assertEqual(self.lic['attribution'], 'Stefan Coetzee, machinebehavior.io')
+        self.assertIn('Quotations from other works', self.lic['except'])
+        self.assertIn('model output keeps any terms its provider sets', self.lic['except'])
+
+    def test_footer_line(self):
+        for page in (self.page, self.not_found):
+            foot = page[page.index('<footer class="mb-foot">'):page.index('</footer>')]
+            self.assertIn(f'<a rel="license" href="{self.lic["url"]}">{self.lic["name"]}</a>', foot)
+            self.assertIn(f'credit "{self.lic["attribution"]}" with a link to the page', foot)
+            self.assertIn(site_chrome.esc(self.lic['except']), foot)  # the line says what the licence leaves out
+            self.assertIn(f'<a href="{self.t.repo}/blob/main/LICENSE">MIT</a>', foot)
+            self.assertEqual(page.count('class="mb-foot-licence"'), 1)
+
+    def test_head_link(self):
+        head = self.page[:self.page.index('</head>')]
+        self.assertEqual(head.count(f'<link rel="license" href="{self.lic["url"]}">'), 1)
+
+    def test_json_ld_names_it_on_the_page_and_the_site(self):
+        nodes = {n['@type']: n for n in self.graph(self.page)}
+        self.assertEqual(nodes['WebSite']['license'], self.lic['url'])
+        self.assertEqual(nodes['WebPage']['license'], self.lic['url'])
+        self.assertNotIn('license', nodes['Person'])
+
+    def test_software_keeps_its_own_licence(self):
+        rel = 'cto-powersuit/index.html'
+        page = site_chrome.apply((site_chrome.ROOT / rel).read_text(encoding='utf-8'), rel)
+        code = [n for n in self.graph(page) if n['@type'] == 'SoftwareSourceCode']
+        self.assertTrue(code, 'the powersuit page has a SoftwareSourceCode node')
+        self.assertTrue(code[0]['license'].endswith('/LICENSE'), code[0]['license'])
+        pages = [n for n in self.graph(page) if n.get('@id', '').endswith('#page')]
+        self.assertEqual(pages[0]['license'], self.lic['url'])
+
+    def test_applying_twice_changes_nothing(self):
+        self.assertEqual(site_chrome.apply(self.page, 'probe-licence/index.html'), self.page)
 
 
 if __name__ == '__main__':

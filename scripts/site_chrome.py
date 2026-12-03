@@ -3,11 +3,11 @@
 
 One function, apply(html, rel), writes the managed blocks of a page:
 
-    <!-- mb:head -->    stylesheets of the design system and the JSON-LD BreadcrumbList, before </head>
+    <!-- mb:head -->    stylesheets of the design system, the licence link and the JSON-LD BreadcrumbList, before </head>
     <!-- mb:bar -->     skip link, the top bar (brand, sections, search) and, on Inside and Docs app pages, the demo banner
     <!-- mb:crumbs -->  the visible breadcrumbs
     <!-- mb:side -->    the section sidebar (sections listed in SIDEBARS)
-    <!-- mb:foot -->    the footer: conformity line, page source and history, report an issue, legal links
+    <!-- mb:foot -->    the footer: conformity line, licence line, page source and history, report an issue, legal links
 
 It also sets the theme attribute on <html>: every page under /inside/ (Inside and Docs) gets data-mb-theme="intranet",
 the light intranet theme of the design system (ADR-0034, ADR-0035); every page under /research/ gets data-mb-theme="paper",
@@ -89,6 +89,7 @@ class Tree:
         self.base = self.site['base'].rstrip('/')
         self.repo = self.site['repo'].rstrip('/')
         self.legal = cfg.get('legal') or []
+        self.licence = self.site['licence']  # required: every page states the licence of the site's own text (ADR-0055)
         self.bar = cfg.get('bar') or {}
         self.sections, self.by_url = [], {}
         self.home = None
@@ -508,10 +509,15 @@ def foot(t, url, src, title):
     legal = ''
     if t.legal:
         legal = '<nav class="mb-foot-legal" aria-label="Legal">' + ''.join(f'<a href="{esc(l["url"])}">{esc(l["title"])}</a>' for l in t.legal) + '</nav>'
+    lic = t.licence  # the terms of the page's own text, for a reader and, through rel="license", for a machine (ADR-0055)
+    licence = (f'<p class="mb-foot-licence">Text, images, and data: <a rel="license" href="{esc(lic["url"])}">{esc(lic["name"])}</a>, '
+               f'credit "{esc(lic["attribution"])}" with a link to the page. {esc(lic["except"])} '
+               f'Code: <a href="{t.repo}/blob/main/LICENSE">{esc(lic["code"])}</a>.</p>')
     return ('<footer class="mb-foot"><div class="mb-foot-in">'
             f'<p class="mb-foot-site"><a href="/"><span aria-hidden="true">🛋️</span> {esc(t.site["name"])}</a> · {esc(t.site["owner"])}</p>'
             '<p class="mb-foot-conf"><span class="conf mono" data-conformity>conformity: <a class="mono" href="/conformity/">latest run</a></span>'
             ' · self-assessment, not a certification</p>'
+            f'{licence}'
             '<nav class="mb-foot-links" aria-label="This page">'
             f'<a href="{t.repo}/blob/main/{esc(src)}">Page source</a>'
             f'<a href="{t.repo}/commits/main/{esc(src)}">History</a>'
@@ -574,6 +580,7 @@ def page_ld(t, node, trail, url, src, layout):
     page = {'@type': kind, '@id': base + url + '#page', 'url': base + url, 'name': title, 'inLanguage': 'en',
             'isPartOf': {'@id': site_id}, 'breadcrumb': {'@id': base + url + '#breadcrumb'},
             'author': {'@id': person_id}, 'publisher': {'@id': person_id}}
+    website['license'] = page['license'] = t.licence['url']  # the site's own text (ADR-0051), on the page and the site (ADR-0055)
     if kind in ('Article', 'TechArticle'):
         page['headline'] = title[:110]
         # breadcrumb belongs to WebPage: an article names the web page it is the main entity of, and that page has the trail
@@ -622,7 +629,8 @@ def page_ld(t, node, trail, url, src, layout):
 def head(t, trail, has_fonts, ld=''):
     css = '' if has_fonts else '<link rel="stylesheet" href="/fonts/fonts.css">'
     css += '<link rel="stylesheet" href="/design/tokens.css"><link rel="stylesheet" href="/design/chrome.css"><link rel="stylesheet" href="/design/components.css">'
-    return css + crumbs_ld(t, trail) + ld
+    licence = f'<link rel="license" href="{esc(t.licence["url"])}">'  # ADR-0055
+    return css + licence + crumbs_ld(t, trail) + ld
 
 
 # ---------- apply ----------

@@ -5,7 +5,9 @@ Copyright (c) 2026 Stefan Coetzee.
 Attribution: "Stefan Coetzee, machinebehavior.io", with a link to the page used.
 
 Not covered: quotations from other works, which stay under the rights of their
-authors, and the source code of this repository, which is under the MIT licence
+authors; any terms a model provider sets on its output, which stay attached to
+that output where the site publishes it (the data folder of an experiment names
+them); and the source code of this repository, which is under the MIT licence
 in the file LICENSE.
 
 The full text of the licence follows. Deed: https://creativecommons.org/licenses/by/4.0/

@@ -28,6 +28,8 @@ The repository holds two kinds of work. Code: the build scripts, the gate, the c
 
 **Where it is stated.** The two files, and a licence section in `README.md`. The page footer is unchanged for now; a footer line is a change to the site chrome on every page and gets its own decision if wanted.
 
+**Amended by ADR-0055.** [ADR-0055](doc:eng/adr-0055-every-page-states-the-licence-of-its-text) adds the licence line to the footer of every page, a `rel="license"` link to its head, the licence to its structured data, and the licence to the model-facing files. It also adds one item to what `LICENSE-CONTENT` lists as not covered: the terms a model provider sets on its output.
+
 **Siblings.** tychat.io gets the same two files with its own attribution form; site-infra, which holds only code, gets `LICENSE` alone.
 
 ## Consequences
