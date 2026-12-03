@@ -16,8 +16,8 @@
 
 source:
   repo: https://github.com/uncovertechtalent/cto-powersuit
-  ref: v0.5.0
-  commit: 7b8e7cb92f711b793b6991f5d7e2db65312deb28
+  ref: v0.6.0
+  commit: a2a3f780c30ad7b6821b2489402c7f897c28d3db
   release_note: "Every release after v0.1.0 carries a source tarball of its tag, the tarball's sha256, and a build provenance attestation. v0.1.0 was tagged before the release workflow existed and has neither."
 published: 2026-10-13
 
@@ -74,7 +74,7 @@ areas:
     about: Protecting systems and data, staying compliant, testing for failure.
     modules:
       - name: security
-        line: "Supply chain, secrets, and access for a repository and its agents: actions pinned by commit SHA with an owner allowlist, a vulnerability scan and an SBOM, provenance checks for skills, MCP servers, and repositories that ship an archive in place of code, pre-push hooks that refuse a secret or a private term, an inventory of admin entrances with their multi-factor method, and a quarantine for third-party text."
+        line: "Supply chain, secrets, and access for a repository and its agents: actions pinned by commit SHA with an owner allowlist, a vulnerability scan and an SBOM, provenance checks for skills, MCP servers, and repositories that ship an archive in place of code, pre-push hooks that refuse a secret or a private term, an inventory of admin entrances with their multi-factor method, a quarantine for third-party text, and an authorised network test wrapped in a scope file, a run record, and a gate check."
         demo_title: Gate runs
         demo_url: /conformity/
       - name: compliance
