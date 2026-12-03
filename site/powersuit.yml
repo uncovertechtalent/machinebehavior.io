@@ -16,8 +16,8 @@
 
 source:
   repo: https://github.com/uncovertechtalent/cto-powersuit
-  ref: v0.6.0
-  commit: a2a3f780c30ad7b6821b2489402c7f897c28d3db
+  ref: v0.6.1
+  commit: 97b7dffd5bb3249c7b67f083904fb754c66475ce
   release_note: "Every release after v0.1.0 carries a source tarball of its tag, the tarball's sha256, and a build provenance attestation. v0.1.0 was tagged before the release workflow existed and has neither."
 published: 2026-10-13
 
