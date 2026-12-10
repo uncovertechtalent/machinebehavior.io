@@ -85,7 +85,7 @@ class ResearchSidebar(unittest.TestCase):
     def test_newest_first_where_asked_written_order_elsewhere(self):
         h = self.side(CASE12)
         self.assertEqual(sub(h, 'All case files'), ['/research/case-files/running-conjobs-for-ai/', CASE12])
-        self.assertEqual(sub(h, 'All articles'), ['/research/articles/chaos-engineering-for-behaviour/',
+        self.assertEqual(sub(h, 'All articles'), ['/research/articles/mckinsey-ai-os-needs-to-hold/', '/research/articles/chaos-engineering-for-behaviour/',
                                                   '/research/articles/the-cheating-moved/'])
         self.assertEqual(sub(h, 'All registers'), ['/research/claims/', '/research/objections/', '/research/evidence/', '/research/slips/'])
 
@@ -186,11 +186,11 @@ class ResearchSidebar(unittest.TestCase):
         src = (site_chrome.ROOT / 'research' / 'articles' / 'index.html').read_text(encoding='utf-8')
         rows = toc_lines(src)
         urls = [u for u, _, _ in rows]
-        self.assertEqual(urls[:4], ['/research/articles/chaos-engineering-for-behaviour/',
+        self.assertEqual(urls[:5], ['/research/articles/mckinsey-ai-os-needs-to-hold/', '/research/articles/chaos-engineering-for-behaviour/',
                                     'https://coetzeestefan.substack.com/p/knowledge-infrastructure-for-llms',
                                     'https://coetzeestefan.substack.com/p/the-stance-layer-is-still-toil',
                                     '/research/articles/the-cheating-moved/'])  # same day: this site's page first
-        self.assertEqual(len(urls), 2 + len(self.t.by_url['/research/articles/'].cfg_page['elsewhere']))
+        self.assertEqual(len(urls), 3 + len(self.t.by_url['/research/articles/'].cfg_page['elsewhere']))
         notes = {u: n for u, _, n in rows}
         self.assertEqual(notes['https://coetzeestefan.substack.com/p/write-for-the-codec'],
                          'on Substack, also on <a href="https://uncovertechtalent.com/blog/write-for-the-codec/">the Uncover Tech Talent blog</a>')
@@ -199,7 +199,7 @@ class ResearchSidebar(unittest.TestCase):
         self.assertIn('mb-entries-note', src)
 
     def test_pieces_elsewhere_stay_out_of_the_sidebar_and_join_the_research_index(self):
-        self.assertEqual(sub(self.side(CASE12), 'All articles'), ['/research/articles/chaos-engineering-for-behaviour/',
+        self.assertEqual(sub(self.side(CASE12), 'All articles'), ['/research/articles/mckinsey-ai-os-needs-to-hold/', '/research/articles/chaos-engineering-for-behaviour/',
                                                                  '/research/articles/the-cheating-moved/'])
         urls = [n.url for _, _, nodes in build_hubs.research_groups(self.t) for n in nodes]
         self.assertFalse([u for u in urls if u.startswith('https://')])  # pages only; the index adds the pieces itself
@@ -265,9 +265,9 @@ class ResearchSidebar(unittest.TestCase):
             self.assertEqual(h.count(f'href="{here}" aria-current="page"'), 1, here)
 
     def test_count_includes_the_red_team_and_skips_links(self):
-        # 26 research pages (experiment 06 is its index, 11 chapters, the behind-the-scenes piece and the report), 4 group
+        # 27 research pages (experiment 06 is its index, 11 chapters, the behind-the-scenes piece and the report), 4 group
         # index pages, the red-team overview and its 2 pages; the Topics link is not a page
-        self.assertIn('<span class="mb-side-n">33 pages</span>', self.side(PROBE))
+        self.assertIn('<span class="mb-side-n">34 pages</span>', self.side(PROBE))
 
     def test_unknown_include_stops_the_build(self):
         bad = site_chrome.NAV_FILE.read_text(encoding='utf-8').replace('include: red-team', 'include: no-such-section', 1)
