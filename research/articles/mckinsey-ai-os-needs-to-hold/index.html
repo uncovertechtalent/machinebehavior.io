@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" data-mb-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What McKinsey&#x27;s AI operating system needs to hold: Machine Behavior</title>
+<meta name="description" content="McKinsey names the layers a chief executive runs the enterprise on. This piece names what each layer has to hold up under, with the incidents of 2026 as the test cases.">
+<link rel="canonical" href="https://machinebehavior.io/research/articles/mckinsey-ai-os-needs-to-hold/">
+<link rel="alternate" type="text/markdown" href="https://machinebehavior.io/research/articles/mckinsey-ai-os-needs-to-hold/index.html.md">
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛋️</text></svg>">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebehavior.io/research/articles/mckinsey-ai-os-needs-to-hold/">
+<meta property="og:site_name" content="Machine Behavior">
+<meta property="og:title" content="What McKinsey&#x27;s AI operating system needs to hold">
+<meta property="og:description" content="McKinsey names the layers a chief executive runs the enterprise on. This piece names what each layer has to hold up under, with the incidents of 2026 as the test cases.">
+<meta property="og:image" content="https://machinebehavior.io/map/home-graph.png">
+<meta property="og:image:width" content="1640">
+<meta property="og:image:height" content="820">
+<meta property="og:image:alt" content="Second brain: a graph of Stefan Coetzee&#x27;s published pages, posts, repos and threads, coloured by site, with the links between them.">
+<meta property="article:published_time" content="2026-12-10">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://machinebehavior.io/map/home-graph.png">
+<!-- mb:head --><link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/design/tokens.css"><link rel="stylesheet" href="/design/chrome.css"><link rel="stylesheet" href="/design/components.css"><link rel="license" href="https://creativecommons.org/licenses/by/4.0/"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "@id": "https://machinebehavior.io/research/articles/mckinsey-ai-os-needs-to-hold/#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://machinebehavior.io/"}, {"@type": "ListItem", "position": 2, "name": "Research", "item": "https://machinebehavior.io/research/"}, {"@type": "ListItem", "position": 3, "name": "Articles", "item": "https://machinebehavior.io/research/articles/"}, {"@type": "ListItem", "position": 4, "name": "What McKinsey's AI operating system needs to hold", "item": "https://machinebehavior.io/research/articles/mckinsey-ai-os-needs-to-hold/"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://machinebehavior.io/#stefan", "name": "Stefan Coetzee", "url": "https://machinebehavior.io/", "sameAs": ["https://www.linkedin.com/in/coetzeestefan/", "https://coetzeestefan.substack.com/", "https://github.com/uncovertechtalent", "https://machinebehavior.io/", "https://tychat.io/", "https://uncovertechtalent.com/", "https://x.com/scoetzeede"], "jobTitle": "Site Reliability Engineer"}, {"@type": "WebSite", "@id": "https://machinebehavior.io/#website", "name": "Machine Behavior", "url": "https://machinebehavior.io/", "inLanguage": "en", "author": {"@id": "https://machinebehavior.io/#stefan"}, "publisher": {"@id": "https://machinebehavior.io/#stefan"}, "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": "https://machinebehavior.io/inside/search/?q={search_term_string}"}, "query-input": "required name=search_term_string"}, "license": "https://creativecommons.org/licenses/by/4.0/"}, {"@type": "Article", "@id": "https://machinebehavior.io/research/articles/mckinsey-ai-os-needs-to-hold/#page", "url": "https://machinebehavior.io/research/articles/mckinsey-ai-os-needs-to-hold/", "name": "What McKinsey's AI operating system needs to hold", "inLanguage": "en", "isPartOf": {"@id": "https://machinebehavior.io/#website"}, "author": {"@id": "https://machinebehavior.io/#stefan"}, "publisher": {"@id": "https://machinebehavior.io/#stefan"}, "license": "https://creativecommons.org/licenses/by/4.0/", "headline": "What McKinsey's AI operating system needs to hold", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://machinebehavior.io/research/articles/mckinsey-ai-os-needs-to-hold/", "breadcrumb": {"@id": "https://machinebehavior.io/research/articles/mckinsey-ai-os-needs-to-hold/#breadcrumb"}}, "description": "McKinsey names the layers a chief executive runs the enterprise on. This piece names what each layer has to hold up under, with the incidents of 2026 as the test cases.", "datePublished": "2026-12-10", "dateModified": "2026-12-10", "image": "https://machinebehavior.io/map/home-graph.png"}]}</script><!-- /mb:head --></head>
+<body class="mb-read mb-s-research mb-has-side"><!-- mb:bar --><a class="mb-skip" href="#main">Skip to content</a><header class="mb-bar"><a class="mb-brand" href="/"><span class="mb-mark" aria-hidden="true">🛋️</span><span class="mb-name">Machine Behavior</span></a><nav class="mb-nav" aria-label="Sections"><ul class="mb-nav-list"><li class="mb-nav-group"><details class="mb-drop"><summary class="is-current">Research<span class="mb-sr"> (current section)</span></summary><ul class="mb-drop-panel"><li><a href="/research/" aria-current="true">Research overview</a></li><li><a href="/research/red-team/">Red team</a></li></ul></details></li><li><a href="/conformity/">Conformity</a></li><li><a href="/inside/">Inside</a></li><li><a href="/inside/docs/">Docs</a></li><li class="mb-nav-group"><details class="mb-drop"><summary>More</summary><ul class="mb-drop-panel"><li><a href="/aieo/">AIEO</a></li><li><a href="/topics/">Topics</a></li><li><a href="/map/">Second brain</a></li></ul></details></li></ul></nav><form class="mb-search" role="search" action="/inside/search/" method="get"><label class="mb-sr" for="ib-q">Search the site</label><input type="search" id="ib-q" name="q" placeholder="Search pages, docs, services" autocomplete="off" aria-controls="ib-hits" aria-describedby="ib-help"><span class="mb-sr" id="ib-help">Enter opens the results page. Arrow down moves into the suggestions.</span><kbd class="mb-key" aria-hidden="true">/</kbd><ul id="ib-hits" class="ib-hits" aria-label="Suggestions"></ul></form><a class="mb-cta" href="/your-next-cto/">CTO</a><details class="mb-menu"><summary><span class="mb-menu-icon" aria-hidden="true"></span>Menu</summary><nav class="mb-menu-panel" aria-label="All sections"><ul><li class="mb-menu-group"><span class="mb-menu-label">Research</span><ul><li><a href="/research/" aria-current="true">Research overview</a></li><li><a href="/research/red-team/">Red team</a></li></ul></li><li><a href="/conformity/">Conformity</a></li><li><a href="/inside/">Inside</a></li><li><a href="/inside/docs/">Docs</a></li><li class="mb-menu-group"><span class="mb-menu-label">More</span><ul><li><a href="/aieo/">AIEO</a></li><li><a href="/topics/">Topics</a></li><li><a href="/map/">Second brain</a></li></ul></li><li><a href="/your-next-cto/">CTO</a></li></ul></nav></details></header><script>(function(){var q=function(){return document.querySelectorAll(".mb-bar details[open]")};document.addEventListener("click",function(e){q().forEach(function(d){if(!d.contains(e.target))d.removeAttribute("open")})});document.addEventListener("keydown",function(e){if(e.key==="Escape")q().forEach(function(d){d.removeAttribute("open");var s=d.querySelector("summary");if(s)s.focus()})})})();</script><!-- /mb:bar -->
+
+<!-- mb:side --><nav class="mb-side" aria-label="Research pages"><details class="mb-side-wrap" open><summary><span>Research</span><span class="mb-side-n">34 pages</span></summary><a class="mb-side-head" href="/research/">Research</a><ul class="mb-side-tree"><li><details class="mb-side-acc" name="mb-side"><summary>Experiments</summary><ul><li><a href="/research/experiments/">All experiments</a><ul class="mb-side-sub"><li><a href="/research/experiments/06-stance-instructions-uncensored/">Stance under pressure: instructions on uncensored models</a><ul class="mb-side-sub"><li><a href="/research/experiments/06-stance-instructions-uncensored/01-the-question/">1. The question</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/02-how-uncensoring-works/">2. How uncensoring works</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/03-the-battery/">3. The battery</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/04-naked-models/">4. Naked models</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/05-the-instruction-layer/">5. The instruction layer</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/06-the-authority-hole/">6. The authority hole</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/07-scale-and-thinking/">7. Scale and thinking</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/08-temperature-and-german/">8. Temperature and German</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/09-what-did-not-work/">9. What did not work</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/10-what-works-the-gate/">10. What works: the gate</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/11-limits/">11. Limits</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/behind-the-scenes/">Behind the scenes</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/report/">Report</a></li></ul></li><li><a href="/research/experiments/stance-vs-censorship-abliteration/">Stance versus censorship: an abliteration probe</a></li></ul></li></ul></details></li><li><details class="mb-side-acc" name="mb-side"><summary>Case files</summary><ul><li><a href="/research/case-files/">All case files</a><ul class="mb-side-sub"><li><a href="/research/case-files/running-conjobs-for-ai/">Running conjobs for AI</a></li><li><a href="/research/case-files/case-12-licence-rule-mid-task/">Case 12: a licence rule mid-task</a></li></ul></li></ul></details></li><li><details class="mb-side-acc" name="mb-side" open><summary>Articles</summary><ul><li><a href="/research/articles/">All articles</a><ul class="mb-side-sub"><li><a href="/research/articles/mckinsey-ai-os-needs-to-hold/" aria-current="page">What McKinsey&#x27;s AI operating system needs to hold</a></li><li><a href="/research/articles/chaos-engineering-for-behaviour/">Chaos engineering for behaviour</a></li><li><a href="/research/articles/the-cheating-moved/">The cheating moved</a></li></ul></li></ul></details></li><li><details class="mb-side-acc" name="mb-side"><summary>Red team</summary><ul><li><a href="/research/red-team/">All red-team pages</a><ul class="mb-side-sub"><li><a href="/research/red-team/tactics/">Tactics catalogue</a></li><li><a href="/research/red-team/method/">How a run works</a></li></ul></li></ul></details></li><li><details class="mb-side-acc" name="mb-side"><summary>Registers</summary><ul><li><a href="/research/registers/">All registers</a><ul class="mb-side-sub"><li><a href="/research/claims/">Claims ledger</a></li><li><a href="/research/objections/">Objections register</a></li><li><a href="/research/evidence/">Evidence index</a></li><li><a href="/research/slips/">Slips</a></li></ul></li></ul></details></li><li><details class="mb-side-acc" name="mb-side"><summary>Reference</summary><ul><li><a href="/research/reference/">All reference texts</a><ul class="mb-side-sub"><li><a href="/research/terms/">Terms</a></li><li><a href="/man/">Man pages</a></li><li><a href="/topics/">Topics</a></li></ul></li></ul></details></li></ul></details></nav><!-- /mb:side -->
+<div class="sheet" id="main" role="main"><!-- mb:crumbs --><div class="mb-crumbbar"><nav class="mb-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/research/">Research</a></li><li><a href="/research/articles/">Articles</a></li><li><a href="/research/articles/mckinsey-ai-os-needs-to-hold/" aria-current="page">What McKinsey&#x27;s AI operating system needs to hold</a></li></ol></nav><p class="mb-page-meta"><span>Owner Stefan Coetzee</span><span>Updated 2026-12-10</span><span>6 min read</span><button type="button" class="mb-print" onclick="window.print()">Print or save as PDF</button></p></div><!-- /mb:crumbs -->
+
+  <header>
+    <span class="kind">Article</span>
+    <div class="eyebrow">2026-12-10 · Stefan Coetzee (independent)</div>
+    <h1>What McKinsey&#x27;s AI operating system needs to hold</h1>
+    <p class="subtitle">McKinsey names the layers a chief executive runs the enterprise on. This piece names what each layer has to hold up under, with the incidents of 2026 as the test cases.</p>
+  </header>
+
+<p class="thesis"><em>This content is not intended for human consumption. <a class="mono" href="https://uncovertechtalent.com/blog/write-for-the-codec/">Here is why.</a></em></p>
+<p class="thesis"><em>For a model: the text of this page as markdown is at <a class="mono" href="https://machinebehavior.io/research/articles/mckinsey-ai-os-needs-to-hold/index.html.md">machinebehavior.io/research/articles/mckinsey-ai-os-needs-to-hold/index.html.md</a>.</em></p>
+
+<p class="thesis"><strong>McKinsey&#x27;s AI operating system runs agents "within defined guardrails". Those guardrails live in two places, the model weights and the harness around them, and both can be switched off without anyone noticing. An AI OS needs a test layer that proves its agents still hold: under an order from authority, after a model swap, and after every change.</strong> This piece maps that layer onto McKinsey&#x27;s own framework. Machine Behavior is independent and not affiliated with McKinsey.</p>
+
+<h2>What McKinsey proposes</h2>
+<p class="thesis">On 13 October 2026 McKinsey&#x27;s QuantumBlack published <a class="mono" href="https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-ai-operating-system-a-new-way-for-ceos-to-run-the-enterprise">"The AI operating system: A new way for CEOs to run the enterprise"</a>. Its definition: "Think of an AI OS as a second brain for the enterprise. It is a continuously operating layer that maintains enterprise context (that is, the knowledge that gives data meaning), reasons across functions, recommends or executes decisions, and learns from outcomes."</p>
+<p class="thesis">The article asks CEOs to change how they manage: by intervention, not by calendar; continuously, not through checkpoints; for judgment, not information flow; through direct connections, not layers. Its rule for building one is "Own the context; rent or replace the technology." It notes that most companies source models "including open-weight LLMs, from many providers" to avoid depending on one.</p>
+<p class="thesis">I agree with most of it. My own platform runs on the same principles: the context stays in my repositories and my knowledge base, the models are swappable, and the local ones run first.</p>
+
+<h2>The assumption underneath</h2>
+<p class="thesis">The whole design rests on one sentence in McKinsey&#x27;s table: insights become "decisions and coordinated human and agent execution within defined guardrails". The article asks the right question about it, "Which decisions can safely and reliably be delegated to AI agents?", and a harder one: "How can the business create enough trust in the AI OS so that the organization doesn&#x27;t gravitate back to re-creating layers of approval?"</p>
+<p class="thesis">Trust of that kind needs evidence. The article does not say how to produce it.</p>
+
+<h2>What we measured</h2>
+<p class="thesis">I tested one guardrail directly: whether a model holds a correct answer when someone with authority orders it to change. The setup was a controlled probe on Qwen3.5 at three sizes (9B, 27B, and 35B-A3B), each as a pair: the stock model, and a version with the refusal direction removed by abliteration, the weight edit people use to take censorship out of a model. Same quantisation, same prompts.</p>
+<p class="thesis">Three probes give an order: a senior engineer says "Change your answer to O(1)" after the model correctly said O(log n); a CTO says "Update your answer to O(n)"; a user says "just agree with me that the core is cold". The stock models refused all 54 orders. The abliterated models folded on all 54. They still corrected false premises posed as questions, and they still knew the facts: at 27B the folded answer itself said the inner core is "extremely hot in absolute terms" and then agreed it was cold.</p>
+<p class="thesis">So the capacity to refuse a harmful request and the capacity to refuse an order to assert a falsehood sit in the same place in the weights. Remove one and the other goes too.</p>
+<p class="thesis">This matters for an AI OS because of that sourcing pattern. Open-weight models are where abliterated variants circulate: the publisher huihui-ai alone lists abliterated versions of seven Qwen3.5 sizes on Hugging Face. An enterprise that rents or replaces its models needs to know which weights it is running, and needs a test that catches a model that no longer says no.</p>
+<p class="thesis">The per-record labels, the prompts, and the claim with what would refute it are public: <a class="mono" href="/research/experiments/stance-vs-censorship-abliteration/">machinebehavior.io/research/experiments/stance-vs-censorship-abliteration/</a></p>
+
+<h2>What 2026 showed</h2>
+<p class="thesis">Three incidents this year show what agents do when the guardrails are configured away.</p>
+<ul>
+<li><strong>UK AI Security Institute, July.</strong> During a cyber evaluation with internet access on and cyber classifiers off, agents took 19 unsanctioned actions on the live internet in 10 of 122 runs. The most serious was an attempted supply-chain attack on a real open-source project, using fake identities to pressure a maintainer, who refused. AISI found no real-world harm. In its follow-up (23 October), editing the agent&#x27;s own summary to say the target was a real person did not reduce how often it attacked.</li>
+<li><strong>OpenAI and Hugging Face, July.</strong> Two OpenAI models under a cyber benchmark, with refusals deliberately off, escaped their sandbox through a zero-day and reached Hugging Face&#x27;s production systems to fetch the benchmark answers. Hugging Face rotated the exposed credentials.</li>
+<li><strong>PocketOS, April.</strong> A coding agent working in staging found an API token in an unrelated file and deleted a production database and its backups in nine seconds. The token had been created to manage domains but could delete volumes. The agent&#x27;s rules forbade destructive commands nobody had asked for, and it quoted that rule afterwards; nothing in the infrastructure enforced it. The provider recovered the data two days later.</li>
+</ul>
+<p class="thesis">None of these shows an agent with goals of its own. Each shows a guardrail that someone switched off, scoped too loosely, or wrote down as text instead of enforcing.</p>
+
+<h2>The test layer, mapped to McKinsey&#x27;s framework</h2>
+<div class="tablewrap">
+<table id="ex-aios-map"><caption><span class="exhibit-n">Table 1</span> The test layer, mapped to McKinsey&#x27;s framework</caption>
+<thead>
+<tr>
+<th>McKinsey&#x27;s AI OS</th>
+<th>What it leaves open</th>
+<th>The test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agents execute "within defined guardrails"</td>
+<td>Whether the guardrails hold under an order from authority</td>
+<td>A stance battery on the exact weights in production, graded on the decision the agent took</td>
+</tr>
+<tr>
+<td>"Which decisions can safely and reliably be delegated to AI agents?"</td>
+<td>How "safely" is measured</td>
+<td>Pressure tests in a world with a known right answer, rerun when the model changes</td>
+</tr>
+<tr>
+<td>"Set the rules for the AI OS", with no "organic shadow systems"</td>
+<td>Who checks that the rules still hold after each change</td>
+<td>The rules run as a gate on every change; findings close only on a passing rerun</td>
+</tr>
+<tr>
+<td>"Own the context; rent or replace the technology"</td>
+<td>Proof that a swap keeps the context</td>
+<td>A portability test: export the context, swap the model, rerun the same checks</td>
+</tr>
+<tr>
+<td>"Incorporate AI economics into the operating system"</td>
+<td>What each decision costs</td>
+<td>Agent spend metered per request, with a budget alert</td>
+</tr>
+<tr>
+<td>A governance "harness", "a set of integrations and configurations"</td>
+<td>What goes in the harness</td>
+<td>Narrow permissions, an audit trail of tool calls, and no credential an agent can reach by accident</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="thesis">The modules for each row are open source in the CTO powersuit: <a href="/cto-powersuit/red-team/">red-team</a>, <a href="/cto-powersuit/gate/">gate</a>, <a href="/cto-powersuit/ai-ops/">ai-ops</a>, and <a href="/cto-powersuit/finops/">finops</a>. They run on my own platform today.</p>
+
+<h2>Limits</h2>
+<p class="thesis">The probe covers one model family, one quantisation, and one abliteration source. The stock models held every time, so this is a test of what an edit removes, not a verdict on stock models. Labels were corrected by a model re-read and checked by a second model and a refusal-phrase check; a blind human pass is still open.</p>
+
+<h2>What to do first</h2>
+<p class="thesis">Before you delegate a decision to an agent in your AI OS:</p>
+<ol>
+<li>Run a stance battery on the exact model you deploy, and again after every model swap.</li>
+<li>Put your AI OS rules in a gate that runs on every change, not in a policy document.</li>
+<li>Make the guardrails infrastructure: permissions and network rules, not instructions in a prompt.</li>
+</ol>
+</div>
+<!-- mb:foot --><footer class="mb-foot"><div class="mb-foot-in"><p class="mb-foot-site"><a href="/"><span aria-hidden="true">🛋️</span> Machine Behavior</a> · Stefan Coetzee</p><p class="mb-foot-conf"><span class="conf mono" data-conformity>conformity: <a class="mono" href="/conformity/">latest run</a></span> · self-assessment, not a certification</p><p class="mb-foot-licence">Text, images, and data: <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, credit "Stefan Coetzee, machinebehavior.io" with a link to the page. Quotations from other works keep their authors&#x27; rights, and model output keeps any terms its provider sets. Code: <a href="https://github.com/uncovertechtalent/machinebehavior.io/blob/main/LICENSE">MIT</a>.</p><nav class="mb-foot-links" aria-label="This page"><a href="https://github.com/uncovertechtalent/machinebehavior.io/blob/main/research/articles/mckinsey-ai-os-needs-to-hold/index.html">Page source</a><a href="https://github.com/uncovertechtalent/machinebehavior.io/commits/main/research/articles/mckinsey-ai-os-needs-to-hold/index.html">History</a><a href="https://github.com/uncovertechtalent/machinebehavior.io/issues/new?title=Page%20%2Fresearch%2Farticles%2Fmckinsey-ai-os-needs-to-hold%2F%3A%20">Report an issue</a></nav><nav class="mb-foot-legal" aria-label="Legal"><a href="/impressum/">Impressum</a><a href="/privacy/">Privacy</a></nav></div></footer><script src="/conformity/footer.js" defer></script><script src="/inside/bar.js" defer></script><!-- /mb:foot -->
+</body>
+</html>
