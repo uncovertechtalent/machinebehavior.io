@@ -21,7 +21,7 @@ whose `generated` lies in the future.
 check: exits 1 when OUT has more than 5% fewer nodes than LIVE, or an older `generated`, or LIVE is absent or
 unreadable (the deploy cannot prove it does not roll back).
 
---intended (the pushed commit's message carries [map-rollback-intended], or a manual run sets map_rollback_intended)
+--intended (the pushed commit's message has a line that holds only [map-rollback-intended], or a manual run sets map_rollback_intended)
 turns the failures of check into warnings, and lets a smaller crawl win in pick, but only while the live graph is
 readable: during an outage the crawl reads the same broken site, so pick keeps the committed snapshot.
 """
@@ -113,7 +113,7 @@ def check(out, live, intended=False):
     for p in problems:
         print(('::warning::' if intended else '::error::') + 'map guard: ' + p
               + ('' if intended else '. If this is intended, run the workflow by hand from main with map_rollback_intended,'
-                                       f' or put {MARKER} in the description of the next pull request (the squash commit message).'))
+                                       f' or put {MARKER} on a line of its own in the description of the next pull request (the squash commit message).'))
     return 0 if intended or not problems else 1
 
 
