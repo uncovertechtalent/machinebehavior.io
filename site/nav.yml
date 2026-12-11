@@ -247,6 +247,9 @@ sections:
               - title: Who should your next CAIO be?
                 url: /research/articles/who-should-your-next-caio-be/
                 published: 2026-12-11
+              - title: Set the context window on a local model before you trust a long agent session
+                url: /research/articles/local-model-context-window-setup/
+                published: 2026-12-11
       - group: Red team
         include: red-team  # the red-team section's overview and pages; its pages show this sidebar
       - group: Registers
