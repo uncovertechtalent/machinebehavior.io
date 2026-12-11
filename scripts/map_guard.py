@@ -6,8 +6,12 @@ back short (Substack answering 403 to the runner), and the committed snapshot in
 the crawl step timed out after 5 minutes and the committed snapshot from 2026-10-09 (555 nodes) replaced the live
 graph (658 nodes). This script closes that gap in two steps.
 
+    python3 scripts/map_guard.py base  OUT COMMITTED LIVE
     python3 scripts/map_guard.py pick  OUT CRAWL COMMITTED LIVE [--intended]
     python3 scripts/map_guard.py check OUT LIVE [--intended]
+
+base: copies the baseline to OUT. The deploy seeds the crawl's output file with it, because crawl_map.py reads the
+previous graph from its output path (Substack posts carried forward, links and titles of pages that failed to load).
 
 pick: the baseline is the newer of the committed snapshot and the graph the site serves now (LIVE, downloaded before
 the crawl), by `generated`, then by node count. The crawl replaces the baseline only if it lost no nodes and no links
@@ -16,7 +20,7 @@ against it. OUT gets the winner. A missing or unreadable file counts as absent.
 check: exits 1 when OUT has more than 5% fewer nodes than LIVE, or an older `generated`, or LIVE is absent or
 unreadable (the deploy cannot prove it does not roll back).
 
---intended (the head commit message carries [map-rollback-intended]) lets a smaller crawl win in pick and turns the
+--intended (the pushed commit's message carries [map-rollback-intended], or a manual run sets map_rollback_intended) lets a smaller crawl win in pick and turns the
 failures of check into warnings: for a deliberate cut of pages, or a deploy while the live site is down.
 """
 import json, shutil, sys
@@ -45,27 +49,44 @@ def rank(g):
     return (g['generated'], len(g['nodes']))
 
 
+def baseline(committed, live):
+    """(name, path, graph) of the newer of the committed snapshot and the live graph, or None when both are absent."""
+    bases = [(name, path, load(path)) for name, path in (('live', live), ('committed', committed))]
+    bases = [b for b in bases if b[2]]
+    return max(bases, key=lambda b: rank(b[2])) if bases else None
+
+
+def base(out, committed, live):
+    b = baseline(committed, live)
+    if not b:
+        print('::warning::no baseline graph: the committed snapshot and the live graph are both missing')
+        return None
+    shutil.copyfile(b[1], out)
+    print(f'baseline {b[0]}: {stats(b[2])}')
+    return b[0]
+
+
 def pick(out, crawl, committed, live, intended=False):
     graphs = {name: load(path) for name, path in (('crawl', crawl), ('committed', committed), ('live', live))}
     for name, g in graphs.items():
         print(f'{name}: ' + (stats(g) if g else 'absent or unreadable'))
-    bases = [(name, graphs[name]) for name in ('live', 'committed') if graphs[name]]
-    if not bases:
+    b = baseline(committed, live)
+    if not b:
         if graphs['crawl']:
             shutil.copyfile(crawl, out)
             print('picked crawl (no baseline)')
             return 'crawl'
         print('::error::no map graph at all: crawl, committed snapshot and live graph are all missing')
         return None
-    base_name, base = max(bases, key=lambda b: rank(b[1]))
+    base_name, base_path, base_graph = b
     c = graphs['crawl']
-    if c and (intended or (len(c['nodes']) >= len(base['nodes']) and len(c['links']) >= len(base['links']))):
+    if c and (intended or (len(c['nodes']) >= len(base_graph['nodes']) and len(c['links']) >= len(base_graph['links']))):
         shutil.copyfile(crawl, out)
         print(f'picked crawl over {base_name}' + (' (rollback intended)' if intended else ''))
         return 'crawl'
-    shutil.copyfile(committed if base_name == 'committed' else live, out)
+    shutil.copyfile(base_path, out)
     why = 'crawl missing or failed' if not c else 'crawl lost nodes or links'
-    print(f'::warning::{why}; the {base_name} graph is deployed ({stats(base)})')
+    print(f'::warning::{why}; the {base_name} graph is deployed ({stats(base_graph)})')
     return base_name
 
 
@@ -84,13 +105,16 @@ def check(out, live, intended=False):
             problems.append(f"generated goes back from {l['generated']} to {o['generated']}")
     for p in problems:
         print(('::warning::' if intended else '::error::') + 'map guard: ' + p
-              + ('' if intended else f'. Put {MARKER} in the commit message if this is intended.'))
+              + ('' if intended else f'. If this is intended, put {MARKER} in the pull request description'
+                                       ' (the squash commit message) or run the workflow by hand with map_rollback_intended.'))
     return 0 if intended or not problems else 1
 
 
 def main(argv):
     intended = '--intended' in argv
     args = [a for a in argv if a != '--intended']
+    if len(args) == 4 and args[0] == 'base':
+        return 0 if base(*args[1:]) else 1
     if len(args) == 5 and args[0] == 'pick':
         return 0 if pick(*args[1:], intended=intended) else 1
     if len(args) == 3 and args[0] == 'check':

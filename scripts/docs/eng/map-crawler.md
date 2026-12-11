@@ -44,4 +44,4 @@ A dashboard node is not fetched: a Grafana page needs JavaScript to show its tit
 - Pages that answer with something other than HTML are dropped (Hugo tag pages without a template served RSS).
 - A page that fails to load keeps its outgoing links from the previous snapshot.
 - Tag pages with no content links are dropped.
-- The deploy job keeps the committed snapshot when a crawl returns fewer nodes or links. See [Deploy pipeline](doc:eng/deploy-pipeline).
+- The deploy job seeds the crawl with the newer of the committed snapshot and the live graph, and keeps that baseline when a crawl returns fewer nodes or links; the map guard blocks a deploy that would shrink the map by more than 5% or take it back in time. See [Deploy pipeline](doc:eng/deploy-pipeline) and [ADR-0056](doc:eng/adr-0056-deploy-never-rolls-the-map-back).

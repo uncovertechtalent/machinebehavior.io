@@ -80,6 +80,13 @@ with tempfile.TemporaryDirectory() as t:
     case('bad live: committed baseline', quiet(map_guard.pick, out, str(bad), old, str(bad)), 'committed')
     case('bad live fails check', quiet(map_guard.check, out, str(bad)), 1)
     case('bad live intended passes', quiet(map_guard.check, out, str(bad), intended=True), 0)
+    # base seeds the crawl output with the baseline, so crawl_map.py carries forward what it cannot fetch.
+    seed = str(d / 'seed.json')
+    case('base picks live', quiet(map_guard.base, seed, old, live), 'live')
+    case('base copies live', nodes(seed), 658)
+    case('base picks newer committed', quiet(map_guard.base, seed, newer, live), 'committed')
+    case('base with nothing', quiet(map_guard.base, seed, missing, missing), None)
+    case('cli base', quiet(map_guard.main, ['base', seed, old, live]), 0)
     case('nothing at all', quiet(map_guard.pick, out, missing, missing, missing), None)
     case('cli usage', quiet(map_guard.main, ['pick']), 2)
 

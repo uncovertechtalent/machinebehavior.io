@@ -3,7 +3,8 @@ summary: The deploy job replaces `map/graph.json` only when the new crawl has at
 parent: decision-log
 order: 4
 adr: 4
-status: accepted
+status: superseded
+superseded_by: adr-0056-deploy-never-rolls-the-map-back
 created: 2026-10-08
 labels: adr, decision
 owner: Stefan Coetzee
