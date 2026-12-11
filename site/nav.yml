@@ -244,6 +244,9 @@ sections:
               - title: What McKinsey's AI operating system needs to hold
                 url: /research/articles/mckinsey-ai-os-needs-to-hold/
                 published: 2026-12-10
+              - title: Who should your next CAIO be?
+                url: /research/articles/who-should-your-next-caio-be/
+                published: 2026-12-11
       - group: Red team
         include: red-team  # the red-team section's overview and pages; its pages show this sidebar
       - group: Registers
