@@ -52,7 +52,7 @@ The deploy job rebuilds four files from live sources on every deploy and never c
 
 | File | Rebuilt from | If the step fails |
 |---|---|---|
-| `map/graph.json` | `scripts/crawl_map.py` against the live sites | The committed snapshot is deployed; it is also kept when the crawl returns fewer nodes or links |
+| `map/graph.json` | `scripts/crawl_map.py` against the live sites | The newer of the committed snapshot and the live graph is deployed, also when the crawl returns fewer nodes or links; the map guard stops a deploy that would shrink the map by more than 5% or take it back in time (ADR-0056) |
 | `inside/search.json` | `scripts/build_search.py`, from the docs, the services and the map | The committed index is deployed |
 | `inside/deploys.json` | The last 15 Actions runs of machinebehavior.io and tychat.io | The step fails without failing the job |
 | `inside/board/issues.json` | `scripts/board_snapshot.py`, from GitHub Issues | The step fails without failing the job |

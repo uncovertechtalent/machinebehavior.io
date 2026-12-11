@@ -25,7 +25,7 @@ Permissions: `contents: write`, for the bot commit when the deploy key is missin
 Permissions: `contents: read`, `pages: write` and `id-token: write` for the deploy, and `actions: read` and `issues: read` for the two snapshots in steps 4 and 5; `actions: read` also serves the wait in step 6.
 
 1. Check out `main` again, after the bot commit, without persisting the credentials.
-2. Refresh the map: run `scripts/crawl_map.py` against the live sites. The new `map/graph.json` replaces the committed one only if it has at least as many nodes and links. A partial crawl (for example Substack answering 403 to the runner) keeps the committed snapshot. This step may fail without failing the job, and its result is never committed.
+2. Refresh the map: download the live `map/graph.json`, take the newer of it and the committed snapshot as the baseline, and run `scripts/crawl_map.py` against the live sites under a 10-minute limit, seeded with the baseline. The crawl is deployed only if it has at least as many nodes and links as the baseline; a partial or timed-out crawl deploys the baseline (`scripts/map_guard.py pick`). This step may fail without failing the job, and its result is never committed. Then the map guard (`scripts/map_guard.py check`) fails the job when the deployed map has more than 5% fewer nodes than the live one, an older `generated`, or the live map cannot be read, unless the pushed commit carries `[map-rollback-intended]` or a manual run sets `map_rollback_intended`. See [ADR-0056](doc:eng/adr-0056-deploy-never-rolls-the-map-back).
 3. Rebuild the search index: `scripts/build_search.py` merges the refreshed map with the docs and services into `inside/search.json`, so search matches the deployed map. It may fail without failing the job (the committed index is deployed) and is never committed. See [Top bar and search](doc:eng/top-bar-and-search).
 4. Snapshot the deploy feed: read the last 15 Actions runs of machinebehavior.io and tychat.io and write `inside/deploys.json` for [Inside](/inside/). Like the map refresh, it may fail without failing the job and is never committed.
 5. Snapshot the issues: `scripts/board_snapshot.py` reads the open and recently closed GitHub Issues and writes `inside/board/issues.json` for the [board](/inside/board/). It may fail without failing the job and is never committed. See [Ticket board](doc:eng/board).
@@ -54,7 +54,7 @@ The key is public by design: the engines fetch `/a738b040f4845f81e1a541ccd2b9e05
 
 Permissions: `contents: read`.
 
-Runs the tests of the scripts this workflow runs, on every trigger, pull requests included: `python3 scripts/test_indexnow.py` ([#85](https://github.com/uncovertechtalent/machinebehavior.io/issues/85)). A failure fails this job and never blocks the deploy; it is a required check only if the ruleset names it.
+Runs the tests of the scripts this workflow runs, on every trigger, pull requests included: `python3 scripts/test_indexnow.py` ([#85](https://github.com/uncovertechtalent/machinebehavior.io/issues/85)) and `python3 scripts/test_map_guard.py` ([#194](https://github.com/uncovertechtalent/machinebehavior.io/issues/194)). A failure fails this job and never blocks the deploy; it is a required check only if the ruleset names it.
 
 ## Job 6: deploy to S3 and CloudFront
 
