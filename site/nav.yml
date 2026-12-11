@@ -253,6 +253,9 @@ sections:
               - title: "Six business worries, one gate run: a CTO Powersuit demo"
                 url: /research/articles/six-business-worries-one-gate-run/
                 published: 2026-12-11
+              - title: "The logistics of state, held against NATO's sustainment doctrine"
+                url: /research/articles/logistics-of-state-nato-sustainment-doctrine/
+                published: 2026-12-12
       - group: Red team
         include: red-team  # the red-team section's overview and pages; its pages show this sidebar
       - group: Registers
