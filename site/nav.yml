@@ -250,6 +250,9 @@ sections:
               - title: Set the context window on a local model before you trust a long agent session
                 url: /research/articles/local-model-context-window-setup/
                 published: 2026-12-11
+              - title: "Six business worries, one gate run: a CTO Powersuit demo"
+                url: /research/articles/six-business-worries-one-gate-run/
+                published: 2026-12-11
       - group: Red team
         include: red-team  # the red-team section's overview and pages; its pages show this sidebar
       - group: Registers
