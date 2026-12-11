@@ -4,7 +4,7 @@ parent: runbooks
 order: 10
 labels: runbook, gate
 owner: Stefan Coetzee
-reviewed: 2026-10-09
+reviewed: 2026-12-11
 review_by: 2027-01-07
 type: how-to
 ---
@@ -28,7 +28,7 @@ type: how-to
 **Symptom.** The "Deploy to Pages" job is red at the step "Map guard"; its error names the node counts or the `generated` dates of the deployed and live maps ([ADR-0056](doc:eng/adr-0056-deploy-never-rolls-the-map-back)).
 
 - **The crawl came back short.** The guard should not see this, because the pick deploys the baseline; if it does, read the step "Refresh the map snapshot" for the crawl's and the baseline's counts and file an issue.
-- **The live map could not be read** (site down, CloudFront error). Wait until `https://machinebehavior.io/map/graph.json` answers, then rerun the job; or run the workflow by hand from main with `map_rollback_intended` set.
-- **Pages were removed on purpose** and the map shrinks by more than 5%. Put `[map-rollback-intended]` in the pull request description (the squash commit message), or run the workflow by hand with `map_rollback_intended`.
+- **The live map could not be read** (site down, CloudFront error). Wait until `https://machinebehavior.io/map/graph.json` answers, then rerun the job; or run the workflow by hand from main with `map_rollback_intended` set (the committed snapshot ships, never a short crawl).
+- **Pages were removed on purpose** and the map shrinks by more than 5%. Run the workflow by hand from main with `map_rollback_intended`; rerunning the failed job replays the same commit and fails again. For the next merge, put `[map-rollback-intended]` in the pull request description (the squash commit message).
 
 > [!warning] A chained command such as `grep -o 'overall=[a-z]*' && git push` pushes on a failing run, because `grep` succeeds on `overall=fail`. Compare the value: `[ "$R0" = "overall=pass" ] && git push`. This happened on 2026-10-08; the gate blocked the deploy.

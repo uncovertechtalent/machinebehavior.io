@@ -87,6 +87,17 @@ with tempfile.TemporaryDirectory() as t:
     case('base picks newer committed', quiet(map_guard.base, seed, newer, live), 'committed')
     case('base with nothing', quiet(map_guard.base, seed, missing, missing), None)
     case('cli base', quiet(map_guard.main, ['base', seed, old, live]), 0)
+    # Outage: live unreadable, crawl short, rollback intended. The crawl must not win; the committed snapshot ships.
+    case('outage intended keeps committed', quiet(map_guard.pick, out, short, newer, missing, intended=True), 'committed')
+    case('outage intended check passes', quiet(map_guard.check, out, missing, intended=True), 0)
+    # Edges: equal counts win, exactly 5% passes, a missing OUT fails, a future `generated` counts as unreadable.
+    same = graph(d, 'crawl_same.json', '2026-12-11T14:00Z', 658)
+    case('equal counts win', quiet(map_guard.pick, out, same, old, live), 'crawl')
+    hundred = graph(d, 'live100.json', '2026-12-07T19:53Z', 100)
+    case('exactly 5% passes', quiet(map_guard.check, graph(d, 'e.json', '2026-12-11T14:00Z', 95), hundred), 0)
+    case('missing out fails', quiet(map_guard.check, missing, live), 1)
+    future = graph(d, 'future.json', '2999-01-01T00:00Z', 900)
+    case('future committed ignored', quiet(map_guard.base, seed, future, live), 'live')
     case('nothing at all', quiet(map_guard.pick, out, missing, missing, missing), None)
     case('cli usage', quiet(map_guard.main, ['pick']), 2)
 

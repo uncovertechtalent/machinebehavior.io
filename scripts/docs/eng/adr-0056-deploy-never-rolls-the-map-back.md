@@ -25,10 +25,11 @@ The scheduled run on 2026-12-07 crawled 658 nodes in 4 minutes 37 seconds and de
 - **Seeded crawl.** The crawl's output file starts as a copy of the baseline, because `scripts/crawl_map.py` carries forward from the previous graph at its output path (Substack posts, and the links and titles of pages that failed to load).
 - **Pick.** The crawl is deployed only if it has at least as many nodes and links as the baseline; otherwise the baseline is deployed (`map_guard.py pick`). The crawl runs under a 10-minute limit inside a 15-minute step, so the pick runs even when the crawl overruns.
 - **Guard.** A blocking step, `map_guard.py check`, fails the deploy when the deployed graph has more than 5% fewer nodes than the live graph, an older `generated`, or when the live graph cannot be read.
-- **Override.** `[map-rollback-intended]` in the pushed commit's message (with squash merges, the pull request description), or the `map_rollback_intended` input of a manual run, lets a smaller crawl win and turns the guard's failures into warnings. Use it for a deliberate removal of pages, or to deploy while the live site cannot be read.
+- **Override.** The `map_rollback_intended` input of a manual run, or `[map-rollback-intended]` in the pushed commit's message, turns the guard's failures into warnings. It lets a smaller crawl win the pick only while the live graph is readable: during an outage the crawl reads the same broken site, so the committed snapshot ships instead. Use it for a deliberate removal of pages, or to deploy while the live site cannot be read. The marker reaches the pushed commit through the pull request description, because the repository's squash merges take the pull request body as the commit message (`squash_merge_commit_message: PR_BODY` in the repository settings, set by Stefan Coetzee). If that setting changes, use the manual input.
 
 ## Consequences
 
 - The live site is now a dependency of the deploy path: when it cannot be read, the deploy stops until the site answers or a run carries the override. See [Gate blocked a deploy](doc:eng/runbook-gate-blocked).
 - A real removal of pages still needs the override or a committed local crawl, as under ADR-0004.
+- `pick` compares counts, not node ids: a crawl that swaps nodes with the same counts wins.
 - A refreshed snapshot committed by pull request becomes the baseline once its `generated` is newer than the live graph's.

@@ -14,16 +14,18 @@ base: copies the baseline to OUT. The deploy seeds the crawl's output file with 
 previous graph from its output path (Substack posts carried forward, links and titles of pages that failed to load).
 
 pick: the baseline is the newer of the committed snapshot and the graph the site serves now (LIVE, downloaded before
-the crawl), by `generated`, then by node count. The crawl replaces the baseline only if it lost no nodes and no links
-against it. OUT gets the winner. A missing or unreadable file counts as absent.
+the crawl), by `generated`, then by node count. The crawl replaces the baseline only if it has at least as many nodes
+and links (counts, not ids). OUT gets the winner. A missing or unreadable file counts as absent, and so does a graph
+whose `generated` lies in the future.
 
 check: exits 1 when OUT has more than 5% fewer nodes than LIVE, or an older `generated`, or LIVE is absent or
 unreadable (the deploy cannot prove it does not roll back).
 
---intended (the pushed commit's message carries [map-rollback-intended], or a manual run sets map_rollback_intended) lets a smaller crawl win in pick and turns the
-failures of check into warnings: for a deliberate cut of pages, or a deploy while the live site is down.
+--intended (the pushed commit's message carries [map-rollback-intended], or a manual run sets map_rollback_intended)
+turns the failures of check into warnings, and lets a smaller crawl win in pick, but only while the live graph is
+readable: during an outage the crawl reads the same broken site, so pick keeps the committed snapshot.
 """
-import json, shutil, sys
+import datetime, json, shutil, sys
 
 MARKER = '[map-rollback-intended]'
 MAX_DROP = 0.05
@@ -33,7 +35,9 @@ def load(path):
     try:
         with open(path, encoding='utf-8') as f:
             g = json.load(f)
-        if isinstance(g.get('nodes'), list) and isinstance(g.get('links'), list) and isinstance(g.get('generated'), str):
+        now = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
+        if (isinstance(g.get('nodes'), list) and isinstance(g.get('links'), list) and isinstance(g.get('generated'), str)
+                and g['generated'] <= now):
             return g
     except (OSError, ValueError, AttributeError):
         pass
@@ -80,9 +84,12 @@ def pick(out, crawl, committed, live, intended=False):
         return None
     base_name, base_path, base_graph = b
     c = graphs['crawl']
-    if c and (intended or (len(c['nodes']) >= len(base_graph['nodes']) and len(c['links']) >= len(base_graph['links']))):
+    shrink_ok = intended and graphs['live'] is not None
+    if intended and not shrink_ok:
+        print('::warning::rollback intended, but the live graph is unreadable: a smaller crawl does not win')
+    if c and (shrink_ok or (len(c['nodes']) >= len(base_graph['nodes']) and len(c['links']) >= len(base_graph['links']))):
         shutil.copyfile(crawl, out)
-        print(f'picked crawl over {base_name}' + (' (rollback intended)' if intended else ''))
+        print(f'picked crawl over {base_name}' + (' (rollback intended)' if shrink_ok else ''))
         return 'crawl'
     shutil.copyfile(base_path, out)
     why = 'crawl missing or failed' if not c else 'crawl lost nodes or links'
@@ -105,8 +112,8 @@ def check(out, live, intended=False):
             problems.append(f"generated goes back from {l['generated']} to {o['generated']}")
     for p in problems:
         print(('::warning::' if intended else '::error::') + 'map guard: ' + p
-              + ('' if intended else f'. If this is intended, put {MARKER} in the pull request description'
-                                       ' (the squash commit message) or run the workflow by hand with map_rollback_intended.'))
+              + ('' if intended else '. If this is intended, run the workflow by hand from main with map_rollback_intended,'
+                                       f' or put {MARKER} in the description of the next pull request (the squash commit message).'))
     return 0 if intended or not problems else 1
 
 
