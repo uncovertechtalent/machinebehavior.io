@@ -156,23 +156,33 @@ jobs:
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
       - name: Refresh the map snapshot (artifact only, never committed)
+        # The deploy must never roll the map back (2026-12-10: the crawl hit the old 5-minute step limit and the
+        # committed snapshot from 2026-10-09 replaced the live graph). scripts/map_guard.py pick deploys the crawl only
+        # if it lost no nodes or links against the newer of the committed snapshot and the graph the site serves now.
+        # The crawl gets its own time limit inside the step, so the pick still runs when it overruns.
         continue-on-error: true
-        timeout-minutes: 5
+        timeout-minutes: 15
         run: |
-          cp map/graph.json /tmp/graph.committed.json
-          if python3 scripts/crawl_map.py map/graph.json; then
-            # Keep the refresh only if it lost nothing: a partial crawl (for example Substack answering 403
-            # to the runner) must not replace a fuller committed snapshot.
-            if python3 -c "import json,sys; n=json.load(open('map/graph.json')); o=json.load(open('/tmp/graph.committed.json')); print('refreshed nodes', len(n['nodes']), 'links', len(n['links']), '| committed nodes', len(o['nodes']), 'links', len(o['links'])); sys.exit(0 if len(n['nodes']) >= len(o['nodes']) and len(n['links']) >= len(o['links']) else 1)"; then
-              echo "map refreshed and deployed"
-            else
-              echo "::warning::map crawl returned fewer nodes or links than the committed snapshot; the committed snapshot is deployed"
-              cp /tmp/graph.committed.json map/graph.json
-            fi
-          else
-            echo "::warning::map crawl failed; the committed snapshot is deployed"
-            cp /tmp/graph.committed.json map/graph.json
+          cp map/graph.json "$RUNNER_TEMP/graph.committed.json"
+          curl -fsS --retry 3 --max-time 30 -o "$RUNNER_TEMP/graph.live.json" https://machinebehavior.io/map/graph.json \
+            || echo "::warning::could not download the live map graph"
+          timeout 600 python3 scripts/crawl_map.py "$RUNNER_TEMP/graph.crawl.json" \
+            || { echo "::warning::map crawl failed or timed out"; rm -f "$RUNNER_TEMP/graph.crawl.json"; }
+          intended=""
+          if git log -1 --format=%B | grep -qF '[map-rollback-intended]'; then intended="--intended"; fi
+          python3 scripts/map_guard.py pick map/graph.json "$RUNNER_TEMP/graph.crawl.json" \
+            "$RUNNER_TEMP/graph.committed.json" "$RUNNER_TEMP/graph.live.json" $intended
+
+      - name: Map guard (fails the deploy when the map would shrink by more than 5% or go back in time)
+        # Not continue-on-error: this step is the stop. The head commit can carry [map-rollback-intended] for a deliberate cut.
+        timeout-minutes: 2
+        run: |
+          if [ ! -s "$RUNNER_TEMP/graph.live.json" ]; then
+            curl -fsS --retry 3 --max-time 30 -o "$RUNNER_TEMP/graph.live.json" https://machinebehavior.io/map/graph.json || true
           fi
+          intended=""
+          if git log -1 --format=%B | grep -qF '[map-rollback-intended]'; then intended="--intended"; fi
+          python3 scripts/map_guard.py check map/graph.json "$RUNNER_TEMP/graph.live.json" $intended
 
       - name: Rebuild the search index from the refreshed map (artifact only, never committed)
         # /inside/search.json merges the docs, the services and map/graph.json; rebuilt here so search matches the deployed map.
@@ -468,6 +478,7 @@ jobs:
   script-tests:
     name: Script tests
     # Tests of the site's scripts (#85, #90, #99, ADR-0031): scripts/test_indexnow.py checks which URLs the indexnow job submits;
+    # scripts/test_map_guard.py checks that a deploy never rolls the map back (the crawl, committed and live graphs);
     # scripts/test_build_masthead.py checks the seats.json contract, the masthead page blocks, and --check (#99);
     # scripts/test_build_inside_seats.py checks the seat cards and dashboards of the Inside landing page and --check (ADR-0034, ADR-0036);
     # scripts/test_build_ledger.py and scripts/test_build_pipeline.py check the house ledger and publishing pipeline contracts and blocks (ADR-0050);
@@ -499,6 +510,9 @@ jobs:
 
       - name: IndexNow URL selection
         run: python3 scripts/test_indexnow.py
+
+      - name: Map guard tests (the deploy never rolls the map back)
+        run: python3 scripts/test_map_guard.py
 
       - name: Vault import refuses without VAULT_PRIVATE_USER
         run: python3 scripts/test_import_redaction.py
