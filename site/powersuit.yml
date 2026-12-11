@@ -16,8 +16,8 @@
 
 source:
   repo: https://github.com/uncovertechtalent/cto-powersuit
-  ref: v0.6.1
-  commit: 97b7dffd5bb3249c7b67f083904fb754c66475ce
+  ref: v0.7.0
+  commit: f39ed3530271af8838dae20d2b4c16802b1ec8a7
   release_note: "Every release after v0.1.0 carries a source tarball of its tag, the tarball's sha256, and a build provenance attestation. v0.1.0 was tagged before the release workflow existed and has neither."
 published: 2026-10-13
 
@@ -74,11 +74,11 @@ areas:
     about: Protecting systems and data, staying compliant, testing for failure.
     modules:
       - name: security
-        line: "Supply chain, secrets, and access for a repository and its agents: actions pinned by commit SHA with an owner allowlist, a vulnerability scan and an SBOM, provenance checks for skills, MCP servers, and repositories that ship an archive in place of code, pre-push hooks that refuse a secret or a private term, an inventory of admin entrances with their multi-factor method, a quarantine for third-party text, and an authorised network test wrapped in a scope file, a run record, and a gate check."
+        line: "Supply chain, secrets, and access for a repository and its agents: actions pinned by commit SHA with an owner allowlist, a vulnerability scan and an SBOM, provenance checks for skills, MCP servers, and repositories that ship an archive in place of code, pre-push hooks that refuse a secret or a private term, an inventory of admin entrances with their multi-factor method, a quarantine for third-party text, an authorised network test wrapped in a scope file, a run record, and a gate check, and a blue review of each test that compares what the monitoring saw with the detections expected and carries every gap into the next test."
         demo_title: Gate runs
         demo_url: /conformity/
       - name: compliance
-        line: "A control map to ISO 27001, TISAX, NIS2, and the GDPR by clause and article number, an AI Act triage, and a legal baseline for a website."
+        line: "A control map to ISO 27001, TISAX, NIS2, and the GDPR by clause and article number, an AI Act triage, a legal baseline for a website, and a gate check that reports personal data in text files by kind and line, never by value."
         demo_title: Standards space
         demo_url: /inside/docs/std/
       - name: red-team
