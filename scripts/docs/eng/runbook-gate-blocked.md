@@ -29,6 +29,6 @@ type: how-to
 
 - **The crawl came back short.** The guard should not see this, because the pick deploys the baseline; if it does, read the step "Refresh the map snapshot" for the crawl's and the baseline's counts and file an issue.
 - **The live map could not be read** (site down, CloudFront error). Wait until `https://machinebehavior.io/map/graph.json` answers, then rerun the job; or run the workflow by hand from main with `map_rollback_intended` set (the committed snapshot ships, never a short crawl).
-- **Pages were removed on purpose** and the map shrinks by more than 5%. Run the workflow by hand from main with `map_rollback_intended`; rerunning the failed job replays the same commit and fails again. For the next merge, put `[map-rollback-intended]` in the pull request description (the squash commit message).
+- **Pages were removed on purpose** and the map shrinks by more than 5%. Run the workflow by hand from main with `map_rollback_intended`; rerunning the failed job replays the same commit and fails again. For the next merge, put `[map-rollback-intended]` on a line of its own in the pull request description (the squash commit message).
 
 > [!warning] A chained command such as `grep -o 'overall=[a-z]*' && git push` pushes on a failing run, because `grep` succeeds on `overall=fail`. Compare the value: `[ "$R0" = "overall=pass" ] && git push`. This happened on 2026-10-08; the gate blocked the deploy.

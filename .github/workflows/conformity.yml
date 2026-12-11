@@ -166,7 +166,8 @@ jobs:
         # if it lost no nodes or links against the newer of the committed snapshot and the graph the site serves now.
         # The crawl gets its own time limit inside the step, so the pick still runs when it overruns. Its output file is
         # seeded with that baseline, because crawl_map.py carries forward from the previous graph at its output path. ADR-0056.
-        # The marker comes from the pushed commit, not HEAD: HEAD is the conformity bot's commit.
+        # The marker comes from the pushed commit, not HEAD: HEAD is the conformity bot's commit. It counts only as a line
+        # of its own, so a description that quotes it inline does not trip it (it did on the first run after #306).
         continue-on-error: true
         timeout-minutes: 15
         env:
@@ -180,12 +181,12 @@ jobs:
           timeout 600 python3 scripts/crawl_map.py "$RUNNER_TEMP/graph.crawl.json" \
             || { echo "::warning::map crawl failed or timed out"; rm -f "$RUNNER_TEMP/graph.crawl.json"; }
           intended=""
-          if printf '%s' "$HEAD_MESSAGE" | grep -qF '[map-rollback-intended]' || [ "$ROLLBACK_INPUT" = "true" ]; then intended="--intended"; fi
+          if printf '%s\n' "$HEAD_MESSAGE" | tr -d '\r' | sed 's/[[:space:]]*$//' | grep -qxF '[map-rollback-intended]' || [ "$ROLLBACK_INPUT" = "true" ]; then intended="--intended"; fi
           python3 scripts/map_guard.py pick map/graph.json "$RUNNER_TEMP/graph.crawl.json" \
             "$RUNNER_TEMP/graph.committed.json" "$RUNNER_TEMP/graph.live.json" $intended
 
       - name: Map guard (fails the deploy when the map would shrink by more than 5% or go back in time)
-        # Not continue-on-error: this step is the stop. The pushed commit can carry [map-rollback-intended] for a deliberate cut.
+        # Not continue-on-error: this step is the stop. The pushed commit can carry [map-rollback-intended], on a line of its own, for a deliberate cut.
         timeout-minutes: 2
         env:
           HEAD_MESSAGE: ${{ github.event.head_commit.message }}
@@ -195,7 +196,7 @@ jobs:
             curl -fsS --retry 3 --max-time 30 -o "$RUNNER_TEMP/graph.live.json" https://machinebehavior.io/map/graph.json || true
           fi
           intended=""
-          if printf '%s' "$HEAD_MESSAGE" | grep -qF '[map-rollback-intended]' || [ "$ROLLBACK_INPUT" = "true" ]; then intended="--intended"; fi
+          if printf '%s\n' "$HEAD_MESSAGE" | tr -d '\r' | sed 's/[[:space:]]*$//' | grep -qxF '[map-rollback-intended]' || [ "$ROLLBACK_INPUT" = "true" ]; then intended="--intended"; fi
           python3 scripts/map_guard.py check map/graph.json "$RUNNER_TEMP/graph.live.json" $intended
 
       - name: Rebuild the search index from the refreshed map (artifact only, never committed)
