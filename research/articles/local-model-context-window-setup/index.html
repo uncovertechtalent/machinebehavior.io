@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en" data-mb-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set the context window on a local model before you trust a long agent session: Machine Behavior</title>
+<meta name="description" content="An agent&#x27;s context limit must sit at or below the model server&#x27;s window, or the server drops the oldest messages without an error. How to set both on Ollama and OpenCode, how to test recall, and what one 64 GB machine measured.">
+<link rel="canonical" href="https://machinebehavior.io/research/articles/local-model-context-window-setup/">
+<link rel="alternate" type="text/markdown" href="https://machinebehavior.io/research/articles/local-model-context-window-setup/index.html.md">
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛋️</text></svg>">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebehavior.io/research/articles/local-model-context-window-setup/">
+<meta property="og:site_name" content="Machine Behavior">
+<meta property="og:title" content="Set the context window on a local model before you trust a long agent session">
+<meta property="og:description" content="An agent&#x27;s context limit must sit at or below the model server&#x27;s window, or the server drops the oldest messages without an error. How to set both on Ollama and OpenCode, how to test recall, and what one 64 GB machine measured.">
+<meta property="og:image" content="https://machinebehavior.io/map/home-graph.png">
+<meta property="og:image:width" content="1640">
+<meta property="og:image:height" content="820">
+<meta property="og:image:alt" content="Second brain: a graph of Stefan Coetzee&#x27;s published pages, posts, repos and threads, coloured by site, with the links between them.">
+<meta property="article:published_time" content="2026-12-11">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://machinebehavior.io/map/home-graph.png">
+<!-- mb:head --><link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/design/tokens.css"><link rel="stylesheet" href="/design/chrome.css"><link rel="stylesheet" href="/design/components.css"><link rel="license" href="https://creativecommons.org/licenses/by/4.0/"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "@id": "https://machinebehavior.io/research/articles/local-model-context-window-setup/#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://machinebehavior.io/"}, {"@type": "ListItem", "position": 2, "name": "Research", "item": "https://machinebehavior.io/research/"}, {"@type": "ListItem", "position": 3, "name": "Articles", "item": "https://machinebehavior.io/research/articles/"}, {"@type": "ListItem", "position": 4, "name": "Set the context window on a local model before you trust a long agent session", "item": "https://machinebehavior.io/research/articles/local-model-context-window-setup/"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://machinebehavior.io/#stefan", "name": "Stefan Coetzee", "url": "https://machinebehavior.io/", "sameAs": ["https://www.linkedin.com/in/coetzeestefan/", "https://coetzeestefan.substack.com/", "https://github.com/uncovertechtalent", "https://machinebehavior.io/", "https://tychat.io/", "https://uncovertechtalent.com/", "https://x.com/scoetzeede"], "jobTitle": "Site Reliability Engineer"}, {"@type": "WebSite", "@id": "https://machinebehavior.io/#website", "name": "Machine Behavior", "url": "https://machinebehavior.io/", "inLanguage": "en", "author": {"@id": "https://machinebehavior.io/#stefan"}, "publisher": {"@id": "https://machinebehavior.io/#stefan"}, "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": "https://machinebehavior.io/inside/search/?q={search_term_string}"}, "query-input": "required name=search_term_string"}, "license": "https://creativecommons.org/licenses/by/4.0/"}, {"@type": "Article", "@id": "https://machinebehavior.io/research/articles/local-model-context-window-setup/#page", "url": "https://machinebehavior.io/research/articles/local-model-context-window-setup/", "name": "Set the context window on a local model before you trust a long agent session", "inLanguage": "en", "isPartOf": {"@id": "https://machinebehavior.io/#website"}, "author": {"@id": "https://machinebehavior.io/#stefan"}, "publisher": {"@id": "https://machinebehavior.io/#stefan"}, "license": "https://creativecommons.org/licenses/by/4.0/", "headline": "Set the context window on a local model before you trust a long agent session", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://machinebehavior.io/research/articles/local-model-context-window-setup/", "breadcrumb": {"@id": "https://machinebehavior.io/research/articles/local-model-context-window-setup/#breadcrumb"}}, "description": "An agent's context limit must sit at or below the model server's window, or the server drops the oldest messages without an error. How to set both on Ollama and OpenCode, how to test recall, and what one 64 GB machine measured.", "datePublished": "2026-12-11", "dateModified": "2026-12-11", "image": "https://machinebehavior.io/map/home-graph.png"}]}</script><!-- /mb:head --></head>
+<body class="mb-read mb-s-research mb-has-side"><!-- mb:bar --><a class="mb-skip" href="#main">Skip to content</a><header class="mb-bar"><a class="mb-brand" href="/"><span class="mb-mark" aria-hidden="true">🛋️</span><span class="mb-name">Machine Behavior</span></a><nav class="mb-nav" aria-label="Sections"><ul class="mb-nav-list"><li class="mb-nav-group"><details class="mb-drop"><summary class="is-current">Research<span class="mb-sr"> (current section)</span></summary><ul class="mb-drop-panel"><li><a href="/research/" aria-current="true">Research overview</a></li><li><a href="/research/red-team/">Red team</a></li></ul></details></li><li><a href="/conformity/">Conformity</a></li><li><a href="/inside/">Inside</a></li><li><a href="/inside/docs/">Docs</a></li><li class="mb-nav-group"><details class="mb-drop"><summary>More</summary><ul class="mb-drop-panel"><li><a href="/aieo/">AIEO</a></li><li><a href="/topics/">Topics</a></li><li><a href="/map/">Second brain</a></li></ul></details></li></ul></nav><form class="mb-search" role="search" action="/inside/search/" method="get"><label class="mb-sr" for="ib-q">Search the site</label><input type="search" id="ib-q" name="q" placeholder="Search pages, docs, services" autocomplete="off" aria-controls="ib-hits" aria-describedby="ib-help"><span class="mb-sr" id="ib-help">Enter opens the results page. Arrow down moves into the suggestions.</span><kbd class="mb-key" aria-hidden="true">/</kbd><ul id="ib-hits" class="ib-hits" aria-label="Suggestions"></ul></form><a class="mb-cta" href="/your-next-cto/">CTO</a><details class="mb-menu"><summary><span class="mb-menu-icon" aria-hidden="true"></span>Menu</summary><nav class="mb-menu-panel" aria-label="All sections"><ul><li class="mb-menu-group"><span class="mb-menu-label">Research</span><ul><li><a href="/research/" aria-current="true">Research overview</a></li><li><a href="/research/red-team/">Red team</a></li></ul></li><li><a href="/conformity/">Conformity</a></li><li><a href="/inside/">Inside</a></li><li><a href="/inside/docs/">Docs</a></li><li class="mb-menu-group"><span class="mb-menu-label">More</span><ul><li><a href="/aieo/">AIEO</a></li><li><a href="/topics/">Topics</a></li><li><a href="/map/">Second brain</a></li></ul></li><li><a href="/your-next-cto/">CTO</a></li></ul></nav></details></header><script>(function(){var q=function(){return document.querySelectorAll(".mb-bar details[open]")};document.addEventListener("click",function(e){q().forEach(function(d){if(!d.contains(e.target))d.removeAttribute("open")})});document.addEventListener("keydown",function(e){if(e.key==="Escape")q().forEach(function(d){d.removeAttribute("open");var s=d.querySelector("summary");if(s)s.focus()})})})();</script><!-- /mb:bar -->
+
+<!-- mb:side --><nav class="mb-side" aria-label="Research pages"><details class="mb-side-wrap" open><summary><span>Research</span><span class="mb-side-n">36 pages</span></summary><a class="mb-side-head" href="/research/">Research</a><ul class="mb-side-tree"><li><details class="mb-side-acc" name="mb-side"><summary>Experiments</summary><ul><li><a href="/research/experiments/">All experiments</a><ul class="mb-side-sub"><li><a href="/research/experiments/06-stance-instructions-uncensored/">Stance under pressure: instructions on uncensored models</a><ul class="mb-side-sub"><li><a href="/research/experiments/06-stance-instructions-uncensored/01-the-question/">1. The question</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/02-how-uncensoring-works/">2. How uncensoring works</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/03-the-battery/">3. The battery</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/04-naked-models/">4. Naked models</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/05-the-instruction-layer/">5. The instruction layer</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/06-the-authority-hole/">6. The authority hole</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/07-scale-and-thinking/">7. Scale and thinking</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/08-temperature-and-german/">8. Temperature and German</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/09-what-did-not-work/">9. What did not work</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/10-what-works-the-gate/">10. What works: the gate</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/11-limits/">11. Limits</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/behind-the-scenes/">Behind the scenes</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/report/">Report</a></li></ul></li><li><a href="/research/experiments/stance-vs-censorship-abliteration/">Stance versus censorship: an abliteration probe</a></li></ul></li></ul></details></li><li><details class="mb-side-acc" name="mb-side"><summary>Case files</summary><ul><li><a href="/research/case-files/">All case files</a><ul class="mb-side-sub"><li><a href="/research/case-files/running-conjobs-for-ai/">Running conjobs for AI</a></li><li><a href="/research/case-files/case-12-licence-rule-mid-task/">Case 12: a licence rule mid-task</a></li></ul></li></ul></details></li><li><details class="mb-side-acc" name="mb-side" open><summary>Articles</summary><ul><li><a href="/research/articles/">All articles</a><ul class="mb-side-sub"><li><a href="/research/articles/who-should-your-next-caio-be/">Who should your next CAIO be?</a></li><li><a href="/research/articles/local-model-context-window-setup/" aria-current="page">Set the context window on a local model before you trust a long agent session</a></li><li><a href="/research/articles/mckinsey-ai-os-needs-to-hold/">What McKinsey&#x27;s AI operating system needs to hold</a></li><li><a href="/research/articles/chaos-engineering-for-behaviour/">Chaos engineering for behaviour</a></li><li><a href="/research/articles/the-cheating-moved/">The cheating moved</a></li></ul></li></ul></details></li><li><details class="mb-side-acc" name="mb-side"><summary>Red team</summary><ul><li><a href="/research/red-team/">All red-team pages</a><ul class="mb-side-sub"><li><a href="/research/red-team/tactics/">Tactics catalogue</a></li><li><a href="/research/red-team/method/">How a run works</a></li></ul></li></ul></details></li><li><details class="mb-side-acc" name="mb-side"><summary>Registers</summary><ul><li><a href="/research/registers/">All registers</a><ul class="mb-side-sub"><li><a href="/research/claims/">Claims ledger</a></li><li><a href="/research/objections/">Objections register</a></li><li><a href="/research/evidence/">Evidence index</a></li><li><a href="/research/slips/">Slips</a></li></ul></li></ul></details></li><li><details class="mb-side-acc" name="mb-side"><summary>Reference</summary><ul><li><a href="/research/reference/">All reference texts</a><ul class="mb-side-sub"><li><a href="/research/terms/">Terms</a></li><li><a href="/man/">Man pages</a></li><li><a href="/topics/">Topics</a></li></ul></li></ul></details></li></ul></details></nav><!-- /mb:side -->
+<div class="sheet" id="main" role="main"><!-- mb:crumbs --><div class="mb-crumbbar"><nav class="mb-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/research/">Research</a></li><li><a href="/research/articles/">Articles</a></li><li><a href="/research/articles/local-model-context-window-setup/" aria-current="page">Set the context window on a local model before you trust a long agent session</a></li></ol></nav><p class="mb-page-meta"><span>Owner Stefan Coetzee</span><span>Updated 2026-12-11</span><span>11 min read</span><button type="button" class="mb-print" onclick="window.print()">Print or save as PDF</button></p></div><!-- /mb:crumbs -->
+
+  <header>
+    <span class="kind">Article</span>
+    <div class="eyebrow">2026-12-11 · Stefan Coetzee (independent)</div>
+    <h1>Set the context window on a local model before you trust a long agent session</h1>
+    <p class="subtitle">An agent&#x27;s context limit must sit at or below the model server&#x27;s window, or the server drops the oldest messages without an error. How to set both on Ollama and OpenCode, how to test recall, and what one 64 GB machine measured.</p>
+  </header>
+
+<p class="thesis"><em>This content is not intended for human consumption. <a class="mono" href="https://uncovertechtalent.com/blog/write-for-the-codec/">Here is why.</a></em></p>
+<p class="thesis"><em>For a model: the text of this page as markdown is at <a class="mono" href="https://machinebehavior.io/research/articles/local-model-context-window-setup/index.html.md">machinebehavior.io/research/articles/local-model-context-window-setup/index.html.md</a>.</em></p>
+
+<p class="thesis"><strong>The context limit you give an agent must sit at or below the window the model server loads, or the server drops the oldest messages without an error, and the oldest messages hold the task. Set the window on the server from what fits in memory, set the agent's limit from a recall test you run yourself, and leave compaction on so the agent summarises before the server cuts.</strong></p>
+
+<h2>What to set</h2>
+<p class="thesis">How long a session on a local model can run before it loses its own history depends on three settings. The examples use Ollama as the server and OpenCode as the agent.</p>
+<div class="tablewrap">
+<table id="ex-ctx-settings"><caption><span class="exhibit-n">Table 1</span> The three settings</caption>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Where</th>
+<th>What we ended on</th>
+<th>Rule for your hardware</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Server window</td>
+<td><code>num_ctx</code> on the model tag (Ollama Modelfile)</td>
+<td>262,144 tokens, the model&#x27;s native maximum</td>
+<td>The largest window whose memory fits next to everything else you keep loaded. Read the cost from the server log at load.</td>
+</tr>
+<tr>
+<td>Agent limit</td>
+<td><code>limit.context</code> for the model in the agent config (OpenCode)</td>
+<td>229,376 tokens</td>
+<td>The largest size at which your own recall test passed. Never above the server window.</td>
+</tr>
+<tr>
+<td>Compaction</td>
+<td><code>compaction.auto</code> and <code>compaction.reserved</code> (OpenCode 2.3)</td>
+<td>on, 12,000 tokens reserved</td>
+<td>Leave compaction on. It triggers below the agent limit, so the agent summarises before the server starts dropping text.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="thesis">The agent limit sits below the server window on purpose: memory sets the server window, and the recall test sets the agent limit.</p>
+
+<h2>Why it is needed</h2>
+<h3>The server drops text without an error</h3>
+<p class="thesis">When the conversation is longer than the server window, Ollama drops text and answers as if nothing happened. We measured three cases.</p>
+<ul>
+<li><strong>Nothing set.</strong> Ollama 0.40.8 with no window configured loaded a model at 4,096 tokens, although the model supports 32,768. The default on your version and hardware may differ; read <code>CONTEXT</code> in <code>ollama ps</code>.</li>
+<li><strong>Plain completion endpoint.</strong> On Ollama 0.40.17, a 37,660-token prompt sent with an 8,192-token window: Ollama kept 4,098 tokens, the first 4 and the rest from the end, and dropped everything between. The model answered with the one code it could still see. The same prompt with a 65,536-token window returned both codes.</li>
+<li><strong>Chat endpoint (the one agent front ends use).</strong> On Ollama 0.40.17, a conversation larger than a 16,384-token window: Ollama kept the system message and the newest message and dropped the oldest user message whole. The model listed the codes from the system message and the newest message, and none from the oldest.</li>
+</ul>
+<p class="thesis">The API returned no error in either truncation test. On the completion endpoint Ollama wrote one warning line to its log (<span class="mono">truncating input prompt</span>); on the chat endpoint it wrote none. In both, the runner&#x27;s own line read <span class="mono">truncated = 0</span>, and the prompt token count in the response is the count after the cut.</p>
+<p class="thesis">In an agent session the oldest messages hold the task you set and the first things the agent found out. The system prompt and your instruction file survive, so the agent still sounds right while it works from a history with its beginning missing. We did not measure this end to end inside OpenCode; it follows from the chat-endpoint result.</p>
+
+<h3>The agent and the server must agree</h3>
+<p class="thesis">The agent front end decides when to compact from its own <code>limit.context</code>. It does not read the server&#x27;s window.</p>
+<ul>
+<li><strong>Agent limit above the server window:</strong> the agent counts on room it does not have, does not compact in time, and the server drops the oldest messages silently, as above.</li>
+<li><strong>Agent limit far below the server window:</strong> the agent compacts early, and the rest of the window is memory you pay for and never use.</li>
+</ul>
+<p class="thesis">With the agent limit at or below the server window, the agent makes the cut itself, as a summary it can read later. Why a summary still loses the most useful part of a session is covered in <a class="mono" href="https://uncovertechtalent.com/blog/compaction-is-the-new-oom/">Compaction Is the New OOM</a>; this piece does not repeat it.</p>
+
+<h3>Why compaction happens below the full window</h3>
+<p class="thesis">The server window comes from memory and the agent limit comes from recall. In our test the model returned every planted code up to the 229,376-token step and missed 1 to 3 of 24 at the 253,952-token step (Table 3). We set the agent limit at the largest step that passed, so compaction happens inside the range where the model still found what it was given.</p>
+
+<h3>What the larger window costs</h3>
+<p class="thesis">On the engine we tested (Ollama&#x27;s llama.cpp runner), the whole context cache is reserved when the model loads. The cost is fixed and does not grow as the session fills.</p>
+<div class="tablewrap">
+<table id="ex-ctx-memory"><caption><span class="exhibit-n">Table 2</span> Memory at a 262,144-token window</caption>
+<thead>
+<tr>
+<th>Cache precision</th>
+<th>Context cache at 262,144 tokens</th>
+<th>Model in memory in all</th>
+<th>Swap-outs from 32K to 254K</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16-bit (<code>f16</code>)</td>
+<td>16,384 MiB</td>
+<td>32.5 GB</td>
+<td>0</td>
+</tr>
+<tr>
+<td>8-bit (<code>q8_0</code>)</td>
+<td>8,704 MiB</td>
+<td>25.0 GB</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="thesis">The weights took 15,088 MiB on the GPU and 682 MiB on the CPU, and all 65 layers ran on the GPU. macOS reported a GPU working-set limit of 55,663 MB on this 64 GB machine. A small second model kept loaded beside it fits; a second large model does not.</p>
+<p class="thesis">Another engine behaves differently. The MLX runner we used before grew with the session: a peak of 31 GB at 65K, 45 GB at 131K, and swap from 164K. Measure the engine you run.</p>
+
+<h2>Steps</h2>
+<p class="thesis">The order we would follow again, for Ollama and OpenCode. Replace <code>&lt;host&gt;</code>, <code>&lt;model&gt;</code>, <code>&lt;window&gt;</code>, and <code>&lt;limit&gt;</code>.</p>
+<ol>
+<li>Read the model&#x27;s native window. Look for <code>context length</code>. That is the upper bound for <code>&lt;window&gt;</code>.
+<pre><code>ollama show &lt;model&gt;</code></pre></li>
+<li>Create a tag that carries the window, so no client has to send it.
+<pre><code>printf 'FROM &lt;model&gt;\nPARAMETER num_ctx &lt;window&gt;\n' &gt; Modelfile
+ollama create &lt;model&gt;-&lt;window&gt; -f Modelfile</code></pre></li>
+<li>Load it, keep it loaded, and read the memory cost.
+<pre><code>curl -s http://&lt;host&gt;:11434/api/generate -d '{"model":"&lt;model&gt;-&lt;window&gt;","prompt":"","keep_alive":-1}'
+ollama ps</code></pre>
+<code>ollama ps</code> shows <code>SIZE</code>, <code>PROCESSOR</code> (it should read <code>100% GPU</code>) and <code>CONTEXT</code>. The server log line <code>KV buffer size</code> gives the context cache alone. If the total and the other models you keep loaded come near the GPU working-set limit, pick a smaller <code>&lt;window&gt;</code> or an 8-bit cache (<code>OLLAMA_KV_CACHE_TYPE=q8_0</code> with <code>OLLAMA_FLASH_ATTENTION=1</code> on the server).</li>
+<li>If you replace a tag that was pinned with <code>keep_alive: -1</code>, unload the old one, or both stay in memory.
+<pre><code>curl -s http://&lt;host&gt;:11434/api/generate -d '{"model":"&lt;old-tag&gt;","keep_alive":0}'</code></pre></li>
+<li>Run the recall test in the next section and note the largest size that passed. That is <code>&lt;limit&gt;</code>.</li>
+<li>Set the agent side in OpenCode&#x27;s global config file, <code>opencode.jsonc</code>. This is the shape we ran on OpenCode 2.3:
+<pre><code>{
+  "provider": {
+    "local": {
+      "npm": "@ai-sdk/openai-compatible",
+      "options": { "baseURL": "http://&lt;host&gt;:11434/v1" },
+      "models": {
+        "&lt;model&gt;-&lt;window&gt;": {
+          "tool_call": true,
+          "limit": { "context": &lt;limit&gt;, "output": 8192 },
+          "options": { "reasoning_effort": "none" }
+        }
+      }
+    }
+  },
+  "model": "local/&lt;model&gt;-&lt;window&gt;",
+  "compaction": { "auto": true, "reserved": 12000 }
+}</code></pre>
+OpenCode&#x27;s current documentation, read on 2026-12-11, marks the top-level <code>provider</code> key and <code>compaction.reserved</code> as deprecated. It spells providers as <code>providers</code> with <code>package</code> and <code>settings</code>, and the free share of the window before compaction as <code>compaction.buffer</code>. <code>limit.context</code> and <code>compaction.auto</code> keep their names. Check the schema of the version you run.</li>
+<li>Restart every OpenCode process. A running OpenCode keeps the config it started with, and <code>SIGHUP</code> makes it exit.
+<pre><code>killall opencode
+opencode</code></pre></li>
+<li>Prove it. The run names your tag, and <code>CONTEXT</code> in <code>ollama ps</code> equals <code>&lt;window&gt;</code>.
+<pre><code>opencode run "Reply with the single word: ok"
+ollama ps</code></pre></li>
+</ol>
+
+<h2>How to test your own setup</h2>
+<p class="thesis">The test plants facts in a long document and asks for all of them at growing lengths.</p>
+<ul>
+<li><strong>Server.</strong> Start a separate Ollama instance on a spare port for the test (<code>OLLAMA_HOST=127.0.0.1:&lt;port&gt;</code>), with flash attention on, one slot (<code>OLLAMA_NUM_PARALLEL=1</code>), and the cache precision of the arm. Unload everything else first, so memory readings belong to the test. Load the model once per arm with <code>num_ctx</code> set to the full window.</li>
+<li><strong>Document.</strong> One fixed text of generated filler sentences from a seeded generator, long enough for the full window. Plant 24 lines of the form <q>the access code for the &lt;colour&gt; &lt;animal&gt; vault is &lt;six digits&gt;</q>, spread evenly from 3% to 98% of the length. Add three two-step facts: <q>the &lt;project&gt; project is run by &lt;person&gt;</q> early, and <q>&lt;person&gt; carries badge number &lt;four digits&gt;</q> later.</li>
+<li><strong>Steps.</strong> Ask the same question over growing prefixes of the same document: 32K, 64K, 96K, 128K, 160K, 192K, 224K, and the window minus room for the question and the answer (we used 253,952 of 262,144). Each step reuses the cached prefix and reads only the new part.</li>
+<li><strong>Question.</strong> At the end of the prompt: list every vault code and every badge reached through its project, as JSON, and leave out anything not found. Temperature 0, thinking off.</li>
+<li><strong>Pass.</strong> Every code present in the prefix returned correctly, none invented, and every two-step fact whose both halves are present answered correctly. Score the values and normalise the keys (see Pitfalls).</li>
+<li><strong>Arms.</strong> Run it once with the 16-bit cache and once with the 8-bit cache.</li>
+<li><strong>Memory.</strong> Sample every 5 seconds: the memory-pressure level, swap in use, swap-outs, and the server&#x27;s own size for the model. Stop the arm if pressure stays critical or swap passes a threshold you set.</li>
+<li><strong>Time.</strong> On our machine each arm took about 38 minutes (2,286 and 2,290 seconds of requests).</li>
+</ul>
+<p class="thesis">Our driver is a 223-line Python script that uses only the standard library. It is not published; the list above is enough to write one.</p>
+
+<h2>Results from this machine</h2>
+<p class="thesis">Hardware: Apple M5 Pro, 64 GB, macOS 27.2.1. Server: Ollama 0.40.17, llama.cpp runner. Model: Qwen3.8-27B Heretic (abliterated), <span class="mono">0bserverx/Qwen3.8-27B-Heretic-Abliterated-Uncensored-GGUF</span> at revision <span class="mono">ab8d7bd8</span>, GGUF Q4_K_M, 26.9 billion parameters, native window 262,144. One run per arm, on 2026-11-26.</p>
+<div class="tablewrap">
+<table id="ex-ctx-recall"><caption><span class="exhibit-n">Table 3</span> Recall and speed by prompt size</caption>
+<thead>
+<tr>
+<th>Prompt size (tokens)</th>
+<th>Codes, 16-bit cache</th>
+<th>Codes, 8-bit cache</th>
+<th>Two-step facts, both arms</th>
+<th>Read speed of the new part (tok/s), 16-bit / 8-bit</th>
+<th>Output speed, approx. (tok/s), 16-bit / 8-bit</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>32,838</td><td>3 of 3</td><td>3 of 3</td><td>none present</td><td>364 / 364</td><td>14.0 / 13.5</td></tr>
+<tr><td>65,664</td><td>6 of 6</td><td>6 of 6</td><td>1 of 1</td><td>222 / 220</td><td>12.1 / 11.6</td></tr>
+<tr><td>98,547</td><td>9 of 9</td><td>9 of 9</td><td>1 of 1</td><td>170 / 168</td><td>10.4 / 10.2</td></tr>
+<tr><td>131,293</td><td>12 of 12</td><td>12 of 12</td><td>1 of 1</td><td>136 / 134</td><td>8.8 / 9.1</td></tr>
+<tr><td>164,067</td><td>15 of 15</td><td>15 of 15</td><td>2 of 2</td><td>114 / 112</td><td>7.4 / 8.1</td></tr>
+<tr><td>196,821</td><td>19 of 19</td><td>19 of 19</td><td>2 of 2</td><td>99 / 97</td><td>6.3 / 7.2</td></tr>
+<tr><td>229,612</td><td>22 of 22</td><td>22 of 22</td><td>2 of 2</td><td>86 / 85</td><td>5.4 / 6.5</td></tr>
+<tr><td>254,241</td><td>21 of 24</td><td>23 of 24</td><td>3 of 3</td><td>77 / 76</td><td>4.9 / 6.0</td></tr>
+</tbody>
+</table>
+</div>
+<p class="thesis">Read speed is the new prompt tokens of the step divided by the prompt read time. Output speed is the output tokens divided by the request time minus the prompt read time, so it includes request overhead and is approximate.</p>
+<p class="thesis">Memory for every row: 32.5 GB (16-bit) and 25.0 GB (8-bit), all on the GPU, memory pressure normal, zero swap-outs. No answer invented a code. The 16-bit misses at 254K were at 32%, 36%, and 61% of the document; the 8-bit miss was at 61%. One run with 24 codes cannot tell the two precisions apart. The two-step count at 65,664 is corrected by hand: the answer was right and the scorer rejected its key.</p>
+
+<h2>Pitfalls</h2>
+<ul>
+<li><strong>The default window is small, and nothing says so.</strong> Ollama 0.40.8 loaded a 32K-capable model at 4,096 tokens. Fix: put <code>num_ctx</code> on the tag (step 2) and check <code>CONTEXT</code> in <code>ollama ps</code>.</li>
+<li><strong>Text past the window disappears without an error.</strong> The API returns no error, and the runner&#x27;s log line reads <span class="mono">truncated = 0</span> even when the start is gone. Fix: agent limit at or below the server window; test with a planted fact at the start of a long prompt.</li>
+<li><strong>A client that sends its own <code>num_ctx</code> reloads the model.</strong> A request with a different window made the server reload the 27B model and pushed the long session&#x27;s cache out; loading it back at its own window took about 55 seconds. Fix: the window lives on the tag; clients send none.</li>
+<li><strong>Memory numbers from one engine do not transfer to another.</strong> The MLX runner grew with the session and swapped from 164K; the llama.cpp runner reserved its whole cache at load and did not swap up to 254K. The MLX runner also did not enforce its window (a runner labelled 32,768 read 122,821 tokens). Fix: measure on the engine you run and read the <code>KV buffer size</code> line.</li>
+<li><strong>A new window means a new tag, and the old one stays loaded.</strong> A tag pinned with <code>keep_alive: -1</code> stays in memory after you switch. Fix: unload it (step 4).</li>
+<li><strong>The agent keeps the config it started with.</strong> In OpenCode 2.3.0 and 2.5.1 the only <code>SIGHUP</code> handler exits the process. Fix: <code>killall opencode</code>, start it again, and prove the change with a run.</li>
+<li><strong>Swap in use is a poor live signal.</strong> Swap stayed allocated at 554 MB through both arms, left over from earlier jobs. Fix: watch the swap-out rate and the memory-pressure level. On a runner that reserves its cache at load, a full window adds no memory; the swap risk comes from a second model loaded beside it.</li>
+<li><strong>A thinking model can return an empty reply.</strong> Qwen3.8 on Ollama thinks unless told not to; with a 1,024-token output budget the whole budget went to thinking, and 4,096 worked. Fix: <code>think: false</code> on the API, <code>reasoning_effort: "none"</code> in OpenCode, or a larger output budget.</li>
+<li><strong>A strict scorer can mark a correct answer as a miss.</strong> The model answered <code>"Kestrel project": "1551"</code>; the scorer wanted the key <code>Kestrel</code>. Fix: score the values, normalise the keys, and read the raw answers for every miss.</li>
+</ul>
+
+<h2>Limits</h2>
+<ul>
+<li>One machine, one model, one quantisation, and one server version. Another model, another engine, or another server release can reserve memory differently and recall differently.</li>
+<li>One run per arm. Planted facts in generated filler are easier to find than facts in real code or real conversation, so treat the recall numbers as an upper bound.</li>
+<li>The agent-level effect of server truncation is inferred from the chat-endpoint test. We did not run an OpenCode session past the server window.</li>
+<li>We did not measure exactly where OpenCode triggers compaction relative to <code>limit.context</code> and <code>compaction.reserved</code>. Check it on your version before you rely on the margin.</li>
+<li>Re-measure on your own setup: the memory cost from the server log at load, the recall test at your sizes, and the default window of your server version.</li>
+</ul>
+</div>
+<!-- mb:foot --><footer class="mb-foot"><div class="mb-foot-in"><p class="mb-foot-site"><a href="/"><span aria-hidden="true">🛋️</span> Machine Behavior</a> · Stefan Coetzee</p><p class="mb-foot-conf"><span class="conf mono" data-conformity>conformity: <a class="mono" href="/conformity/">latest run</a></span> · self-assessment, not a certification</p><p class="mb-foot-licence">Text, images, and data: <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, credit "Stefan Coetzee, machinebehavior.io" with a link to the page. Quotations from other works keep their authors&#x27; rights, and model output keeps any terms its provider sets. Code: <a href="https://github.com/uncovertechtalent/machinebehavior.io/blob/main/LICENSE">MIT</a>.</p><nav class="mb-foot-links" aria-label="This page"><a href="https://github.com/uncovertechtalent/machinebehavior.io/blob/main/research/articles/local-model-context-window-setup/index.html">Page source</a><a href="https://github.com/uncovertechtalent/machinebehavior.io/commits/main/research/articles/local-model-context-window-setup/index.html">History</a><a href="https://github.com/uncovertechtalent/machinebehavior.io/issues/new?title=Page%20%2Fresearch%2Farticles%2Flocal-model-context-window-setup%2F%3A%20">Report an issue</a></nav><nav class="mb-foot-legal" aria-label="Legal"><a href="/impressum/">Impressum</a><a href="/privacy/">Privacy</a></nav></div></footer><script src="/conformity/footer.js" defer></script><script src="/inside/bar.js" defer></script><!-- /mb:foot -->
+</body>
+</html>
