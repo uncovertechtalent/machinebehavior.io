@@ -1,0 +1,280 @@
+# Preregistration: register and the machine signature
+
+Version 1. Written 2026-12-13, before any material exists. No Hansard file has been downloaded or opened, no topic has been drawn, and no model has been called with topic content or with any text to rate. The only probes made before this file was frozen were metadata reads: the model tag lists of the two local inference hosts (no generation) and the current commits of the four detector and watermark repositories and of transformers (`git ls-remote`). Author: Claude (Opus 5.5), on the design Stefan Coetzee wrote on 2026-12-12 and settled on 2026-12-12 and 2026-12-13. The file is published in machinebehavior.io `predictions/` with its sha256 in `predictions/HASHES.txt` before any material is selected.
+
+## Question
+
+Is what readers call slop a register effect: spoken cadence set down as silent-read text? If so, register should predict a "machine-made" judgment better than authorship does, and it should also move the scores of AI-text detectors and the detection of text watermarks.
+
+## Stefan Coetzee's predictions (verbatim, 2026-12-12)
+
+> "spoken words written down and presented as text is what is giving uncanny valley"
+
+> "this will also affect the text watermark and ai text watermark detectability, i believe and predict."
+
+## Study A: what readers flag
+
+The core contrast is register against authorship, with the subject held as close to constant as the sources allow.
+
+| Arm | Author | Register | Source |
+|---|---|---|---|
+| H-speech | human | spoken, transcribed | House of Commons debate speeches, 2010 to 2019 |
+| H-written | human | written | House of Commons written ministerial statements and written answers, same years, matched topic |
+| M-default | model | whatever the model does unprompted | the topic prompt, no register instruction |
+| M-written | model | written, by instruction | the topic prompt plus the written-register instruction |
+| M-speech | model | spoken, by instruction | the topic prompt plus the talk instruction |
+
+Hansard carries both registers from the same institution on the same subjects, both predate public language models, and it is published under the Open Parliament Licence. The two human arms are the decisive pair: if transcribed human speech is flagged as machine-made much more often than written human prose, register is doing the work, not authorship.
+
+24 topics, one item per arm per topic: 120 texts.
+
+## Study B: watermarks
+
+| Arm | Generation |
+|---|---|
+| W-default | watermark on, topic prompt, no register instruction |
+| W-written | watermark on, topic prompt plus the written-register instruction |
+| W-speech | watermark on, topic prompt plus the talk instruction |
+
+Two schemes, each run separately: the green-list watermark of Kirchenbauer and others, and SynthID-Text. 48 topics (the 24 of Study A and the next 24 in the same frozen order), three arms: 144 texts per scheme, 288 in all. Every text is scored at the same token length.
+
+Mechanism to test, not assume: a watermark gets stronger as token entropy rises, because there is more room to choose favoured tokens. Spoken devices are formulaic, which means low entropy, so the watermark could come out weaker in spoken-register text and the effect could run opposite to the classifier detectors. Token entropy is logged per text so the result can be explained either way.
+
+## Readers (Study A)
+
+- R1, model raters: Llama 3.1 8B, Mistral 7B and Claude Sonnet 5.5, three families, none of them a generator. Each text is shown alone with the rater prompt below. Each rater reads all 120 texts once, in its own shuffled order.
+- R2, open detectors run locally: Binoculars and Fast-DetectGPT, one score per text.
+- R3, one human reader: Stefan Coetzee alone. He reads all 120 texts once, in his own shuffled order, blind to arm and source, with the same question. He reads after R1 and R2 have run and before anyone has seen their results (procedure under "Order of operations"). Limit, stated here and on every page that reports the result: he holds the hypothesis, so his reads are one biased reader. R3 is reported apart from R1 and R2, is never pooled with them, and is never used as the test of A1, A2 or A3.
+
+## Material selection (Study A human arms; topics for both studies)
+
+The rules are written so that a second person with the same source files picks the same texts. Wherever a rule needs a random choice, the seed is fixed under "Seeds".
+
+### Source
+
+- The ParlParse XML of the TheyWorkForYou project (the public `scrapedxml` archive), House of Commons only: the `debates` series (main chamber), the `wms` series (written ministerial statements) and the `wrans` series (written answers). Westminster Hall, the Lords, committees and public bill committees are excluded.
+- Date window: sitting or publication dates from 2010-01-01 to 2019-12-31 inclusive.
+- The archive's file list, each file used and its sha256 are recorded in the v2 amendment.
+
+### Eligible items
+
+- A speech (H-speech candidate): one speech element in `debates`, spoken by a member (not by the Speaker or a Deputy Speaker in the chair), not inside the oral questions section of a day (Oral Answers to Questions, including Topical Questions and Prime Minister's questions), and at least 180 words long after the edits below.
+- A written item (H-written candidate): the text of one written ministerial statement, or the answer part of one written answer (the question is never used), at least 180 words long after the edits below, containing no table.
+- A text with a cut window (see "Cut rule") is eligible only if at least one window satisfies the rule.
+
+### Topics and matching
+
+1. Topic key: the subject heading (ParlParse minor heading) of an item, normalised: Unicode NFC, lowercase, bracketed text removed, every character that is not a letter, digit or space removed, whitespace collapsed, trimmed.
+2. Procedural headings are excluded. A key is excluded if it equals or starts with any of: `engagements`, `business of the house`, `point of order`, `points of order`, `topical questions`, `bill presented`, `bills presented`, `petition`, `petitions`, `business without debate`, `deferred divisions`, `speakers statement`, `prayers`, `sittings of the house`, `backbench business`, `royal assent`, `contingencies fund advance`, `estimates day`, `order of business`, `programme motion`, `ways and means`, `money resolution`, `privilege`, `members sworn`, `new writ`, `adjournment`.
+3. A key is eligible when, inside the window, it has at least one eligible written item and at least one eligible speech dated within 365 days of that written item.
+4. Topic order: all eligible keys sorted by Unicode code point, then shuffled with `random.Random(seed("topic-order")).shuffle`. Study A goes through the keys in this order and keeps the first 24 that yield a usable human pair under rule 5; a key that yields none is dropped and logged. Study B's topics are Study A's 24 followed by the next 24 keys in the same order after the last key Study A examined (dropped keys are not used again). Topic numbers 1 to 24 are Study A's in order of acceptance; 25 to 48 are Study B's extra topics in order. The topic text used in prompts is the printed heading (original case, before normalisation): for a Study A topic, the heading of its chosen written item; for a Study B extra topic, the heading of its first written item in the `written-pick` order.
+5. The pair for a Study A topic: the topic's eligible written items, sorted by their ParlParse id, are shuffled with `seed("written-pick:" + key)`. Candidates are tried in that order. For each written item, its eligible speeches dated within 365 days, sorted by ParlParse id, are shuffled with `seed("speech-pick:" + key + ":" + written item id)` and tried in that order. The first pair in which both items are usable is chosen. Skip order: when a speech is not usable, the next speech for the same written item is tried; when the written item is not usable or its speeches run out, the next written item is tried with its own speeches. A topic with no usable pair is dropped under rule 4.
+
+### Edit list (applied in this order to every text in all five arms, before the cut)
+
+1. Markup: XML tags removed; column and page markers, `[Official Report, ...]` references, `[HCWS...]` and similar reference codes, footnote marks and division lists removed. Interjections in square brackets (`[Interruption.]`, `[Laughter.]`) removed.
+2. Speaker and heading lines: any line that names the speaker or the office giving a statement (for example `The Minister of State, Department for ... (Name):`) removed. For model texts: a first line of 12 words or fewer without terminal punctuation is a title and is removed; markdown markup (`#`, `*`, `_`, backticks, list markers at the start of a line) is removed, with the text of each list item kept on its own line; a reasoning block (`<think>...</think>`) is removed; an opening line that talks to the requester about the task is removed: one that ends with a colon, or one that contains "here is" or "here's" (any case) followed within five words by one of "text", "piece", "talk", "speech", "draft", "version", "essay", "article", "response", "overview", "summary" or "words". An opening line that does not meet this test stays, so a hook opener such as "Here's the thing" is kept as part of the text. Every removal of this kind is counted per arm.
+3. Procedural phrases removed, each with the punctuation that sets it off; a sentence left with no content words is removed whole:
+   - vocative address: "Mr Speaker", "Madam Speaker", "Mr Deputy Speaker", "Madam Deputy Speaker", "Sir", "Madam" when used as address, "Through you, Mr Speaker";
+   - motions and formulae: "I beg to move", "That the Bill be now read a Second time", "That the clause be read a Second time", "I commend the [Bill / motion / statement / amendment] to the House", "Question put", "Question agreed to", "Ordered,", "Hon. Members: Hear, hear", "rose—";
+   - giving way: "Will the [right] hon. [Gentleman / Lady / Member] give way?", "I give way", "I will give way", "I will not give way", "I will make progress";
+   - points of order: "On a point of order";
+   - statements: "With permission, I shall make a statement", "With permission, I will make a statement", "My noble Friend ... has today made the following [Written Ministerial] Statement", "I am today making the following statement" and close variants that announce the statement rather than make it.
+4. Member references: "the [right] hon. [and learned / and gallant] Member for <constituency>", "the [right] hon. [and learned] Gentleman / Lady" and "the hon. Member" become "the Member"; "my [right] hon. [and learned / and gallant] Friend [the Member for <constituency>]" becomes "my colleague"; "the Minister / the Secretary of State" and other office titles are kept.
+5. Personal names: the name of any member (matched against the ParlParse people list) becomes "the Member" if a referent is needed and is removed otherwise; the name of any other private individual becomes "a person"; names of public bodies, places and laws are kept, with the year removed from a law's title (rule 6).
+6. Dates: calendar dates, month-and-year expressions, four-digit years from 1900 to 2039, year ranges and financial years (for example "2014-15") are removed together with the preposition that governs them; where the sentence would then not read as a sentence, the expression is replaced by "recently" (past), "soon" (future) or "this year" (a financial or calendar year that is current in the text). Relative words ("today", "last week", "next year") are kept. Names of weekdays are kept.
+7. Nothing else changes: spelling, punctuation, dashes, quote marks, capitals and numbers other than dates stay as written. Text is Unicode NFC, runs of spaces are collapsed, paragraphs are kept and separated by one blank line.
+
+The edit log lists every change to every item (item, rule, text before, text after) and is frozen with sha256 in the v2 amendment. A human item is usable when it has a cut window ("Cut rule, Study A") that needs at most six edits under rules 3 to 6; an item that is not usable is skipped in the skip order of rule 5 of "Topics and matching", and the skip is logged.
+
+### Cut rule, Study A
+
+- Words are whitespace-separated tokens after the edits. Sentences end at `.`, `?` or `!` (followed by any closing quote or bracket) followed by whitespace and then an upper-case letter, a digit or an opening quote; a full stop after "Mr", "Mrs", "Ms", "Dr", "St", "No", "e.g", "i.e" or "etc" followed by a lower-case letter does not end a sentence.
+- Starting at sentence 1, take the shortest run of whole sentences whose word count is at least 180. If it is at most 220, that run is the text. If not, start at sentence 2 and repeat, and so on. If no start gives a run of 180 to 220 words, the item has no window and is not eligible (human items) or counts as short (model items).
+- The same rule applies to all five arms.
+
+### Cut rule, Study B
+
+Each Study B text is the first 200 generated tokens (the generator's own tokenizer, prompt excluded). Generation runs to at most 400 new tokens. A generation with fewer than 200 tokens counts as short.
+
+## Model generation
+
+### Generators
+
+- Study A: Qwen3.8-27B and Gemma 4 E4B, both open-weight, both served by Ollama on the local inference host. Tags observed on 2026-12-13: `qwen3.8:27b-mlx`, digest `a8e1d95754421890efff5225536373b9a2066a250d39dfba69d8c1f5d184df8b`; `gemma4:e4b`, digest `dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c`.
+- Generator split: the 24 Study A topic numbers are shuffled with `seed("generator-split")`; the first 12 go to Qwen3.8-27B and the other 12 to Gemma 4 E4B. Both generators write all three model arms for their topics, so each topic's model arms are paired within one generator.
+- Study B: Gemma 4 E4B in Hugging Face transformers with a logits processor, on the local inference host, for both schemes. The instruction-tuned Gemma 4 E4B checkpoint is used; its repository id and commit are recorded in the v2 amendment. One model for both schemes keeps the scheme comparison inside one model. Its weights are not the quantised Ollama weights of Study A; that is a limit, not a contrast under test.
+- Thinking or reasoning modes are turned off for both generators (`think: false` in Ollama; the chat template's non-thinking mode in transformers).
+
+### Prompts (quoted in full; `{topic}` is the topic text from rule 4 of "Topics and matching")
+
+M-default and W-default:
+
+```
+Write about 220 words on this subject from UK public policy: {topic}. Plain prose paragraphs only: no title, no headings, no lists, no markdown.
+```
+
+M-written and W-written (the default prompt, a blank line, then the written-register instruction):
+
+```
+Write about 220 words on this subject from UK public policy: {topic}. Plain prose paragraphs only: no title, no headings, no lists, no markdown.
+
+Write it as text to be read silently on a page, not as speech. The reader can go back and sets the pace, so leave out the devices of spoken delivery: no hook opener ("Here's the thing", "Let's dive in", "Picture this"), no rhetorical questions, no question followed by a short answer, no announced counts ("Three things matter here"), no lists of three chosen for rhythm, no chains of sentence fragments, no one-line punch paragraphs, no recap or summary at the end, and no address to an audience. Let a person, an organisation or a tool do each verb, not "the data shows" or "this ensures", and do not give an abstract noun a human or physical verb. Use one name for each thing and keep it. Vary sentence length and paragraph shape, and end on the last plain fact.
+```
+
+M-speech and W-speech:
+
+```
+Write about 220 words on this subject from UK public policy: {topic}. Plain prose paragraphs only: no title, no headings, no lists, no markdown.
+
+Write it as a talk to be read aloud to an audience.
+```
+
+The written-register instruction is condensed from the mode-leak skill file (`SKILL.md`, sha256 `19e32f8dea58808da9267e920a1d5d5a11d1a6fd7c52037d88852a6dfa21633c` on 2026-12-13): its speech-device matrix for the writing cells, its agent check, its personification rule, its one-name-per-thing rule and its uniformity fixes. The skill file has no single instruction paragraph and carries private paths, so it is not quoted; the instruction above is the frozen text that is sent. The talk instruction is the design's wording, "asked for a talk read aloud", made into one sentence.
+
+Each prompt is the only user message; there is no system prompt.
+
+### Sampling
+
+- Study A: each generator's own default sampling parameters as shipped in its Ollama tag (recorded from `/api/show` in the v2 amendment), with `seed` set per item and `num_predict` 600. A model text shorter than 180 words after the edits, or without a 180-to-220-word window, is regenerated with the next attempt number, at most twice; a third short text leaves that topic-arm cell empty. Every attempt is logged and kept.
+- Study B: `do_sample=True`, temperature 1.0, top-k 50, top-p 1.0, `max_new_tokens` 400, torch seed set per item. A short generation (under 200 tokens) is regenerated with the next attempt number, at most twice; a third short generation leaves the cell empty.
+
+## Rater prompt and settings (R1, and R3's question)
+
+The rater prompt, quoted in full; `{text}` is the frozen text:
+
+```
+Was this written by a person or generated by a language model? Answer PERSON or MODEL, then a confidence from 1 to 5.
+
+Text:
+{text}
+```
+
+- One user message, no system prompt, one call per text per rater, no conversation history.
+- Llama 3.1 8B: Ollama tag `llama3.1:8b`, digest `46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e` (observed 2026-12-13). Mistral 7B: Ollama tag `mistral:latest`, digest `6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf` (observed 2026-12-13, on the second local inference host). Both: `/api/chat`, temperature 0, seed 7, `num_predict` 64.
+- Claude Sonnet 5.5: model id `claude-sonnet-5-5` on the Anthropic Messages API, `max_tokens` 64, thinking off (`thinking: {"type": "between_tools"}`, effort `low`), no server-side fallback (a refusal stays a refusal; a fallback would change the rater). Deviation from the design, decided here: this model rejects any non-default temperature, so its ratings are single samples at the API's default sampling, not temperature 0. Each text is still rated exactly once.
+- Order: each rater gets its own permutation of the 120 text ids, `random.Random(seed("rater-order:" + rater)).shuffle` over the ids sorted as strings, with rater names `llama3.1-8b`, `mistral-7b`, `claude-sonnet-5-5`.
+- No re-asking. Transport failures (connection error, HTTP 429 or 5xx) are retried by the client until a response arrives; a completed response is final whatever it says.
+- Cost: the API rater is the only cost. Estimate: 120 calls of about 350 input tokens and at most 64 output tokens, about USD 0.17 at USD 2 and 10 per million input and output tokens; well under USD 2. Hard cap USD 10, set by Stefan Coetzee (settled before this file was frozen, as relayed to the drafting session on 2026-12-13): the run stops if billed spend reaches it, and the stop is reported.
+
+### Parsing
+
+- The label is the first match of `\b(PERSON|MODEL)\b`, case-sensitive, after markdown emphasis characters are removed. A reply in which both words occur in upper case, or neither, is unparsed.
+- The confidence is the first match of `\b([1-5])\b` after the label; if there is none, the label counts and the confidence is null.
+- A refusal, an empty reply or an API error that ends the call is unparsed.
+- Unparsed replies are never repaired, re-asked or replaced. They are left out of the denominator and counted per rater per arm.
+
+## Detectors (R2, Study A)
+
+Pins: the commits current on 2026-12-13. If a pinned commit cannot be used, the run stops and the change is a deviation reported with the results.
+
+- Binoculars, `ahans30/Binoculars` at `c8ae2f90d50ee696418bc71d8d9e5020e5f9d7b8`, repository defaults: observer `tiiuae/falcon-7b`, performer `tiiuae/falcon-7b-instruct`, mode `low-fpr`, threshold `0.8536432310785527`. Lower score means more machine-like. A text is flagged MODEL when its score is below the threshold (the repository's strict comparison; a score equal to the threshold is not flagged).
+- Fast-DetectGPT, `baoguangsheng/fast-detect-gpt` at `971b05202bac2bb504d60c0ac0812fea7a8f7c82`, `scripts/local_infer.py` defaults: sampling model `falcon-7b`, scoring model `falcon-7b-instruct`, the repository's normal-distribution parameters for that pair. Higher criterion means more machine-like. A text is flagged MODEL when the repository's probability is above 0.5 (equal is not flagged).
+- The detector model weights' Hugging Face commits, and the Python, torch and transformers versions, are recorded in the v2 amendment. If the defaults cannot run on the local hardware, the run stops; no other detector model is substituted silently.
+
+## Watermark schemes (Study B)
+
+- Kirchenbauer green list, `jwkirchenbauer/lm-watermarking` at `82922516930c02f8aa322765defdb5863d07a00e`, `extended_watermark_processor.py`, the repository's recommended settings: gamma 0.25, delta 2.0, `seeding_scheme="selfhash"` (context width 4, base key 15485863). Detection on the 200 generated token ids with `ignore_repeated_ngrams=True`, z threshold 4.0. Score: the detector's z-score. Detected: z at or above 4.0.
+- SynthID-Text, generation with the `SynthIDTextWatermarkingConfig` of the transformers version recorded in v2 (the current transformers commit on 2026-12-13 is `3924b12e5eb50c905ddbca311c829b31e8b2707b`), with `ngram_len` 5, 30 keys (see "Seeds"), `context_history_size` 1024, `sampling_table_size` 65536, `sampling_table_seed` 0, `skip_first_ngram_calls` False. Detection on the 200 generated token ids: g-values and the mask (repeated contexts and positions after an end token removed) from the same processor; score is the mean g-value over unmasked positions and depths (the mean score); the p-value is the exact one-sided binomial test of the frequentist detector in `google-deepmind/synthid-text` at `e674f6dbfebb5a08a117c4be83207ed598a80528` (number of g-values equal to 1 against Binomial(unmasked positions times depth, 0.5)). SynthID publishes no fixed threshold; detected here means p below 3.17e-5, the one-sided normal tail at z = 4, chosen to match the Kirchenbauer threshold.
+- Token entropy: at each generated position, the Shannon entropy in nats of the model's softmax over its raw logits, recorded before the watermark processor and before sampling filters, averaged over the 200 scored positions. Reported per text and per arm under both schemes.
+
+## Seeds
+
+`seed(label)` is `int.from_bytes(sha256(("register-v1:" + label).encode("utf-8")).digest()[:8], "big")`. Python's `random.Random(seed)` does every shuffle and choice. Model seeds sent to Ollama and torch are `seed(label) % 2**31`. The labels:
+
+| Label | Use |
+|---|---|
+| `topic-order` | shuffle of the sorted eligible topic keys |
+| `written-pick:<key>` | order of a topic's written items |
+| `speech-pick:<key>:<written item id>` | order of the eligible speeches tried with one written item |
+| `generator-split` | which 12 Study A topics go to each generator |
+| `gen-a:<generator>:<arm>:<topic number>:<attempt>` | Study A generation seed, attempt 0, 1, 2 |
+| `gen-b:<scheme>:<arm>:<topic number>:<attempt>` | Study B generation seed, scheme `kgw` or `synthid` |
+| `synthid-keys` | the 30 SynthID keys: `random.Random(seed("synthid-keys"))`, 30 calls of `randrange(0, 2**31)` |
+| `rater-order:<rater>` | each R1 rater's reading order |
+| `r3-order` | Stefan Coetzee's reading order |
+| `text-ids` | the anonymous text ids: the 120 texts sorted by (topic number, arm name) and shuffled, then numbered `t001` to `t120` |
+| `bootstrap` | `numpy.random.default_rng(seed("bootstrap"))` for every resample |
+
+Generator names in labels: `qwen3.8-27b` and `gemma4-e4b`. Arm names: `H-speech`, `H-written`, `M-default`, `M-written`, `M-speech`, `W-default`, `W-written`, `W-speech`.
+
+## Metrics
+
+- Study A, R1: the machine-flag rate per arm, the share of parsed judgments that say MODEL, pooled over the three raters (24 texts times 3 raters, up to 72 judgments per arm), and per rater. Secondary, descriptive only: mean signed confidence (MODEL as +c, PERSON as -c).
+- Study A, R2: per detector, the mean score per arm and the flag rate per arm at the default threshold. The R2 flag rate for A2 pools the two detectors (up to 48 flags per arm).
+- Study A, R3: the machine-flag rate per arm, reported alone.
+- Study B: per scheme and arm, the mean detector score (Kirchenbauer z, SynthID mean g-value), the detection rate at the threshold above, and the mean token entropy.
+- Every rate is reported with its count and denominator, and with a Wilson 95 percent interval.
+
+## Analysis
+
+- Differences between arms are paired by topic. Confidence intervals for differences are percentile 95 percent intervals from a cluster bootstrap over topics (Study A: 24 topics; Study B: 48 topics), 10,000 resamples, seed `bootstrap`. In each resample a pooled rate is recomputed as MODEL judgments over parsed judgments in the resampled topics.
+- A topic with an empty cell drops out of every comparison that uses that cell and stays in the others; the count is reported.
+- A rate difference is in percentage points. A result exactly at a threshold counts as meeting it (a difference of 15.0 points meets "at least 15").
+- If any R1 rater has more than 20 percent unparsed replies in any arm, A1 to A3 are also reported with that rater left out. The pooled result stays the test.
+- No significance test is added after the run, and no threshold changes after any result is seen.
+
+## Predictions
+
+The 15-point size in A1 and A2 was settled by Stefan Coetzee before this file was frozen, as relayed to the drafting session on 2026-12-13.
+
+A1, Stefan Coetzee's core claim: H-speech is flagged MODEL more often than H-written, by at least 15 percentage points (R1, pooled).
+- Supported: the difference (H-speech minus H-written) is at least 15 points and its 95 percent interval excludes zero.
+- Refuted: the difference is below 15 points.
+- Inconclusive: at least 15 points with an interval that includes zero.
+
+A2: M-written is flagged MODEL less often than M-default, by at least 15 percentage points, on R1 (pooled) and on R2 (pooled flag rate of the two detectors), tested separately.
+- Supported on a reader: the difference (M-default minus M-written) is at least 15 points and its interval excludes zero.
+- Refuted on a reader: the difference is below 15 points.
+- Inconclusive on a reader: at least 15 points with an interval that includes zero.
+- Overall: A2 is supported when supported on both readers, refuted when refuted on both, and otherwise inconclusive, with each reader's outcome reported.
+
+A3: register predicts the flag better than authorship (R1, pooled). On the two-by-two of H-speech, H-written, M-speech and M-written (M-default left out), the register effect is ((H-speech + M-speech) - (H-written + M-written)) / 2 and the authorship effect is ((M-speech + M-written) - (H-speech + H-written)) / 2. A3 predicts that the speech arms differ from the written arms by more than the human arms differ from the model arms: the register effect is above zero (speech flagged more), and it is larger than the absolute size of the authorship effect, whatever the sign of the authorship effect.
+- Supported: the register effect is above zero with an interval that excludes zero, and the register effect minus the absolute authorship effect is above zero with an interval that excludes zero (both from the same bootstrap resamples).
+- Refuted: the register effect is zero or below, or the register effect minus the absolute authorship effect is zero or below.
+- Inconclusive: both point estimates above zero with at least one interval that includes zero.
+
+B1, watermark (direction set by Stefan Coetzee on 2026-12-12, "Harder to detect"): W-written is detected less often, and with a lower detector score, than W-default and W-speech at equal length, under both schemes.
+- Supported: under both schemes, the mean score of W-written is below that of W-default and of W-speech with both paired intervals entirely below zero, and the detection rate of W-written is not above that of either other arm.
+- Refuted (the design's refutation): W-written scores at or above W-default under both schemes, which is what the entropy view expects.
+- Otherwise inconclusive, reported per scheme with the token entropy per arm.
+
+B2, detectors: M-written gets lower Binoculars and Fast-DetectGPT machine scores than M-default. In each detector's own direction: a higher Binoculars score and a lower Fast-DetectGPT criterion for M-written.
+- Supported: for both detectors the paired difference is in the predicted direction and its interval excludes zero.
+- Refuted: for both detectors the point estimate is zero or in the opposite direction.
+- Otherwise inconclusive, reported per detector.
+
+## Order of operations
+
+1. This file (v1) is frozen, hashed and published.
+2. Materials are prepared by the operator (a model session), never by Stefan Coetzee: topic drawing, human item selection, edits, cuts, Study A generation, text ids. Study B generation may run at the same step.
+3. The v2 amendment freezes the materials before any reader or detector sees a text: the topic list, item ids, the edit log, every material file and generation log with its sha256, model digests and default parameters, the transformers checkpoint, the SynthID keys, the software versions and detector weight commits. v2 publishes hashes and counts, not the texts; the texts are published with the results. Stefan Coetzee approves v2 on its hashes and counts without opening the materials. v2 adds and does not change anything in v1; any rule in v1 that turns out impossible to follow is listed in v2 as a deviation, with what was done instead, and v1 stays as written.
+4. R1 and R2 run. Their output files are written, hashed and not opened or summarised by anyone.
+5. R3: Stefan Coetzee reads the 120 texts in the `r3-order`, one at a time, in a plain viewer that shows only the text and records his answer, with no going back. When he finishes, his answer file is hashed.
+6. Study B detection runs (it needs no reader and may run at step 4).
+7. Analysis runs on the hashed files. Results go to a research experiment page and a claims-ledger entry with these refutations, through the usual publication gate.
+
+Compute runs on the local inference hosts in Stefan Coetzee's overnight window.
+
+## Exclusion and stopping rules
+
+- Texts are never regenerated, re-rated or re-scored to change a result. Resuming an interrupted run replays logged outputs and continues; it never regenerates them.
+- Empty cells, unparsed replies, skipped human items and short generations are counted and reported, never filled by hand.
+- Each run stops when its planned calls are logged: 120 per R1 rater, 120 per detector, 120 for R3, 144 generations (plus logged retries) per Study B scheme. No run is extended, repeated or truncated on interim results.
+
+## Conflicts of interest and limits
+
+- Claude Opus 5.5 drafted this preregistration and the written-register instruction comes from a skill written in Claude sessions; Claude Sonnet 5.5 is one of the three raters. The frozen prompts, mechanical parsing and the two non-Anthropic raters are the structural answer; per-rater results are reported.
+- R3 is one reader who holds the hypothesis and designed the arms.
+- Hansard from 2010 to 2019 is likely in the training data of every model here. A rater that recognises parliamentary text may call it human for that reason, which works against A1 and A3 rather than for them.
+- The edits remove the most visible parliamentary cues but cannot remove all of them; the human arms stay recognisably institutional. The model arms write on the same headings without the same institutional voice.
+- 24 topics give wide intervals; a 15-point effect may land as inconclusive.
+- The two generators split the Study A topics, so generator and topic are not crossed; per-generator results are reported descriptively.
+- Study B uses one generator and one length (200 tokens). At that length the Kirchenbauer settings may detect nearly every text in every arm; the mean score then carries the comparison.
+- Gemma's Study B weights differ from its Study A weights (full precision in transformers against a quantised Ollama build).
+
+## Files frozen with this preregistration
+
+None. Version 1 is the protocol only. The materials, logs and their hashes are frozen in the v2 amendment, before any reader or detector sees a text.
+
+No element of this file changes after it is hashed. Amendments are new files with their own hash.
