@@ -31,4 +31,4 @@ cto-powersuit-aeo-2026-10-11.txt  sha256 56b8f02b64ae80c63a062463e29143bbd3782d0
 Preregistration for the register experiment (register and the machine signature: Hansard speech against written statements,
 model arms in three registers, AI-text detectors and text watermarks). v1 written and hashed 2026-12-13 as the protocol only,
 before any material was selected, any topic drawn or any model called with topic content.
-register-machine-signature-prereg-v1.txt  sha256 06475bc2522e7a209cc2c7a0421f0c8202f05a6bf86b8ff6e7635ca6cbc26bf2
+register-machine-signature-prereg-v1.txt  sha256 b5eecacaf73d5f28452e9255d4db011c0aa633b43e6525e79c8071976495e813

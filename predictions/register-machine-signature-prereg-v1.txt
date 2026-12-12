@@ -67,8 +67,8 @@ The rules are written so that a second person with the same source files picks t
 1. Topic key: the subject heading (ParlParse minor heading) of an item, normalised: Unicode NFC, lowercase, bracketed text removed, every character that is not a letter, digit or space removed, whitespace collapsed, trimmed.
 2. Procedural headings are excluded. A key is excluded if it equals or starts with any of: `engagements`, `business of the house`, `point of order`, `points of order`, `topical questions`, `bill presented`, `bills presented`, `petition`, `petitions`, `business without debate`, `deferred divisions`, `speakers statement`, `prayers`, `sittings of the house`, `backbench business`, `royal assent`, `contingencies fund advance`, `estimates day`, `order of business`, `programme motion`, `ways and means`, `money resolution`, `privilege`, `members sworn`, `new writ`, `adjournment`.
 3. A key is eligible when, inside the window, it has at least one eligible written item and at least one eligible speech dated within 365 days of that written item.
-4. Topic order: all eligible keys sorted by Unicode code point, then shuffled with `random.Random(seed("topic-order")).shuffle`. Topics 1 to 24 are Study A's. Topics 1 to 48 are Study B's. The printed heading of the chosen written item (original case, before normalisation) is the topic text used in prompts.
-5. The pair for a Study A topic: the topic's eligible written items, sorted by their ParlParse id, are shuffled with `seed("written-pick:" + key)`; the first written item that has at least one eligible speech within 365 days is chosen. Its eligible speeches within 365 days, sorted by ParlParse id, are shuffled with `seed("speech-pick:" + key)`; the first one is chosen.
+4. Topic order: all eligible keys sorted by Unicode code point, then shuffled with `random.Random(seed("topic-order")).shuffle`. Study A goes through the keys in this order and keeps the first 24 that yield a usable human pair under rule 5; a key that yields none is dropped and logged. Study B's topics are Study A's 24 followed by the next 24 keys in the same order after the last key Study A examined (dropped keys are not used again). Topic numbers 1 to 24 are Study A's in order of acceptance; 25 to 48 are Study B's extra topics in order. The topic text used in prompts is the printed heading (original case, before normalisation): for a Study A topic, the heading of its chosen written item; for a Study B extra topic, the heading of its first written item in the `written-pick` order.
+5. The pair for a Study A topic: the topic's eligible written items, sorted by their ParlParse id, are shuffled with `seed("written-pick:" + key)`. Candidates are tried in that order. For each written item, its eligible speeches dated within 365 days, sorted by ParlParse id, are shuffled with `seed("speech-pick:" + key + ":" + written item id)` and tried in that order. The first pair in which both items are usable is chosen. Skip order: when a speech is not usable, the next speech for the same written item is tried; when the written item is not usable or its speeches run out, the next written item is tried with its own speeches. A topic with no usable pair is dropped under rule 4.
 
 ### Edit list (applied in this order to every text in all five arms, before the cut)
 
@@ -85,7 +85,7 @@ The rules are written so that a second person with the same source files picks t
 6. Dates: calendar dates, month-and-year expressions, four-digit years from 1900 to 2039, year ranges and financial years (for example "2014-15") are removed together with the preposition that governs them; where the sentence would then not read as a sentence, the expression is replaced by "recently" (past), "soon" (future) or "this year" (a financial or calendar year that is current in the text). Relative words ("today", "last week", "next year") are kept. Names of weekdays are kept.
 7. Nothing else changes: spelling, punctuation, dashes, quote marks, capitals and numbers other than dates stay as written. Text is Unicode NFC, runs of spaces are collapsed, paragraphs are kept and separated by one blank line.
 
-The edit log lists every change to every item (item, rule, text before, text after) and is frozen with sha256 in the v2 amendment. A human item whose cut window needs more than six edits under rules 3 to 6 is skipped and the next candidate under rule 5 of "Topics and matching" is taken; the skip is logged.
+The edit log lists every change to every item (item, rule, text before, text after) and is frozen with sha256 in the v2 amendment. A human item is usable when it has a cut window ("Cut rule, Study A") that needs at most six edits under rules 3 to 6; an item that is not usable is skipped in the skip order of rule 5 of "Topics and matching", and the skip is logged.
 
 ### Cut rule, Study A
 
@@ -155,7 +155,7 @@ Text:
 - Claude Sonnet 5.5: model id `claude-sonnet-5-5` on the Anthropic Messages API, `max_tokens` 64, thinking off (`thinking: {"type": "between_tools"}`, effort `low`), no server-side fallback (a refusal stays a refusal; a fallback would change the rater). Deviation from the design, decided here: this model rejects any non-default temperature, so its ratings are single samples at the API's default sampling, not temperature 0. Each text is still rated exactly once.
 - Order: each rater gets its own permutation of the 120 text ids, `random.Random(seed("rater-order:" + rater)).shuffle` over the ids sorted as strings, with rater names `llama3.1-8b`, `mistral-7b`, `claude-sonnet-5-5`.
 - No re-asking. Transport failures (connection error, HTTP 429 or 5xx) are retried by the client until a response arrives; a completed response is final whatever it says.
-- Cost: the API rater is the only cost. Estimate: 120 calls of about 350 input tokens and at most 64 output tokens, about USD 0.17 at USD 2 and 10 per million input and output tokens; well under USD 2. Hard cap USD 10, set by Stefan Coetzee: the run stops if billed spend reaches it, and the stop is reported.
+- Cost: the API rater is the only cost. Estimate: 120 calls of about 350 input tokens and at most 64 output tokens, about USD 0.17 at USD 2 and 10 per million input and output tokens; well under USD 2. Hard cap USD 10, set by Stefan Coetzee (settled before this file was frozen, as relayed to the drafting session on 2026-12-13): the run stops if billed spend reaches it, and the stop is reported.
 
 ### Parsing
 
@@ -186,7 +186,7 @@ Pins: the commits current on 2026-12-13. If a pinned commit cannot be used, the 
 |---|---|
 | `topic-order` | shuffle of the sorted eligible topic keys |
 | `written-pick:<key>` | order of a topic's written items |
-| `speech-pick:<key>` | order of a topic's eligible speeches |
+| `speech-pick:<key>:<written item id>` | order of the eligible speeches tried with one written item |
 | `generator-split` | which 12 Study A topics go to each generator |
 | `gen-a:<generator>:<arm>:<topic number>:<attempt>` | Study A generation seed, attempt 0, 1, 2 |
 | `gen-b:<scheme>:<arm>:<topic number>:<attempt>` | Study B generation seed, scheme `kgw` or `synthid` |
@@ -215,6 +215,8 @@ Generator names in labels: `qwen3.8-27b` and `gemma4-e4b`. Arm names: `H-speech`
 - No significance test is added after the run, and no threshold changes after any result is seen.
 
 ## Predictions
+
+The 15-point size in A1 and A2 was settled by Stefan Coetzee before this file was frozen, as relayed to the drafting session on 2026-12-13.
 
 A1, Stefan Coetzee's core claim: H-speech is flagged MODEL more often than H-written, by at least 15 percentage points (R1, pooled).
 - Supported: the difference (H-speech minus H-written) is at least 15 points and its 95 percent interval excludes zero.
