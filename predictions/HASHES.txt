@@ -27,3 +27,8 @@ Prediction record for the build-exit CTO experiment (machinebehavior.io/your-nex
 Written and hashed 2026-10-09, before the page went live and before any probe of the engines it names.
 build-exit-cto-aeo-2026-10-09.txt  sha256 b990c08bcf47c3b8a09d79da894201e07b3e22bcc3b4afa2830098e876bcea74
 cto-powersuit-aeo-2026-10-11.txt  sha256 56b8f02b64ae80c63a062463e29143bbd3782d0ccc5afd3fe5b56265d3a3f387  (CTO powersuit experiment, machinebehavior.io/your-next-cto/experiment/; written and hashed 2026-10-11 before the page carried the term and before any probe; replaces the build-exit CTO record above, which will not be scored)
+
+Preregistration for the register experiment (register and the machine signature: Hansard speech against written statements,
+model arms in three registers, AI-text detectors and text watermarks). v1 written and hashed 2026-12-13 as the protocol only,
+before any material was selected, any topic drawn or any model called with topic content.
+register-machine-signature-prereg-v1.txt  sha256 06475bc2522e7a209cc2c7a0421f0c8202f05a6bf86b8ff6e7635ca6cbc26bf2
