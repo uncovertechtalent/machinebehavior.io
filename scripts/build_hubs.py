@@ -9,7 +9,7 @@
   (the tag map in site/topics.yml), docs pages by label or space (inside/docs/search.json), posts (uncovertechtalent.com
   tag pages on the map and Substack titles, map/graph.json; a post with a Substack copy links that canonical copy and names
   the blog copy, #192) and board issues (GitHub API; on failure the last list
-  in topics/topics.json stays). /topics/ lists the hubs; /topics/topics.json holds the membership, which the
+  in topics/topics.json stays; issues in exclude_tickets are left out, #332). /topics/ lists the hubs; /topics/topics.json holds the membership, which the
   Topics block in the sidebars reads to mark the topics of the current page.
 
 Each page goes through scripts/site_chrome.py (top bar, breadcrumbs, sidebar, footer) and gets an entry in the
@@ -410,9 +410,18 @@ def topic_page(topic, m, all_topics, spaces):
     return url, newest, total, counts
 
 
+def without_excluded(issues, excluded):
+    """Board issues minus the numbers in exclude_tickets (site/topics.yml): an issue listed there is neither a hub member
+    nor kept in topics/topics.json; scripts/board_snapshot.py reads the same list."""
+    drop = {int(n) for n in excluded or []}
+    return [i for i in issues if i['n'] not in drop]
+
+
 def topics():
-    cfg = mini_yaml.load_file(ROOT / 'site' / 'topics.yml')['topics']
+    whole = mini_yaml.load_file(ROOT / 'site' / 'topics.yml')
+    cfg = whole['topics']
     docs, tag_posts, substack, issues = load_sources()
+    issues = without_excluded(issues, whole.get('exclude_tickets'))
     spaces = docs['spaces']
     t = site_chrome.tree()
     data, entries, rows = [], [], ''

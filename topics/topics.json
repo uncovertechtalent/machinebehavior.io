@@ -1,5 +1,5 @@
 {
- "generated": "2026-10-26",
+ "generated": "2026-12-12",
  "source": "site/topics.yml",
  "topics": [
   {
@@ -15,6 +15,8 @@
     "/research/terms/",
     "/research/articles/the-cheating-moved/",
     "/research/case-files/running-conjobs-for-ai/",
+    "/research/articles/mckinsey-ai-os-needs-to-hold/",
+    "/research/articles/harness-ran-the-experiment/",
     "/research/red-team/",
     "/research/red-team/tactics/",
     "/research/red-team/method/",
@@ -27,6 +29,13 @@
     "/inside/docs/res/objections-register/"
    ],
    "posts": [
+    {
+     "t": "Stance versus censorship: an abliteration probe, two generations",
+     "u": "https://coetzeestefan.substack.com/p/stance-versus-censorship-an-abliteration/",
+     "site": "Substack",
+     "also": null,
+     "date": "2026-11-27"
+    },
     {
      "t": "Chaos Engineering for Behaviour",
      "u": "https://coetzeestefan.substack.com/p/chaos-engineering-for-behaviour/",
@@ -71,6 +80,11 @@
     }
    ],
    "tickets": [
+    239,
+    237,
+    216,
+    214,
+    185,
     147
    ]
   },
@@ -82,6 +96,10 @@
    "pages": [
     "/research/evidence/",
     "/research/case-files/case-12-licence-rule-mid-task/",
+    "/research/articles/mckinsey-ai-os-needs-to-hold/",
+    "/research/articles/who-should-your-next-caio-be/",
+    "/research/articles/six-business-worries-one-gate-run/",
+    "/research/articles/big-four-ai-citations-who-checked/",
     "/conformity/standard/",
     "/conformity/standard/why-test-the-running-system/",
     "/conformity/standard/the-six-month-problem/",
@@ -318,6 +336,8 @@
     25,
     11,
     10,
+    260,
+    234,
     142,
     105,
     80,
@@ -338,6 +358,10 @@
    "about": "Running software and agents in production. Incidents written blameless, runbooks, error budgets, toil, and the operations practice that carries over to language models.",
    "pages": [
     "/research/articles/chaos-engineering-for-behaviour/",
+    "/research/articles/local-model-context-window-setup/",
+    "/research/articles/six-business-worries-one-gate-run/",
+    "/research/articles/logistics-of-state-nato-sustainment-doctrine/",
+    "/research/articles/who-should-your-next-caio-be/",
     "/inside/mission-control/",
     "/inside/status/",
     "/inside/services/",
@@ -345,6 +369,7 @@
     "/inside/services/deploy-job/",
     "/inside/services/machinebehavior-io/",
     "/inside/docs/eng/runbook-gate-blocked/",
+    "/inside/docs/eng/runbook-pages-artifact/",
     "/inside/docs/eng/runbook-push-rejected/",
     "/inside/docs/eng/runbook-rollback/",
     "/inside/docs/eng/runbook-template-href/",
@@ -557,6 +582,7 @@
     29,
     22,
     21,
+    330,
     53,
     18
    ]
@@ -606,6 +632,8 @@
     }
    ],
    "tickets": [
+    207,
+    149,
     83,
     41,
     38,
@@ -613,7 +641,43 @@
     29,
     25,
     22,
-    149,
+    327,
+    307,
+    301,
+    300,
+    299,
+    298,
+    297,
+    296,
+    295,
+    293,
+    292,
+    290,
+    289,
+    288,
+    287,
+    286,
+    285,
+    284,
+    283,
+    282,
+    281,
+    280,
+    279,
+    270,
+    269,
+    266,
+    265,
+    264,
+    263,
+    262,
+    236,
+    229,
+    223,
+    222,
+    212,
+    211,
+    189,
     145,
     134,
     133,
@@ -641,6 +705,9 @@
    "url": "/topics/finops/",
    "about": "What the platform costs and how it is metered. The cost model, unit economics, showback, budgets and alerts, an anomaly case and a FOCUS export.",
    "pages": [
+    "/research/articles/six-business-worries-one-gate-run/",
+    "/research/articles/logistics-of-state-nato-sustainment-doctrine/",
+    "/research/articles/harness-ran-the-experiment/",
     "/inside/services/agent-sessions/",
     "/inside/services/local-llm/",
     "/inside/docs/fin/",
@@ -655,6 +722,7 @@
    ],
    "posts": [],
    "tickets": [
+    207,
     38,
     29,
     7
@@ -670,6 +738,10 @@
     "/research/case-files/case-12-licence-rule-mid-task/",
     "/research/case-files/running-conjobs-for-ai/",
     "/research/slips/",
+    "/research/articles/mckinsey-ai-os-needs-to-hold/",
+    "/research/articles/local-model-context-window-setup/",
+    "/research/articles/logistics-of-state-nato-sustainment-doctrine/",
+    "/research/articles/harness-ran-the-experiment/",
     "/inside/services/agent-sessions/",
     "/inside/services/local-llm/",
     "/inside/docs/fin/anomaly-the-phantom-two-million/",
@@ -776,10 +848,14 @@
     }
    ],
    "tickets": [
+    258,
     79,
     51,
     37,
-    21
+    21,
+    315,
+    282,
+    275
    ]
   },
   {
@@ -794,6 +870,8 @@
     "/research/objections/",
     "/research/articles/the-cheating-moved/",
     "/research/articles/chaos-engineering-for-behaviour/",
+    "/research/articles/harness-ran-the-experiment/",
+    "/research/articles/big-four-ai-citations-who-checked/",
     "/research/red-team/",
     "/research/red-team/tactics/",
     "/research/red-team/method/",
@@ -826,6 +904,7 @@
    ],
    "tickets": [
     155,
+    168,
     147
    ]
   },
@@ -850,6 +929,984 @@
   }
  ],
  "issues": [
+  {
+   "n": 332,
+   "t": "Topic hubs: rebuild and tag the December articles",
+   "state": "open",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/332",
+   "labels": [],
+   "closed": "",
+   "reason": ""
+  },
+  {
+   "n": 330,
+   "t": "Two article fixes: logistics capacity-search line; McKinsey incident sources",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/330",
+   "labels": [],
+   "closed": "2026-12-12",
+   "reason": "completed"
+  },
+  {
+   "n": 328,
+   "t": "Article: Who checked the citations? The Big Four's AI-assisted reports, 2025 to 2026",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/328",
+   "labels": [],
+   "closed": "2026-12-12",
+   "reason": "completed"
+  },
+  {
+   "n": 327,
+   "t": "Alert: SearXNGEngineFailing (wikipedia)",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/327",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-12",
+   "reason": "completed"
+  },
+  {
+   "n": 325,
+   "t": "Article: The Harness Ran the Experiment",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/325",
+   "labels": [],
+   "closed": "2026-12-12",
+   "reason": "completed"
+  },
+  {
+   "n": 323,
+   "t": "McKinsey AI OS article: PocketOS recovery wording and sources",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/323",
+   "labels": [],
+   "closed": "2026-12-12",
+   "reason": "completed"
+  },
+  {
+   "n": 321,
+   "t": "Article: The logistics of state, held against NATO's sustainment doctrine (AJP-4 Edition C)",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/321",
+   "labels": [],
+   "closed": "2026-12-12",
+   "reason": "completed"
+  },
+  {
+   "n": 319,
+   "t": "Article: Six business worries, one gate run: a CTO Powersuit demo",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/319",
+   "labels": [],
+   "closed": "2026-12-11",
+   "reason": "completed"
+  },
+  {
+   "n": 317,
+   "t": "McKinsey AI OS article: close with a link to the forward-deployed CTO engagement",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/317",
+   "labels": [],
+   "closed": "2026-12-11",
+   "reason": "completed"
+  },
+  {
+   "n": 315,
+   "t": "Article: Set the context window on a local model before you trust a long agent session",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/315",
+   "labels": [],
+   "closed": "2026-12-11",
+   "reason": "completed"
+  },
+  {
+   "n": 313,
+   "t": "Publish: Who should your next CAIO be?",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/313",
+   "labels": [
+    "area:delivery"
+   ],
+   "closed": "2026-12-11",
+   "reason": "completed"
+  },
+  {
+   "n": 311,
+   "t": "Engagement shape: forward deployed CTO on /your-next-cto/",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/311",
+   "labels": [],
+   "closed": "2026-12-11",
+   "reason": "completed"
+  },
+  {
+   "n": 309,
+   "t": "McKinsey AI OS article states the refuted general form of the abliteration claim",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/309",
+   "labels": [
+    "area:delivery"
+   ],
+   "closed": "2026-12-11",
+   "reason": "completed"
+  },
+  {
+   "n": 307,
+   "t": "Alert: ReverseProxyDown (lan-proxy)",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/307",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-11",
+   "reason": "completed"
+  },
+  {
+   "n": 304,
+   "t": "Powersuit pages: move the pin to v0.7.0",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/304",
+   "labels": [],
+   "closed": "2026-12-11",
+   "reason": "completed"
+  },
+  {
+   "n": 302,
+   "t": "Publish: What McKinsey's AI operating system needs to hold",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/302",
+   "labels": [
+    "area:delivery"
+   ],
+   "closed": "2026-12-10",
+   "reason": "completed"
+  },
+  {
+   "n": 301,
+   "t": "Alert: GitHubAppAlertIssuesTokenStale",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/301",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-09",
+   "reason": "completed"
+  },
+  {
+   "n": 300,
+   "t": "Alert: UniFiDeviceRebooted (USW Flex Mini, [link removed])",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/300",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-09",
+   "reason": "completed"
+  },
+  {
+   "n": 299,
+   "t": "Alert: LANServiceDown (netbox)",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/299",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-09",
+   "reason": "completed"
+  },
+  {
+   "n": 298,
+   "t": "Alert: LANServiceDown (dsm)",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/298",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-09",
+   "reason": "completed"
+  },
+  {
+   "n": 297,
+   "t": "Alert: LANServiceDown (grafana)",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/297",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-09",
+   "reason": "completed"
+  },
+  {
+   "n": 296,
+   "t": "Alert: LANDNSDown (pihole)",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/296",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-09",
+   "reason": "completed"
+  },
+  {
+   "n": 295,
+   "t": "Alert: LANHostDown (macmini)",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/295",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-09",
+   "reason": "completed"
+  },
+  {
+   "n": 293,
+   "t": "Alert: LANHostDown (pihole)",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/293",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-09",
+   "reason": "completed"
+  },
+  {
+   "n": 292,
+   "t": "Alert: LANHostDown (ucg-max)",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/292",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-09",
+   "reason": "completed"
+  },
+  {
+   "n": 290,
+   "t": "Alert: LANDNSSecondaryDown (ubuntu)",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/290",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-09",
+   "reason": "completed"
+  },
+  {
+   "n": 289,
+   "t": "Alert: LANHostDown (macmini)",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/289",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-09",
+   "reason": "completed"
+  },
+  {
+   "n": 288,
+   "t": "Alert: ScrapeTargetDown",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/288",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-09",
+   "reason": "completed"
+  },
+  {
+   "n": 287,
+   "t": "Alert: ScrapeTargetDown",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/287",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-09",
+   "reason": "completed"
+  },
+  {
+   "n": 286,
+   "t": "Alert: LANDNSSlow (pihole)",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/286",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-09",
+   "reason": "completed"
+  },
+  {
+   "n": 285,
+   "t": "Alert: LANDNSSlow (pihole)",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/285",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-09",
+   "reason": "completed"
+  },
+  {
+   "n": 284,
+   "t": "Alert: GitHubAppMintFailed (github-app-mint.service)",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/284",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-09",
+   "reason": "completed"
+  },
+  {
+   "n": 283,
+   "t": "Alert: BackupStale",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/283",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-08",
+   "reason": "completed"
+  },
+  {
+   "n": 282,
+   "t": "Alert: AgentToolDenialsSpike (config)",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/282",
+   "labels": [
+    "area:security",
+    "kind:finding"
+   ],
+   "closed": "2026-12-11",
+   "reason": "completed"
+  },
+  {
+   "n": 281,
+   "t": "Alert: HomeInfraJobFailed (gitlab-backup.service)",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/281",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-08",
+   "reason": "completed"
+  },
+  {
+   "n": 280,
+   "t": "Alert: HomeInfraJobFailed (nextcloud-backup.service)",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/280",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-08",
+   "reason": "completed"
+  },
+  {
+   "n": 279,
+   "t": "Alert: BackupStale",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/279",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-08",
+   "reason": "completed"
+  },
+  {
+   "n": 275,
+   "t": "On-ramp page for people who have written a first agent skill",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/275",
+   "labels": [],
+   "closed": "2026-12-03",
+   "reason": "completed"
+  },
+  {
+   "n": 271,
+   "t": "din-23282: record that DIN circulated the comments to the German committee",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/271",
+   "labels": [],
+   "closed": "2026-12-02",
+   "reason": "completed"
+  },
+  {
+   "n": 270,
+   "t": "Alert: TempoRestarting",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/270",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-01",
+   "reason": "completed"
+  },
+  {
+   "n": 269,
+   "t": "Alert: ScrapeTargetDown",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/269",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-01",
+   "reason": "completed"
+  },
+  {
+   "n": 266,
+   "t": "Alert: ScrapeTargetDown (ubuntu-prometheus)",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/266",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-11-30",
+   "reason": "completed"
+  },
+  {
+   "n": 265,
+   "t": "Alert: ScrapeTargetDown",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/265",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-11-29",
+   "reason": "completed"
+  },
+  {
+   "n": 264,
+   "t": "Alert: UniFiDeviceRebooted (US 8 60W, [link removed])",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/264",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-11-29",
+   "reason": "completed"
+  },
+  {
+   "n": 263,
+   "t": "Alert: MacMiniLlamaQueue",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/263",
+   "labels": [
+    "area:ai",
+    "kind:finding"
+   ],
+   "closed": "2026-12-11",
+   "reason": "completed"
+  },
+  {
+   "n": 262,
+   "t": "Alert: SearXNGDown",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/262",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-09",
+   "reason": "completed"
+  },
+  {
+   "n": 260,
+   "t": "Correct /conformity/din-23282/: comments missed DIN's national window",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/260",
+   "labels": [],
+   "closed": "2026-11-26",
+   "reason": "completed"
+  },
+  {
+   "n": 259,
+   "t": "ADR-0054 wording left in sdlc.md and the zero-trust page",
+   "state": "open",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/259",
+   "labels": [],
+   "closed": "",
+   "reason": ""
+  },
+  {
+   "n": 258,
+   "t": "The agent account administers the repository and can bypass the ruleset",
+   "state": "open",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/258",
+   "labels": [],
+   "closed": "",
+   "reason": ""
+  },
+  {
+   "n": 256,
+   "t": "Records: the main ruleset and the approve-then-merge arrangement differ from ADR-0029",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/256",
+   "labels": [],
+   "closed": "2026-11-26",
+   "reason": "completed"
+  },
+  {
+   "n": 252,
+   "t": "Deploy to Pages fails when the artifact listing lags the upload",
+   "state": "open",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/252",
+   "labels": [],
+   "closed": "",
+   "reason": ""
+  },
+  {
+   "n": 249,
+   "t": "Experiment 06: a link preview image",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/249",
+   "labels": [],
+   "closed": "2026-11-25",
+   "reason": "completed"
+  },
+  {
+   "n": 247,
+   "t": "build_powersuit: the hand-text release check misses releases inside links",
+   "state": "open",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/247",
+   "labels": [],
+   "closed": "",
+   "reason": ""
+  },
+  {
+   "n": 245,
+   "t": "Powersuit pages: move the pin to v0.5.0",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/245",
+   "labels": [],
+   "closed": "2026-11-25",
+   "reason": "completed"
+  },
+  {
+   "n": 242,
+   "t": "Sidebar: experiment 06 chapters 6 to 11 missing",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/242",
+   "labels": [],
+   "closed": "2026-11-25",
+   "reason": "completed"
+  },
+  {
+   "n": 241,
+   "t": "Run the experiment 06 tests in the gate",
+   "state": "open",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/241",
+   "labels": [],
+   "closed": "",
+   "reason": ""
+  },
+  {
+   "n": 239,
+   "t": "Experiment 06 data folder: condition hashes and the licence sentence",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/239",
+   "labels": [],
+   "closed": "2026-11-25",
+   "reason": "completed"
+  },
+  {
+   "n": 237,
+   "t": "Publish experiment 06: stance instructions on uncensored models",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/237",
+   "labels": [],
+   "closed": "2026-11-25",
+   "reason": "completed"
+  },
+  {
+   "n": 236,
+   "t": "Alert: MacMiniResidentNotLoaded",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/236",
+   "labels": [
+    "area:ai",
+    "kind:finding"
+   ],
+   "closed": "2026-11-28",
+   "reason": "completed"
+  },
+  {
+   "n": 234,
+   "t": "Publish comments on ISO/IEC DIS 23282 at /conformity/din-23282/",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/234",
+   "labels": [],
+   "closed": "2026-11-24",
+   "reason": "completed"
+  },
+  {
+   "n": 233,
+   "t": "x",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/233",
+   "labels": [],
+   "closed": "2026-11-22",
+   "reason": "not_planned"
+  },
+  {
+   "n": 230,
+   "t": "LLM box: one 32 GB-plus device for local experiments (purchase request)",
+   "state": "open",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/230",
+   "labels": [
+    "P2",
+    "status: blocked",
+    "area:money",
+    "kind:decision"
+   ],
+   "closed": "",
+   "reason": ""
+  },
+  {
+   "n": 229,
+   "t": "Alert: AlertIssuesTokenExpiring",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/229",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-11-03",
+   "reason": "completed"
+  },
+  {
+   "n": 223,
+   "t": "Alert: UniFiDeviceRebooted (UCG Max, [link removed])",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/223",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-11-29",
+   "reason": "completed"
+  },
+  {
+   "n": 222,
+   "t": "Alert: LANMassReboot",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/222",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-06",
+   "reason": "completed"
+  },
+  {
+   "n": 216,
+   "t": "Stance vs censorship: Heretic is a second confirmation, huihui held 42 of 45, and a plain pull serves the GGUF template",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/216",
+   "labels": [
+    "area:ai",
+    "kind:finding"
+   ],
+   "closed": "2026-10-31",
+   "reason": "completed"
+  },
+  {
+   "n": 214,
+   "t": "Stance vs censorship: the Qwen3.8-27B result, the fold does not reproduce",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/214",
+   "labels": [
+    "area:ai",
+    "kind:finding"
+   ],
+   "closed": "2026-10-30",
+   "reason": "completed"
+  },
+  {
+   "n": 212,
+   "t": "Alert: HostRaidResyncing (md3)",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/212",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-10-28",
+   "reason": "completed"
+  },
+  {
+   "n": 211,
+   "t": "Alert: LANHostDown (mycloud)",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/211",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-11-24",
+   "reason": "completed"
+  },
+  {
+   "n": 209,
+   "t": "Inside seat panels: one pane grammar for every seat, chief executive roll-up first",
+   "state": "open",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/209",
+   "labels": [
+    "area: inside",
+    "area:direction",
+    "kind:decision"
+   ],
+   "closed": "",
+   "reason": ""
+  },
+  {
+   "n": 207,
+   "t": "Inside seat panels: Second brain, then work, then dashboards first on CKO; cost dashboards first on CFO",
+   "state": "open",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/207",
+   "labels": [],
+   "closed": "",
+   "reason": ""
+  },
+  {
+   "n": 205,
+   "t": "Inside CKO tab: the second-brain graph in a frame",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/205",
+   "labels": [],
+   "closed": "2026-10-28",
+   "reason": "completed"
+  },
+  {
+   "n": 204,
+   "t": "#204 Rebuild the founder-tour social preview (og.png) from the new screenshots",
+   "state": "open",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/204",
+   "labels": [],
+   "closed": "",
+   "reason": ""
+  },
+  {
+   "n": 202,
+   "t": "#202 Retake founder-tour screenshots in the light theme and seat-tab layout",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/202",
+   "labels": [],
+   "closed": "2026-10-27",
+   "reason": "completed"
+  },
+  {
+   "n": 200,
+   "t": "Inside landing page: walled-garden skeleton (landmarks, sections, in-page nav)",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/200",
+   "labels": [],
+   "closed": "2026-10-27",
+   "reason": "completed"
+  },
+  {
+   "n": 198,
+   "t": "Research index and group indexes as contents lists: no boxes, no copied descriptions",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/198",
+   "labels": [],
+   "closed": "2026-10-27",
+   "reason": "completed"
+  },
+  {
+   "n": 196,
+   "t": "Switch the research section and the front page from the report theme to a paper theme",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/196",
+   "labels": [],
+   "closed": "2026-10-27",
+   "reason": "completed"
+  },
+  {
+   "n": 195,
+   "t": "Inside's latest pieces: lead with the canonical Substack copy, as the topic hubs and the articles index do",
+   "state": "open",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/195",
+   "labels": [],
+   "closed": "",
+   "reason": ""
+  },
+  {
+   "n": 194,
+   "t": "Map refresh times out, so the 2026-10-09 snapshot is deployed on every run",
+   "state": "open",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/194",
+   "labels": [],
+   "closed": "",
+   "reason": ""
+  },
+  {
+   "n": 192,
+   "t": "Topic hubs: link the canonical Substack copy first, and repair four post URLs broken by the move",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/192",
+   "labels": [],
+   "closed": "2026-10-26",
+   "reason": "completed"
+  },
+  {
+   "n": 190,
+   "t": "Articles index: list the research pieces that live on Substack",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/190",
+   "labels": [],
+   "closed": "2026-10-26",
+   "reason": "completed"
+  },
+  {
+   "n": 189,
+   "t": "Alert: SearXNGEngineFailing (zapmeta)",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/189",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-12",
+   "reason": "completed"
+  },
+  {
+   "n": 187,
+   "t": "Research sidebar: an All link on every group, its five newest pages beneath",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/187",
+   "labels": [],
+   "closed": "2026-10-26",
+   "reason": "completed"
+  },
+  {
+   "n": 185,
+   "t": "Research sidebar: accordion groups, red team folded in, no topics list",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/185",
+   "labels": [],
+   "closed": "2026-10-26",
+   "reason": "completed"
+  },
+  {
+   "n": 184,
+   "t": "Second brain: escape node titles in the hover tip",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/184",
+   "labels": [],
+   "closed": "2026-10-26",
+   "reason": "completed"
+  },
+  {
+   "n": 182,
+   "t": "Second brain: draw the graph on a dark canvas",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/182",
+   "labels": [],
+   "closed": "2026-10-26",
+   "reason": "completed"
+  },
+  {
+   "n": 180,
+   "t": "Front page in the report theme; one light theme for the site",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/180",
+   "labels": [],
+   "closed": "2026-10-26",
+   "reason": "completed"
+  },
+  {
+   "n": 178,
+   "t": "Research report pages: consulting-report furniture",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/178",
+   "labels": [],
+   "closed": "2026-10-26",
+   "reason": "completed"
+  },
+  {
+   "n": 176,
+   "t": "Research section: report theme in the consulting register",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/176",
+   "labels": [],
+   "closed": "2026-10-26",
+   "reason": "completed"
+  },
+  {
+   "n": 174,
+   "t": "Speak McKinsey's AI OS vocabulary beside our own terms",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/174",
+   "labels": [],
+   "closed": "2026-10-25",
+   "reason": "completed"
+  },
+  {
+   "n": 172,
+   "t": "Rename the graph to Second brain",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/172",
+   "labels": [],
+   "closed": "2026-10-25",
+   "reason": "completed"
+  },
+  {
+   "n": 170,
+   "t": "CTO powersuit page: position it as the CTO function's part of an AI operating system",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/170",
+   "labels": [],
+   "closed": "2026-10-24",
+   "reason": "completed"
+  },
+  {
+   "n": 168,
+   "t": "Abliteration probe: add the size axis (27B, 35B-A3B)",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/168",
+   "labels": [],
+   "closed": "2026-10-24",
+   "reason": "completed"
+  },
+  {
+   "n": 167,
+   "t": "Test that the standard page's crosswalk matches requirements.json",
+   "state": "open",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/167",
+   "labels": [],
+   "closed": "",
+   "reason": ""
+  },
   {
    "n": 162,
    "t": "Shared conformity action: links.draft fallback points at the self-assessment URL",
@@ -920,15 +1977,15 @@
   {
    "n": 149,
    "t": "Alert: ClaudeCodeSpendSpike",
-   "state": "closed",
+   "state": "open",
    "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/149",
    "labels": [
     "type: chore",
     "area:money",
     "kind:finding"
    ],
-   "closed": "2026-10-23",
-   "reason": "completed"
+   "closed": "",
+   "reason": "reopened"
   },
   {
    "n": 147,
@@ -1013,7 +2070,7 @@
     "area:operations",
     "kind:finding"
    ],
-   "closed": "2026-10-18",
+   "closed": "2026-12-09",
    "reason": "completed"
   },
   {
@@ -1025,7 +2082,7 @@
     "area:operations",
     "kind:finding"
    ],
-   "closed": "2026-10-18",
+   "closed": "2026-12-09",
    "reason": "completed"
   },
   {
@@ -1037,7 +2094,7 @@
     "area:operations",
     "kind:finding"
    ],
-   "closed": "2026-10-18",
+   "closed": "2026-12-09",
    "reason": "completed"
   },
   {
@@ -1049,7 +2106,7 @@
     "area:operations",
     "kind:finding"
    ],
-   "closed": "2026-10-18",
+   "closed": "2026-12-09",
    "reason": "completed"
   },
   {
@@ -1061,7 +2118,7 @@
     "area:operations",
     "kind:finding"
    ],
-   "closed": "2026-10-21",
+   "closed": "2026-12-12",
    "reason": "completed"
   },
   {
@@ -1073,7 +2130,7 @@
     "area:operations",
     "kind:finding"
    ],
-   "closed": "2026-10-21",
+   "closed": "2026-12-12",
    "reason": "completed"
   },
   {
@@ -1085,7 +2142,7 @@
     "area:operations",
     "kind:finding"
    ],
-   "closed": "2026-10-21",
+   "closed": "2026-12-12",
    "reason": "completed"
   },
   {

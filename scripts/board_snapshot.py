@@ -51,9 +51,13 @@ since = (NOW - datetime.timedelta(days=DAYS)).strftime('%Y-%m-%dT%H:%M:%SZ')
 raw = pages({'state': 'open'}) + [i for i in pages({'state': 'closed', 'since': since})
                                   if i.get('closed_at') and i['closed_at'] >= since]
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mini_yaml  # noqa: E402
+EXCLUDED = {int(n) for n in mini_yaml.load_file(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'site', 'topics.yml')).get('exclude_tickets') or []}  # #332, the same list build_hubs.py honours
+
 issues, untriaged = [], 0
 for i in raw:
-    if 'pull_request' in i:
+    if 'pull_request' in i or i['number'] in EXCLUDED:
         continue
     labels = sorted(l['name'] for l in i.get('labels', []))
     if not any(l.startswith('type: ') for l in labels):

@@ -27,3 +27,5 @@ Board issues come from the GitHub API at build time. When the API cannot be read
 ## Consequences
 
 A topic reads the labels that exist and adds none of its own: adding a docs label or a map tag that a topic names puts the page on its hub at the next build. Word rules can pick up a wrong title; each hub lists its sources, and a wrong match is fixed in `site/topics.yml`. The ticket lists date from the last build of the hubs; a deploy alone does not refresh them. Two hubs (conformity and law, operations and SRE) list whole vault spaces of about 200 and 100 pages; they show ten per space and fold the rest.
+
+**Addendum (2026-12-12, #332).** `site/topics.yml` carries `exclude_tickets`, a list of board issue numbers the owner keeps off the topic hubs and the board. The cockpit and the changelog do not read it. `scripts/build_hubs.py` leaves them off every hub and out of `topics/topics.json` (and so out of the static board fallback), and `scripts/board_snapshot.py` leaves them out of the deploy's `inside/board/issues.json`.
