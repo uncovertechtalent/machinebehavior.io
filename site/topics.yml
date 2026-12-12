@@ -10,7 +10,7 @@
 #   ticket_words  words in the title of a board issue
 # Words match the start of a word, without case.
 #
-# exclude_tickets: board issues the owner keeps off the site, by number: off every hub, out of topics/topics.json,
+# exclude_tickets: board issues the owner keeps off the topic hubs and the board, by number: off every hub, out of topics/topics.json,
 # and out of the board snapshot (scripts/board_snapshot.py), #332.
 
 exclude_tickets: [291, 294]
