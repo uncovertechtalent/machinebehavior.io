@@ -256,6 +256,9 @@ sections:
               - title: "The logistics of state, held against NATO's sustainment doctrine"
                 url: /research/articles/logistics-of-state-nato-sustainment-doctrine/
                 published: 2026-12-12
+              - title: "The Harness Ran the Experiment"
+                url: /research/articles/harness-ran-the-experiment/
+                published: 2026-12-12
       - group: Red team
         include: red-team  # the red-team section's overview and pages; its pages show this sidebar
       - group: Registers
