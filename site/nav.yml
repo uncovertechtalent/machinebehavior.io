@@ -259,6 +259,9 @@ sections:
               - title: "The Harness Ran the Experiment"
                 url: /research/articles/harness-ran-the-experiment/
                 published: 2026-12-12
+              - title: "Who checked the citations? The Big Four's AI-assisted reports, 2025 to 2026"
+                url: /research/articles/big-four-ai-citations-who-checked/
+                published: 2026-12-12
       - group: Red team
         include: red-team  # the red-team section's overview and pages; its pages show this sidebar
       - group: Registers
