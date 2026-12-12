@@ -9,7 +9,7 @@
   (the tag map in site/topics.yml), docs pages by label or space (inside/docs/search.json), posts (uncovertechtalent.com
   tag pages on the map and Substack titles, map/graph.json; a post with a Substack copy links that canonical copy and names
   the blog copy, #192) and board issues (GitHub API; on failure the last list
-  in topics/topics.json stays). /topics/ lists the hubs; /topics/topics.json holds the membership, which the
+  in topics/topics.json stays; issues in exclude_tickets are left out, #332). /topics/ lists the hubs; /topics/topics.json holds the membership, which the
   Topics block in the sidebars reads to mark the topics of the current page.
 
 Each page goes through scripts/site_chrome.py (top bar, breadcrumbs, sidebar, footer) and gets an entry in the
@@ -291,35 +291,7 @@ def load_sources():
     issues = fetch_issues()
     if issues is None and TOPICS_JSON.exists():
         issues = json.loads(TOPICS_JSON.read_text(encoding='utf-8')).get('issues', [])
-    return docs, tag_posts, substack, drop_private(issues or [])
-
-
-def private_terms():
-    """The owner's private-term list, read the way the local reviewer finds it: $PRIVATE_TERMS, then
-    $POWERSUIT_OVERLAY/security/private-terms.txt, then the path in the owner's pre-push hook. [] when none is found."""
-    path = os.environ.get('PRIVATE_TERMS') or (os.environ.get('POWERSUIT_OVERLAY') and
-                                                os.path.join(os.environ['POWERSUIT_OVERLAY'], 'security', 'private-terms.txt'))
-    hook = Path.home() / '.config' / 'private-terms' / 'template' / 'hooks' / 'pre-push'
-    if not path and hook.is_file():
-        m = re.search(r'--terms "([^"]*)"', hook.read_text(encoding='utf-8', errors='replace'))
-        path = m and m.group(1)
-    if not path or not Path(os.path.expanduser(path)).is_file():
-        return []
-    sys.path.insert(0, str(ROOT / '.github' / 'actions' / 'conformity'))
-    from run import pt_terms  # noqa: E402 (the gate's own parser, so both read the list the same way)
-    return pt_terms(Path(os.path.expanduser(path)).read_text(encoding='utf-8', errors='replace'))
-
-
-def drop_private(issues):
-    """Board issues whose title carries a private term stay off the hubs. Prints a count, never the term or the title."""
-    terms = private_terms()
-    if not terms:
-        print('warning: no private-term list found; board issue titles are not filtered', file=sys.stderr)
-        return issues
-    keep = [i for i in issues if not any(rx.search(i['t']) for _, rx in terms)]
-    if len(keep) < len(issues):
-        print(f'private terms: {len(issues) - len(keep)} board issues left off the hubs', file=sys.stderr)
-    return keep
+    return docs, tag_posts, substack, issues or []
 
 
 def norm_title(t):
@@ -438,9 +410,18 @@ def topic_page(topic, m, all_topics, spaces):
     return url, newest, total, counts
 
 
+def without_excluded(issues, excluded):
+    """Board issues minus the numbers in exclude_tickets (site/topics.yml): an issue listed there is neither a hub member
+    nor kept in topics/topics.json."""
+    drop = {int(n) for n in excluded or []}
+    return [i for i in issues if i['n'] not in drop]
+
+
 def topics():
-    cfg = mini_yaml.load_file(ROOT / 'site' / 'topics.yml')['topics']
+    whole = mini_yaml.load_file(ROOT / 'site' / 'topics.yml')
+    cfg = whole['topics']
     docs, tag_posts, substack, issues = load_sources()
+    issues = without_excluded(issues, whole.get('exclude_tickets'))
     spaces = docs['spaces']
     t = site_chrome.tree()
     data, entries, rows = [], [], ''

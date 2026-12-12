@@ -633,6 +633,7 @@
    ],
    "tickets": [
     207,
+    149,
     83,
     41,
     38,
@@ -677,7 +678,6 @@
     212,
     211,
     189,
-    149,
     145,
     134,
     133,
@@ -1977,15 +1977,15 @@
   {
    "n": 149,
    "t": "Alert: ClaudeCodeSpendSpike",
-   "state": "closed",
+   "state": "open",
    "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/149",
    "labels": [
     "type: chore",
     "area:money",
     "kind:finding"
    ],
-   "closed": "2026-12-12",
-   "reason": "completed"
+   "closed": "",
+   "reason": "reopened"
   },
   {
    "n": 147,

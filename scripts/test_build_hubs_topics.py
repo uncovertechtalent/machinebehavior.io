@@ -64,5 +64,18 @@ class TopicPosts(unittest.TestCase):
         self.assertNotIn('also on Substack', src)
 
 
+
+class ExcludedTickets(unittest.TestCase):
+    def test_excluded_numbers_are_dropped_and_others_kept(self):
+        issues = [{'n': 1, 't': 'kept'}, {'n': 2, 't': 'dropped'}, {'n': 3, 't': 'kept too'}]
+        self.assertEqual([i['n'] for i in build_hubs.without_excluded(issues, [2])], [1, 3])
+        self.assertEqual(build_hubs.without_excluded(issues, None), issues)
+
+    def test_the_built_membership_carries_no_excluded_ticket(self):
+        excluded = set(mini_yaml.load_file(ROOT / 'site' / 'topics.yml').get('exclude_tickets') or [])
+        data = __import__('json').loads((ROOT / 'topics' / 'topics.json').read_text(encoding='utf-8'))
+        self.assertEqual(excluded & {i['n'] for i in data['issues']}, set())
+        self.assertEqual(excluded & {n for tp in data['topics'] for n in tp['tickets']}, set())
+
 if __name__ == '__main__':
     unittest.main()

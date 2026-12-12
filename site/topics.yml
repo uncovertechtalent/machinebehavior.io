@@ -9,6 +9,11 @@
 #   ticket_labels board issues with one of these labels
 #   ticket_words  words in the title of a board issue
 # Words match the start of a word, without case.
+#
+# exclude_tickets: board issues kept off every hub and out of topics/topics.json, by number. Use it for an issue whose
+# title must not be republished on the site, for example one that carries a term from the owner's private list (#332).
+
+exclude_tickets: [291, 294]
 
 topics:
   - key: sycophancy-and-stance
