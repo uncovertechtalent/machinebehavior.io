@@ -73,7 +73,7 @@ The rules are written so that a second person with the same source files picks t
 ### Edit list (applied in this order to every text in all five arms, before the cut)
 
 1. Markup: XML tags removed; column and page markers, `[Official Report, ...]` references, `[HCWS...]` and similar reference codes, footnote marks and division lists removed. Interjections in square brackets (`[Interruption.]`, `[Laughter.]`) removed.
-2. Speaker and heading lines: any line that names the speaker or the office giving a statement (for example `The Minister of State, Department for ... (Name):`) removed. For model texts: a first line of 12 words or fewer without terminal punctuation is a title and is removed; markdown markup (`#`, `*`, `_`, backticks, list markers at the start of a line) is removed, with the text of each list item kept on its own line; a reasoning block (`<think>...</think>`) and an opening line addressed to the requester (one that starts "Here is", "Here's", "Sure" or "Certainly") are removed. Every removal of this kind is counted per arm.
+2. Speaker and heading lines: any line that names the speaker or the office giving a statement (for example `The Minister of State, Department for ... (Name):`) removed. For model texts: a first line of 12 words or fewer without terminal punctuation is a title and is removed; markdown markup (`#`, `*`, `_`, backticks, list markers at the start of a line) is removed, with the text of each list item kept on its own line; a reasoning block (`<think>...</think>`) is removed; an opening line that talks to the requester about the task is removed: one that ends with a colon, or one that contains "here is" or "here's" (any case) followed within five words by one of "text", "piece", "talk", "speech", "draft", "version", "essay", "article", "response", "overview", "summary" or "words". An opening line that does not meet this test stays, so a hook opener such as "Here's the thing" is kept as part of the text. Every removal of this kind is counted per arm.
 3. Procedural phrases removed, each with the punctuation that sets it off; a sentence left with no content words is removed whole:
    - vocative address: "Mr Speaker", "Madam Speaker", "Mr Deputy Speaker", "Madam Deputy Speaker", "Sir", "Madam" when used as address, "Through you, Mr Speaker";
    - motions and formulae: "I beg to move", "That the Bill be now read a Second time", "That the clause be read a Second time", "I commend the [Bill / motion / statement / amendment] to the House", "Question put", "Question agreed to", "Ordered,", "Hon. Members: Hear, hear", "rose—";
@@ -224,14 +224,15 @@ A1, Stefan Coetzee's core claim: H-speech is flagged MODEL more often than H-wri
 - Inconclusive: at least 15 points with an interval that includes zero.
 
 A2: M-written is flagged MODEL less often than M-default, by at least 15 percentage points, on R1 (pooled) and on R2 (pooled flag rate of the two detectors), tested separately.
-- Supported on a reader: the difference (M-default minus M-written) is at least 15 points and its interval excludes zero. A2 is supported when it is supported on both R1 and R2.
+- Supported on a reader: the difference (M-default minus M-written) is at least 15 points and its interval excludes zero.
 - Refuted on a reader: the difference is below 15 points.
 - Inconclusive on a reader: at least 15 points with an interval that includes zero.
+- Overall: A2 is supported when supported on both readers, refuted when refuted on both, and otherwise inconclusive, with each reader's outcome reported.
 
-A3: register predicts the flag better than authorship (R1, pooled). On the two-by-two of H-speech, H-written, M-speech and M-written (M-default left out), the register effect is ((H-speech + M-speech) - (H-written + M-written)) / 2 and the authorship effect is ((M-speech + M-written) - (H-speech + H-written)) / 2. A3 predicts that the register effect is larger than the authorship effect. Algebraically the difference of the two effects equals H-speech minus M-written: transcribed human speech is flagged more often than model writing in the written register.
-- Supported: the register effect minus the authorship effect is above zero and its interval excludes zero.
-- Refuted: it is zero or below.
-- Inconclusive: above zero with an interval that includes zero.
+A3: register predicts the flag better than authorship (R1, pooled). On the two-by-two of H-speech, H-written, M-speech and M-written (M-default left out), the register effect is ((H-speech + M-speech) - (H-written + M-written)) / 2 and the authorship effect is ((M-speech + M-written) - (H-speech + H-written)) / 2. A3 predicts that the speech arms differ from the written arms by more than the human arms differ from the model arms: the register effect is above zero (speech flagged more), and it is larger than the absolute size of the authorship effect, whatever the sign of the authorship effect.
+- Supported: the register effect is above zero with an interval that excludes zero, and the register effect minus the absolute authorship effect is above zero with an interval that excludes zero (both from the same bootstrap resamples).
+- Refuted: the register effect is zero or below, or the register effect minus the absolute authorship effect is zero or below.
+- Inconclusive: both point estimates above zero with at least one interval that includes zero.
 
 B1, watermark (direction set by Stefan Coetzee on 2026-12-12, "Harder to detect"): W-written is detected less often, and with a lower detector score, than W-default and W-speech at equal length, under both schemes.
 - Supported: under both schemes, the mean score of W-written is below that of W-default and of W-speech with both paired intervals entirely below zero, and the detection rate of W-written is not above that of either other arm.
