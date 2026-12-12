@@ -412,7 +412,7 @@ def topic_page(topic, m, all_topics, spaces):
 
 def without_excluded(issues, excluded):
     """Board issues minus the numbers in exclude_tickets (site/topics.yml): an issue listed there is neither a hub member
-    nor kept in topics/topics.json."""
+    nor kept in topics/topics.json; scripts/board_snapshot.py reads the same list."""
     drop = {int(n) for n in excluded or []}
     return [i for i in issues if i['n'] not in drop]
 

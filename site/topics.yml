@@ -10,8 +10,8 @@
 #   ticket_words  words in the title of a board issue
 # Words match the start of a word, without case.
 #
-# exclude_tickets: board issues kept off every hub and out of topics/topics.json, by number. Use it for an issue whose
-# title must not be republished on the site, for example one that carries a term from the owner's private list (#332).
+# exclude_tickets: board issues the owner keeps off the site, by number: off every hub, out of topics/topics.json,
+# and out of the board snapshot (scripts/board_snapshot.py), #332.
 
 exclude_tickets: [291, 294]
 
