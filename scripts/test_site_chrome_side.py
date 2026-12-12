@@ -85,7 +85,7 @@ class ResearchSidebar(unittest.TestCase):
     def test_newest_first_where_asked_written_order_elsewhere(self):
         h = self.side(CASE12)
         self.assertEqual(sub(h, 'All case files'), ['/research/case-files/running-conjobs-for-ai/', CASE12])
-        self.assertEqual(sub(h, 'All articles'), ['/research/articles/logistics-of-state-nato-sustainment-doctrine/', '/research/articles/harness-ran-the-experiment/', '/research/articles/who-should-your-next-caio-be/', '/research/articles/local-model-context-window-setup/', '/research/articles/six-business-worries-one-gate-run/'])
+        self.assertEqual(sub(h, 'All articles'), ['/research/articles/logistics-of-state-nato-sustainment-doctrine/', '/research/articles/harness-ran-the-experiment/', '/research/articles/big-four-ai-citations-who-checked/', '/research/articles/who-should-your-next-caio-be/', '/research/articles/local-model-context-window-setup/'])
         self.assertEqual(sub(h, 'All registers'), ['/research/claims/', '/research/objections/', '/research/evidence/', '/research/slips/'])
 
     def test_five_newest_and_the_current_page_when_older(self):
@@ -185,11 +185,11 @@ class ResearchSidebar(unittest.TestCase):
         src = (site_chrome.ROOT / 'research' / 'articles' / 'index.html').read_text(encoding='utf-8')
         rows = toc_lines(src)
         urls = [u for u, _, _ in rows]
-        self.assertEqual(urls[:10], ['/research/articles/logistics-of-state-nato-sustainment-doctrine/', '/research/articles/harness-ran-the-experiment/', '/research/articles/who-should-your-next-caio-be/', '/research/articles/local-model-context-window-setup/', '/research/articles/six-business-worries-one-gate-run/', '/research/articles/mckinsey-ai-os-needs-to-hold/', '/research/articles/chaos-engineering-for-behaviour/',
+        self.assertEqual(urls[:11], ['/research/articles/logistics-of-state-nato-sustainment-doctrine/', '/research/articles/harness-ran-the-experiment/', '/research/articles/big-four-ai-citations-who-checked/', '/research/articles/who-should-your-next-caio-be/', '/research/articles/local-model-context-window-setup/', '/research/articles/six-business-worries-one-gate-run/', '/research/articles/mckinsey-ai-os-needs-to-hold/', '/research/articles/chaos-engineering-for-behaviour/',
                                     'https://coetzeestefan.substack.com/p/knowledge-infrastructure-for-llms',
                                     'https://coetzeestefan.substack.com/p/the-stance-layer-is-still-toil',
                                     '/research/articles/the-cheating-moved/'])  # same day: this site's page first
-        self.assertEqual(len(urls), 8 + len(self.t.by_url['/research/articles/'].cfg_page['elsewhere']))
+        self.assertEqual(len(urls), 9 + len(self.t.by_url['/research/articles/'].cfg_page['elsewhere']))
         notes = {u: n for u, _, n in rows}
         self.assertEqual(notes['https://coetzeestefan.substack.com/p/write-for-the-codec'],
                          'on Substack, also on <a href="https://uncovertechtalent.com/blog/write-for-the-codec/">the Uncover Tech Talent blog</a>')
@@ -198,7 +198,7 @@ class ResearchSidebar(unittest.TestCase):
         self.assertIn('mb-entries-note', src)
 
     def test_pieces_elsewhere_stay_out_of_the_sidebar_and_join_the_research_index(self):
-        self.assertEqual(sub(self.side(CASE12), 'All articles'), ['/research/articles/logistics-of-state-nato-sustainment-doctrine/', '/research/articles/harness-ran-the-experiment/', '/research/articles/who-should-your-next-caio-be/', '/research/articles/local-model-context-window-setup/', '/research/articles/six-business-worries-one-gate-run/'])
+        self.assertEqual(sub(self.side(CASE12), 'All articles'), ['/research/articles/logistics-of-state-nato-sustainment-doctrine/', '/research/articles/harness-ran-the-experiment/', '/research/articles/big-four-ai-citations-who-checked/', '/research/articles/who-should-your-next-caio-be/', '/research/articles/local-model-context-window-setup/'])
         urls = [n.url for _, _, nodes in build_hubs.research_groups(self.t) for n in nodes]
         self.assertFalse([u for u in urls if u.startswith('https://')])  # pages only; the index adds the pieces itself
         src = (site_chrome.ROOT / 'research' / 'index.html').read_text(encoding='utf-8')
@@ -263,9 +263,9 @@ class ResearchSidebar(unittest.TestCase):
             self.assertEqual(h.count(f'href="{here}" aria-current="page"'), 1, here)
 
     def test_count_includes_the_red_team_and_skips_links(self):
-        # 32 research pages (experiment 06 is its index, 11 chapters, the behind-the-scenes piece and the report), 4 group
+        # 33 research pages (experiment 06 is its index, 11 chapters, the behind-the-scenes piece and the report), 4 group
         # index pages, the red-team overview and its 2 pages; the Topics link is not a page
-        self.assertIn('<span class="mb-side-n">39 pages</span>', self.side(PROBE))
+        self.assertIn('<span class="mb-side-n">40 pages</span>', self.side(PROBE))
 
     def test_unknown_include_stops_the_build(self):
         bad = site_chrome.NAV_FILE.read_text(encoding='utf-8').replace('include: red-team', 'include: no-such-section', 1)
