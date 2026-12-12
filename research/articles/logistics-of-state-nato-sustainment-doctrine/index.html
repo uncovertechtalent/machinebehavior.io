@@ -125,7 +125,7 @@
 </div>
 <p class="thesis">Logistics (chapter 4) is the closest fit. In Edition C the joint logistic support group controls the flow across the network and synchronises movement by the commander&#x27;s priorities, and the commander assesses the situation continuously through the recognized logistic picture (4.19). The deploy gate is the movement control: a failed check blocks the deploy and the previous build stays live. Rollback is the reverse movement, as Edition C returns unserviceable and surplus items from the theatre (4.20).</p>
 <p class="thesis">Finance (chapter 7) maps cleanly. NATO&#x27;s overarching principle is &quot;costs lie where they fall&quot; (7.2), and finance belongs in planning from the outset (7.8). The FinOps module&#x27;s check fails any cost page without a period and a source, and the GPU cost record keeps the forecast, the actual, and the variance side by side. Edition C also expects audit (7.13); the practice has none beyond its own records.</p>
-<p class="thesis">Medical support (chapter 5) reads as incident response once it is read component by component. Edition C names six: command and control; communications and medical information management; force health protection; medical evacuation; military healthcare; and medical logistics (5.1). The practice has the same chain: incident command; the status page and incident records; service levels and alert routes as prevention; failover and rollback as evacuation of the failed component; escalation tiers, runbooks, and on-call as treatment; spare capacity and backups as the medical stock. Timeliness of treatment (5.3) stands where time to restore stands, and rehabilitative care (5.21) where the postmortem with owned action items stands. Four incident records on machinebehavior.io and the recovery after a power cut, with the monitoring audit that followed, are the receipts. The analogy is the practice&#x27;s reading, not NATO&#x27;s.</p>
+<p class="thesis">Medical support (chapter 5) reads as incident response once it is read component by component. Edition C names six: command and control; communications and medical information management; force health protection; medical evacuation; military healthcare; and medical logistics (5.1). The practice has the same chain: incident command; the status page and incident records; service levels and alert routes as prevention; failover and rollback as evacuation of the failed component; escalation tiers, runbooks, and on-call as treatment; spare capacity and backups as the medical stock. Timeliness of treatment (5.3) stands where time to restore stands, and rehabilitative care (5.21) where the postmortem with owned action items stands. Four incident records on the site&#x27;s <a href="/inside/status/">status page</a> and the recovery after the power cut of 2026-10-28, with the monitoring audit that followed (closed the same day on the <a href="/inside/board/">board</a>), are the receipts. The analogy is the practice&#x27;s reading, not NATO&#x27;s.</p>
 <p class="thesis">Security operations no longer have a chapter of their own. Edition C spreads them across the text: cyber-attack and the exploitation of supply chains in the contested environment (2.3), protection of commercial information through vetted suppliers (2.29), and contractor risk management (8.22). In the practice the gate and the push hooks are the controls at the crossing points, the supply-chain and secrets checks vet what enters, the quarantine store holds third-party text, the private-terms hook keeps internal information out of public files, and model files are checked against the publisher&#x27;s sha256 before use.</p>
 <p class="thesis">Two gaps matter most, and each has a lesson for a buyer.</p>
 <p class="thesis"><strong>Authority</strong> (4.7, 8.4 to 8.6) is the useful gap. Edition C&#x27;s logistics principle says the responsibility given to a commander should match the authority delegated over resources (4.7). Its contracts chapter separates command authority from contracting authority (8.4), puts requirement, procurement, and financial authority in different hands (8.5), and says &quot;the one who pays determines the rules&quot; (8.6). A fractional seat often starts with the responsibility and without the authority: asked to cut cloud spend, with no power to stop a flow or sign for a vendor. My own rule reads: whoever owns a flow can stop it and pay for it. Edition C leaves the roles to a separate command document (2.19). In a company the equivalent is a clause the buyer signs.</p>
@@ -145,7 +145,7 @@
 <li>Publish your claims with the observation that would refute them, and keep the ones that narrow on the ledger.</li>
 </ol>
 <h2>Appendix: the alignment, part by part</h2>
-<p class="thesis">Table 2 is the full alignment behind Table 1: one row per part of Edition C, with its paragraph numbers, what the practice runs for it, and the gap. It counts 51 parts: the 49 numbered sections of chapters 1 to 8, Annex A, and the lexicon. Fit: <strong>yes</strong> means a running artefact with a receipt; <strong>part</strong> means it maps with a named gap; <strong>weak</strong> means the analogue is thin. Totals: 10 yes, 36 part, 5 weak, none without any analogue. Names starting with a slash are skills of the <a href="https://github.com/uncovertechtalent/cto-powersuit">CTO powersuit</a>; dotted names are its gate checks.</p>
+<p class="thesis">Table 2 is the full alignment behind Table 1: one row per part of Edition C, with its paragraph numbers, what the practice runs for it, and the gap. It counts 51 parts: the 49 numbered sections of chapters 1 to 8, Annex A, and the lexicon. Fit: <strong>yes</strong> means a running artefact with a receipt; <strong>part</strong> means it maps with a named gap; <strong>weak</strong> means the analogue is thin. Totals: 10 yes, 36 part, 5 weak, none without any analogue. Edition C itself has no paragraphs 5.16 and 8.17 (its numbering runs from 5.15 to 5.17 and from 8.16 to 8.18), so no row leaves them out. Names starting with a slash are skills of the <a href="https://github.com/uncovertechtalent/cto-powersuit">CTO powersuit</a>; dotted names are its gate checks.</p>
 <div class="tablewrap">
 <table id="ex-ajp4c-parts"><caption><span class="exhibit-n">Table 2</span> The alignment with AJP-4 Edition C, part by part (51 parts)</caption>
 <thead>
@@ -357,14 +357,14 @@
 <tr>
 <td>Chapter 5, section 4: Planning considerations</td>
 <td>Medical planning, medical intelligence, legal and ethical constraints, rules of eligibility, medical risk (5.10 to 5.15)</td>
-<td>The monitoring coverage audit after a power cut</td>
+<td>The monitoring coverage audit after the power cut of 2026-10-28</td>
 <td>No written incident-risk statement per client</td>
 <td>part</td>
 </tr>
 <tr>
 <td>Chapter 5, section 5: Conduct of operations</td>
 <td>A medical support plan with the recognized medical picture; preventive, acute, and rehabilitative care (5.21) (5.17 to 5.23)</td>
-<td>Four incident records on machinebehavior.io (2026-10-08 to 2026-10-09); the recovery after a power cut and the audit that followed</td>
+<td>Four incident records on the <a href="/inside/status/">status page</a> (record ids dated 2026-10-08 and 2026-10-09; one of the incidents started on 2026-10-02); the recovery after the power cut of 2026-10-28 and the monitoring audit that followed (on the <a href="/inside/board/">board</a>)</td>
 <td>No picture across incidents</td>
 <td>part</td>
 </tr>
@@ -525,6 +525,7 @@
 <li>The <a href="/conformity/">conformity report</a> and its <code>conformity/latest.json</code>, read 2026-12-11.</li>
 <li>The <a href="/research/claims/">claims ledger</a> and the <a href="/research/experiments/stance-vs-censorship-abliteration/">abliteration probe</a>, read 2026-12-11.</li>
 <li>PocketOS: <a href="https://pocketos.ai/news/yes-an-ai-deleted-our-production-database-in-9-seconds-yes-we-recovered-it-yes-we-are-still-all-in-on-ai">the company&#x27;s account</a>, read 2026-12-12; <a href="https://x.com/lifeofjer/status/2048103471019434248">Jer Crane on X, 25 April 2026</a>.</li>
+<li>Incident records: the <a href="/inside/status/">status page</a>, from <code>inside/status/incidents.json</code>; the monitoring audit after the power cut of 2026-10-28 on the <a href="/inside/board/">board</a>.</li>
 <li>The 2026-10-29 run and its cost record: the author&#x27;s run records.</li>
 </ul>
 <h2>Terms used here</h2>
