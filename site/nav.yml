@@ -262,7 +262,7 @@ sections:
               - title: "Who checked the citations? The Big Four's AI-assisted reports, 2025 to 2026"
                 url: /research/articles/big-four-ai-citations-who-checked/
                 published: 2026-12-12
-              - title: "555 of 2,393 AI-generated nuclei templates fired on servers with nothing to detect"
+              - title: "555 of 2,393 AI-generated nuclei templates fired on clean servers, 40 of them on a server that does not echo the request"
                 url: /research/articles/ai-generated-nuclei-templates-clean-targets/
                 published: 2026-12-13
       - group: Red team
