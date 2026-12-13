@@ -48,6 +48,7 @@
 <p>Board issues come from the GitHub API at build time. When the API cannot be read, the last list in <code>topics.json</code> stays, so a build without network does not empty the tickets.</p>
 <h2 id="consequences">Consequences</h2>
 <p>A topic reads the labels that exist and adds none of its own: adding a docs label or a map tag that a topic names puts the page on its hub at the next build. Word rules can pick up a wrong title; each hub lists its sources, and a wrong match is fixed in <code>site/topics.yml</code>. The ticket lists date from the last build of the hubs; a deploy alone does not refresh them. Two hubs (conformity and law, operations and SRE) list whole vault spaces of about 200 and 100 pages; they show ten per space and fold the rest.</p>
+<p><strong>Addendum (2026-12-12, #332).</strong> <code>site/topics.yml</code> carries <code>exclude_tickets</code>, a list of board issue numbers the owner keeps off the topic hubs and the board. The cockpit and the changelog do not read it. <code>scripts/build_hubs.py</code> leaves them off every hub and out of <code>topics/topics.json</code> (and so out of the static board fallback), and <code>scripts/board_snapshot.py</code> leaves them out of the deploy's <code>inside/board/issues.json</code>.</p>
 </article>
 
 <nav class="labels" aria-label="Labels"><a href="/inside/search/?q=adr">adr</a><a href="/inside/search/?q=decision">decision</a><a href="/inside/search/?q=navigation">navigation</a><a href="/inside/search/?q=topics">topics</a></nav>
