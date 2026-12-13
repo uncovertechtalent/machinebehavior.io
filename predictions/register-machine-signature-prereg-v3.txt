@@ -1,0 +1,61 @@
+# Preregistration amendment: register and the machine signature, version 3 (detector environment)
+
+Version 3. Written 2026-12-13, before any R2 detector or watermark detector has scored a material text and before R3 has read. It adds to version 1 (sha256 `2dcc5363539fc8cae0d6451995f215cac8490287fc19a221941615600efd7dda`) and version 2 (sha256 `5fd98a8136027a1175971692e6ccd393742777dfb9b5debc502e41e15f66b855`) and changes nothing else that they fixed: deviation 24 adds one exception to v1's rules for unparsed replies. It records what v2 deviation 22 deferred: the detector environment. It also fixes the scripts that run R1, R2, the watermark detection and R3, and records two new deviations. Author: Claude (Opus 5.5), the operator session.
+
+Blinding. This file carries no text, rating, score, flag or per-arm figure. Until Stefan Coetzee's R3 answer file is hashed, no result of R1, R2 or the watermark detection is reported anywhere; only completion, counts, costs, errors and hashes.
+
+## State when this file was written
+
+- R1, Llama 3.1 8B: running on the second local inference host, under v2 (v2 merged before the first call). No errors at the time of writing.
+- R1, Mistral 7B: queued on the same host, to start when Llama 3.1 8B finishes.
+- R1, Claude Sonnet 5.5: stopped by a billing failure (deviation 24).
+- R2 and the watermark detection: not run. Their environment is installed on the local inference host; the detector models have not been loaded.
+- R3: not started. The viewer is built and was tested only on synthetic placeholder text.
+
+## Detector environment (the v2 deviation 22 record)
+
+On the local inference host, macOS 27.2.1, Apple MPS, one Python environment for R2 and the watermark detection:
+
+- Python 3.13.18, torch 2.15.0, transformers 5.27.1, numpy 2.5.5, scipy 1.18.1, matplotlib 3.11.2, datasets 5.2.0, scikit-learn 1.10.0. Full package list: `logs/freeze-v3.txt` (63 packages), sha256 `0abf0bfe6fc94804f4ee493f642d24db4ee57dd72d3dd3678ff8507b24deb6af`.
+- Binoculars: `ahans30/Binoculars` at `c8ae2f90d50ee696418bc71d8d9e5020e5f9d7b8` (v1 pin). Observer `tiiuae/falcon-7b` at `ec89142b67d748a1865ea4451372db8313ada0d8`, performer `tiiuae/falcon-7b-instruct` at `8782b5c5d8c9290412416618f36a133653e85285` (v2 record), bfloat16, `max_token_observed` 512, mode `low-fpr`, threshold `0.8536432310785527`; flagged MODEL when the score is below the threshold. Binoculars loads both models with `trust_remote_code=True`, and both Falcon configs name the repository's own code, so Binoculars runs `modeling_falcon.py` and `configuration_falcon.py` from the two pinned model commits (downloaded with the snapshots; the classes import under transformers 5.27.1, checked without loading weights). If that code fails when the weights are loaded or on the first text, the run stops under v1 and the failure is reported; no other model class is substituted.
+- Fast-DetectGPT: `baoguangsheng/fast-detect-gpt` at `971b05202bac2bb504d60c0ac0812fea7a8f7c82` (v1 pin), `scripts/local_infer.py`: sampling model `falcon-7b`, scoring model `falcon-7b-instruct` (same two commits), float16 as the repository sets it, the repository's normal-distribution parameters for that pair; flagged MODEL when the probability is above 0.5. Fast-DetectGPT loads without `trust_remote_code`, so it uses the Falcon class that ships with transformers 5.27.1 on the same weights.
+- Kirchenbauer detection: `jwkirchenbauer/lm-watermarking` at `82922516930c02f8aa322765defdb5863d07a00e`, `WatermarkDetector` with gamma 0.25, `seeding_scheme="selfhash"`, `ignore_repeated_ngrams=True`, no normalizers, on CPU (as generation, v2 deviation 14), vocabulary size 262,144, on the 200 generated token ids of each filled cell. Score: the z-score. Detected: z at or above 4.0, applied by the script to the z-score as v1 states (the library's own flag uses z strictly above 4.0).
+- SynthID detection: transformers 5.27.1 `SynthIDTextWatermarkLogitsProcessor` with the v1 settings and the 30 keys recorded in v2, on CPU, on the 200 generated token ids. g-values from `compute_g_values`; mask from `compute_context_repetition_mask` combined with `compute_eos_token_mask` for each of the checkpoint's end tokens (1, 106, 50), aligned to the g-values; score is the mean g-value over unmasked positions and depths; p is the exact one-sided binomial tail `binom.sf(ones - 1, trials, 0.5)`; detected when p is below 3.17e-5 (v1).
+
+A check of both watermark detectors on random token ids (no material, no model loaded; tokenizer only) confirmed the null behaviour before this file was frozen: on 30 random sequences the Kirchenbauer z had mean -0.1 and standard deviation 0.84, and the SynthID mean g-values were near 0.5.
+
+## R1 settings as run
+
+- Llama 3.1 8B and Mistral 7B: Ollama 0.40.8 on the second local inference host, tags and digests as in v1; the script stops if a digest differs. `/api/chat`, temperature 0, seed 7, `num_predict` 64. Transport failures retried with the identical request, at most five times.
+- Claude Sonnet 5.5: Anthropic Python SDK 2.20.0, model `claude-sonnet-5-5`, `max_tokens` 64, `thinking: {"type": "between_tools"}`, effort `low`, no fallback, SDK retries for transport errors; cost tracked per call at USD 2 and 10 per million input and output tokens, with a hard stop at USD 10.
+- Rater orders and parsing exactly as v1 (rater names `llama3.1-8b`, `mistral-7b`, `claude-sonnet-5-5`), over the 109 text ids of v2. Which version of `build/r1.py` writes each output: the first 98 Claude Sonnet 5.5 rows (36 replies, 62 billing errors) and the whole Llama 3.1 8B run, the earlier version `build/r1-c313176c.py` (sha256 `c313176c44a5609aac144826b70676a25cc3325d20af52514ef044741c8ddf9b`); the Mistral 7B run (it starts after this file is frozen) and the Claude Sonnet 5.5 resend, the frozen version `build/r1.py` (sha256 `fd459eb4effe6fb43add370eefdd11e4e194601448ae48565a69a56bcbfdd7a7`). The frozen version differs from the earlier one only in the resend rule of deviation 24, which touches no Ollama call. Both files are kept and are published with the results, so the difference can be checked.
+
+## Scripts frozen with this amendment (on the operator's machine)
+
+```
+build/r1.py         fd459eb4effe6fb43add370eefdd11e4e194601448ae48565a69a56bcbfdd7a7
+build/r1-c313176c.py c313176c44a5609aac144826b70676a25cc3325d20af52514ef044741c8ddf9b
+build/r2.py         4feb3caabcee8ff1cd329975980e6c1abf3b509847c558abce6d69768ab3dbd8
+build/wmdetect.py   30477e0fb0f59efbb4b03cd05cc2fcf11cdf5b72ac6157c75ea40dd9cf967f25
+r3/read.py          7b713f4957dce9272ea06c3bb5df3bf6d08f00dce7144927a7092c7e6e136eb7
+logs/freeze-v3.txt  0abf0bfe6fc94804f4ee493f642d24db4ee57dd72d3dd3678ff8507b24deb6af
+```
+
+## R3 viewer
+
+`r3/read.py` shows one text at a time in the `r3-order`, with v1's question, and takes PERSON or MODEL and a confidence from 1 to 5. Each answer is written and synced to disk as it is given; nothing already answered is shown again, so there is no going back, and a quit resumes at the next unread text. It refuses to start until `ratings/R1-R2-HASHES.txt` exists, the file that records the sha256 of every R1 and R2 output once those runs are complete, so R3 cannot begin before R1 and R2 have run. When the last text is answered it writes the sha256 of the answer file next to it and shows it.
+
+## Order from here
+
+1. R1 completes (Llama 3.1 8B, Mistral 7B, Claude Sonnet 5.5 under deviation 24).
+2. After this amendment is merged, in an exclusive slot on the local inference host with no other model loaded: Binoculars, Fast-DetectGPT, then the watermark detection.
+3. The sha256 of every R1 and R2 output and of the watermark-detection output is written to `ratings/R1-R2-HASHES.txt`. No output is opened or summarised.
+4. R3 reads. Its answer file is hashed.
+5. The analysis runs as v1 fixes it.
+
+## Deviations (numbering continues from v2)
+
+24. R1 Claude Sonnet 5.5 billing failure. The operator's API account ran out of credit during the run: 36 texts got a reply; the next 62 calls returned HTTP 400 ("credit balance is too low") and the run was stopped; 11 texts were not sent. Spend so far: USD 0.05. v1 retries only transport failures (connection errors, HTTP 429 and 5xx; "R1" settings), counts an API error that ends a call as unparsed, and never re-asks or replaces an unparsed reply ("Parsing"). A billing error is none of v1's transport failures, so this deviation adds an exception to those rules: an account-side error (a billing or authorisation failure of the operator's account, where the request never reached the rater model) is not a rater reply. Reason: v1's unparsed rule measures what a rater answers; a request refused before the model ran says nothing about the rater, and counting 62 of 109 texts as unparsed would leave the rater with a third of its texts for a reason unrelated to the study. The rule is fixed before any R1 output has been opened. The 62 error rows stay in the rater's output file, are copied to a separate file that is hashed with the R1 outputs, and are not counted as rater replies. Once credit exists, those 62 texts and the 11 unsent ones are sent once each, in the rater's v1 order, under the same settings and cap. If no credit is added before R3 starts, the 73 texts count as unparsed under v1, and v1's 20 percent rule for unparsed replies applies. The exception also covers v1's stopping rule ("No run is extended, repeated or truncated") and the 109 calls per R1 rater of v2: for Claude Sonnet 5.5 the run stops when each of the 109 texts has one rater reply or counts as unparsed, and the 62 account-error rows are not counted as calls.
+25. Detector device. Binoculars and Fast-DetectGPT pick a CUDA device or fall back to CPU. The host has no CUDA, so both run on Apple MPS rather than the CPU fallback. Reason: run time in the exclusive slot; four 7-billion-parameter forward passes per text in half precision on CPU would take several times longer. This is a device choice, not the stop case of v1 (the defaults can run on CPU, and no model or weight is substituted). Known limit: the half-precision settings (bfloat16 for Binoculars, float16 for Fast-DetectGPT) were not checked against CPU on MPS, so a numeric difference from a CUDA or CPU run cannot be ruled out; the scores are reported as MPS scores. No file in the `ahans30/Binoculars`, `baoguangsheng/fast-detect-gpt` or `jwkirchenbauer/lm-watermarking` checkouts is changed (each is at its pinned commit with no modified tracked file); `build/r2.py` sets the device at run time, for Binoculars by setting its module-level device names before the detector is built and for Fast-DetectGPT through the `device` argument it already takes. Their weights are loaded from the local snapshot directories of the commits recorded in v2, because neither repository passes a revision, so the commit is pinned by path: Binoculars gets the two snapshot paths as its model names, and Fast-DetectGPT finds them through its own local-model lookup in a cache folder outside the checkout that holds links to the two snapshots. Fast-DetectGPT's import chain needed matplotlib, datasets, scikit-learn and tqdm, which were installed (recorded in the package list).
+
+Apart from the exception in deviation 24, this amendment changes nothing that v1 or v2 fixed. Further amendments are new files with their own hash.
