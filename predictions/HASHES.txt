@@ -40,4 +40,4 @@ Amendment v3 for the register experiment: detector environment, R1, R2, watermar
 register-machine-signature-prereg-v3.txt  sha256 2aec18034e874fe73afe46c97313773ab670aafaaf5d3d410244b14efb126201
 Amendment v4 for the register experiment: Binoculars dropped (deviation 26), R1 Claude Sonnet 5.5 resend (deviation 27), and the hashes
 of every R1, R2 and watermark-detection output, written and hashed 2026-12-13 before any output was opened and before R3.
-register-machine-signature-prereg-v4.txt  sha256 f69043535e2323545ce74afb820f1acff0ab05a0fcd25dfa73dfba9b9b730d45
+register-machine-signature-prereg-v4.txt  sha256 ee86719d70cfed04a0aafdfc172572d2f0009a40629ee72f83ea3bb352b34f65
