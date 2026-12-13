@@ -592,13 +592,15 @@ jobs:
         run: node --test scripts/test_docs_tree.mjs
 
       - name: Powersuit pages match the pinned release
-        # A newer powersuit tag fails scheduled and push runs and only warns on a pull request, so it never turns an
-        # unrelated pull request red.
+        # A newer powersuit tag fails a pull request and the weekly scheduled run, so a stale pin shows on every pull
+        # request and on the schedule, but it only warns on a push to main and a manual run, so a powersuit release
+        # never turns this job red on the main commit (ADR-0057). The pages-differ check, which catches real drift
+        # between the committed pages and the pinned release, runs on every event.
         env:
           EVENT: ${{ github.event_name }}
         run: |
-          if [ "$EVENT" = pull_request ]; then
-            python3 scripts/build_powersuit.py --check
-          else
+          if [ "$EVENT" = pull_request ] || [ "$EVENT" = schedule ]; then
             python3 scripts/build_powersuit.py --check --fail-on-newer
+          else
+            python3 scripts/build_powersuit.py --check
           fi
