@@ -386,6 +386,11 @@
 "p": "/inside/docs/eng/decision-log/"
 },
 {
+"u": "/inside/docs/eng/adr-0057-powersuit-release-warns-on-main/",
+"t": "ADR-0057: A powersuit release warns on a push to main and fails on a pull request",
+"p": "/inside/docs/eng/decision-log/"
+},
+{
 "u": "/inside/docs/eng/changelog/",
 "t": "Changelog",
 "p": "/inside/docs/eng/"
