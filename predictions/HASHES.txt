@@ -37,4 +37,4 @@ written and hashed 2026-12-13 after the materials were built and before any read
 register-machine-signature-prereg-v2.txt  sha256 5fd98a8136027a1175971692e6ccd393742777dfb9b5debc502e41e15f66b855
 Amendment v3 for the register experiment: detector environment, R1, R2, watermark-detection and R3 scripts, deviations 24 and 25
 (hashes and settings only), written and hashed 2026-12-13 before any R2 or watermark-detection score and before R3.
-register-machine-signature-prereg-v3.txt  sha256 fa4a97a28951dd15daf2d02a524b8f6e54aecd3e8fc0aaa96097dc84c29e5d62
+register-machine-signature-prereg-v3.txt  sha256 2aec18034e874fe73afe46c97313773ab670aafaaf5d3d410244b14efb126201
