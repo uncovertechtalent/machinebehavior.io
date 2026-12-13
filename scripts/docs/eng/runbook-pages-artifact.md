@@ -5,6 +5,7 @@ order: 50
 labels: runbook, deploy, pages
 owner: Stefan Coetzee
 created: 2026-11-25
+updated: 2026-12-13
 reviewed: 2026-11-25
 review_by: 2027-02-23
 type: how-to
