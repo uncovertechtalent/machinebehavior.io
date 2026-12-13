@@ -1,0 +1,112 @@
+# Preregistration amendment: register and the machine signature, version 2 (materials frozen)
+
+Version 2. Written 2026-12-13 after the materials were built and before any reader, detector or watermark detector has seen a text. It adds to version 1 (`predictions/register-machine-signature-prereg-v1.txt`, sha256 `2dcc5363539fc8cae0d6451995f215cac8490287fc19a221941615600efd7dda`) and changes nothing that version 1 fixed. Where a rule in version 1 could not be followed as written, or needed a choice that version 1 did not make, the choice is listed under "Deviations" with its reason; version 1 stays as written. Author: Claude (Opus 5.5), the operator session that built the materials.
+
+Blinding. Stefan Coetzee is reader R3 and has not seen any text. This file therefore carries no text, excerpt, topic heading or Hansard source id: only hashes, counts, anonymous ids, versions and deviations. The Hansard source ids are recorded as the sha256 of their list, because a public source id leads to the text. The material files stay on the operator's machine, outside every repository and outside the vault, and are published with the results after R3 has read.
+
+## What has and has not happened
+
+- Done: Hansard download and parsing, topic drawing, human item selection, edits and cuts, Study A generation, Study B watermarked generation (with token entropy), anonymous text ids.
+- Not done: any rating (R1, R3), any detector run (R2), any watermark detection. None of the frozen texts has been shown to a model as text to judge, to a detector, or to Stefan Coetzee.
+- One pilot call per Study B scheme (topic 1, W-default, attempt 0, same seed as the frozen run) was made to test the pipeline before the full run. Its outputs are not part of the materials and were not scored.
+
+## Counts
+
+Study A, 24 topics:
+
+| Arm | Texts | Words (min to max, mean) | Notes |
+|---|---|---|---|
+| H-speech | 24 | 180 to 218, 196.0 | debate speeches |
+| H-written | 24 | 181 to 220, 194.6 | 12 written ministerial statements, 12 written answers |
+| M-default | 24 | 180 to 210, 190.6 | 12 per generator |
+| M-written | 13 | 180 to 196, 186.2 | 12 from Qwen3.8-27B, 1 from Gemma 4 E4B; 11 cells empty (deviation 11) |
+| M-speech | 24 | 181 to 207, 190.5 | 12 per generator |
+
+Total 109 texts, ids `t001` to `t109` (deviation 12). Human items span sitting dates from 2010 to 2019.
+
+Selection: 812,680 candidate items parsed; eligible after edits and the cut rule: 106,517 speeches, 6,816 written statements, 29,257 written answers. 482 topic keys eligible. Study A examined 25 keys in `topic-order`: 24 accepted, 1 dropped (position 11, no usable pair), 3 written items skipped for needing more than six edits (7, 8 and 7). Study B's extra topics are keys 26 to 49 in the same order.
+
+Study A generation: 98 attempts. Qwen3.8-27B: 36 attempts, no retries. Gemma 4 E4B: 62 attempts, 26 retries (M-written 22, M-default 2, M-speech 2). 37 attempts were short (118 to 179 words after the edits); 11 cells stayed empty after three attempts, all Gemma 4 E4B M-written.
+
+Edit log: 299 rows (human items, rules 1, 3, 4, 5, 6: 7, 14, 42, 58, 122; model attempts, rules 5 and 6: 10 and 46). No human item needs more than 5 edits in its window.
+
+Study B, 48 topics, 3 arms, 2 schemes:
+
+| Scheme | W-default | W-written | W-speech | Generations logged | Retries | Short attempts |
+|---|---|---|---|---|---|---|
+| Kirchenbauer | 48 | 20 (28 empty) | 48 | 219 | 75 | 103 |
+| SynthID | 48 | 29 (19 empty) | 48 | 211 | 67 | 86 |
+
+Every filled Study B cell holds exactly 200 generated tokens. Short attempts ended between 141 and 199 tokens. All empty cells are W-written (deviation 20). Token entropy is logged per text; its per-arm values are not stated here because version 1 reports them with the results.
+
+## Files frozen with this amendment (on the operator's machine)
+
+```
+materials/human.json            50fb077d8f997f7a54d359f4b2bfdc6b65c32f510d709f1310c3521271646e01
+materials/model-a.json          cd2753213962c5a0056ac3a871f0290d78332246ff76ab2d19d82d657c4c78f6
+materials/study-a-texts.json    460c2bdd3e6d4f7893b914944d2914f8ab0528c03d9cf75b3271b24574e61c0a
+materials/study-a-key.json      9f89155959c1d4561da158a10163dfdbc48c23bdcb39338010fd6554d4e976c4
+materials/study-a-blind.json    bc9a6109b467f07143e6b8d612d14995b8e5693fa2ad1cbd978215f8a19a2ad6
+materials/edit-log.jsonl        a2a943c1d89d154b8b7d98ac5e20ba62596e22408461b4b5c214b3207936f55a
+logs/gen-a.jsonl                d027357f6597e8a681517f3def2b3a8eac32afc70ad0877fcacb7801d4554efc
+study-b/gen-b-kgw.jsonl         75bcdbf8499ecdd42419d1c1ebcb5703588ebdea2f8d43dc10424faba3789b64
+study-b/gen-b-synthid.jsonl     9b937fe1c8b3bba782c7c7bb58091c6eaab2e69d7bcf4b7f7908ef97054fb894
+study-b/smoke-out/gen-b-kgw.jsonl      d3f49706cef3b802fd2030843f4cfbbffd2ddf7a0e5213466c904b5545a6438e  (pilot, not material)
+study-b/smoke-out/gen-b-synthid.jsonl  a3f55294f8bbbc72fe14c2fdddfba8b8a8143ad2afd91fe669f93eee4acd2797  (pilot, not material)
+work/selection.json             c35c376cb1e370dfef23ed57d9ba421ecbe2b9461f33e949abd22ff4886f85a0
+work/pool.jsonl                 1f32f2ca60dd84aefeb3f0e829548b22de81c61f9d3407f1650f66dc19c9a77f
+Hansard source-id list          dc93f3c2c42a7314758b1ff0d4f726470cd18161d8f2e92b0d5fe76c4e515783
+```
+
+Build scripts, as they stood when the materials were final:
+
+```
+build/common.py          a7cc8f4ea491561665317d299eada8a08ecb2bb47fe170590aaa242eba9036c2
+build/edits.py           0fe36d907e1494af203dc0e9d46a945874947276421d2b543b6bd0376e960a9e
+build/parse.py           1cc22a7099792a2b20bbe7c3a85db509001889f940759168bb718771bc14fbe2
+build/select_topics.py   66c757207c77b54c8c5d0ef3c20c07ff264f96299dccc4e9587e91bcb0ad21bd
+build/build_human.py     77bf9a8cca995ff57543036239f9f1b169276b9b597dc0522c1bd8d0e95d5285
+build/gen_a.py           8637323207611a4320163a65360b01af7003351587f02070a234fe5f7d75eb35
+build/finalize_a.py      559813085f3c4c7ddadbdd3d9575425a72c1ea08ccdacc968616e184fc5d35e7
+build/gen_b.py           962d1cd43200735003c6a5c5ab934c559bf6b165f0af1ae78965b6852348032a
+```
+
+`study-a-blind.json` holds only text ids and texts, in id order; it is what R1, R2 and R3 receive. `study-a-key.json` maps each text id to its topic number and arm and is not opened until the analysis.
+
+## Versions and pins recorded at run time
+
+- Hansard: ParlParse XML of TheyWorkForYou (`scrapedxml/debates`, `wms`, `wrans`), fetched 2026-12-13; per sitting date one file (deviation 1). Members list: `members/people.json` of `mysociety/parlparse` at `b0002434cfdf7b046f19db839443206b651d3fe3` (deviation 4).
+- Study A generators, Ollama 0.40.17 on the local inference host: `qwen3.8:27b-mlx` digest `a8e1d95754421890efff5225536373b9a2066a250d39dfba69d8c1f5d184df8b`, defaults temperature 1, top-k 20, top-p 0.95, min-p 0, presence penalty 0, repeat penalty 1; `gemma4:e4b` digest `dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c`, defaults temperature 1, top-k 64, top-p 0.95. Both digests equal those in version 1. `think: false`, `num_predict` 600, seed per v1.
+- Study A build: Python 3.14.6 on the operator's machine.
+- Study B: `google/gemma-4-E4B-it` at `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c`, bfloat16 on Apple MPS, loaded as `AutoModelForImageTextToText` (the checkpoint is multimodal; text input only), chat template with `enable_thinking=False`. Python 3.13.18, torch 2.15.0, transformers 5.27.1, numpy 2.5.5, scipy 1.18.1, macOS 27.2.1. `jwkirchenbauer/lm-watermarking` at `82922516930c02f8aa322765defdb5863d07a00e`.
+- SynthID keys (30, from `seed("synthid-keys")`): 2119650788, 736614862, 1780558657, 1354484270, 1995775881, 295987511, 927061823, 1109304902, 656712172, 531150502, 1797889471, 524312852, 2145242521, 1132367716, 427311488, 1187319114, 1500962805, 69267854, 1803394301, 1229180795, 138722709, 247079711, 391446907, 495328353, 1204181251, 1984029051, 1076950224, 597557468, 207375997, 1610912079.
+- Logits processors as run (recorded by the generation script): Kirchenbauer `[WatermarkLogitsProcessor (on CPU), TopKLogitsWarper(50)]`; SynthID `[TopKLogitsWarper(50), SynthIDTextWatermarkLogitsProcessor]`. Built-in temperature, top-k and top-p processors off (temperature 1.0 and top-p 1.0 are identities; the checkpoint's own defaults, top-k 64 and top-p 0.95, are overridden).
+- Detector pins from version 1 are unchanged; their weights are recorded when R2 runs, before any score is read.
+
+## Deviations
+
+1. Hansard file version. Version 1 names the archive but not which scrape version to use when a sitting date has several. Used: per date, the file marked `latest="yes"`; where no file carries the mark, the highest version letter. Reason: the archive keeps superseded scrapes.
+2. Subject heading. Version 1 takes the topic key from the minor heading. In the later debate files a debate's title is a major heading with no minor heading under it. Used: the minor heading when there is one, else the major heading; 8 of the 24 Study A speeches come from major-heading debates. Reason: otherwise most debates after oral questions would be unreachable.
+3. Oral questions. Version 1 excludes the oral questions section but the XML marks only its start. Used: from the `oral-heading` element to the first heading after the last speech that carries a question number. Reason: a mechanical boundary.
+4. Members list. The archive's `people.json` is a dangling link; the parlparse repository copy at the commit above was used. It lists members of every legislature parlparse covers, not only the Commons.
+5. Sentence splitting. Version 1 lists abbreviations only before a lower-case letter. The splitter also does not split after "Mr.", "Mrs.", "Ms.", "Dr.", "St.", "No.", "hon.", "e.g.", "i.e." and "etc." before an upper-case letter. Reason: older files write "Mr. Speaker" and "hon. Friend", which would otherwise end a sentence.
+6. Length pre-filter. Items under 170 words before the edits were not run through the edits; the edits remove more words than they add, so none of them could reach 180. Reason: run time.
+7. Tables. Version 1 excludes written items with a table. Speeches with a table (38 of 437,411) were excluded too.
+8. Rule 4 determiners. Besides "the" and "my", member references after "an", "any", "each", "every", "other", "another", "two", "some", "many", "all", "his", "her" and "our" were rewritten ("an hon. Gentleman" becomes "a Member"). Reason: a mechanical check after the first build found one such reference left in a human item.
+9. Rule 5, names, applied mechanically. Member names: given and family name from the members list, or a title with a member's family name, become "the Member". Other names: a capitalised pair whose first word is a given name in the members list (not at the start of a sentence unless titled) becomes "a person"; pairs whose second word is a common institutional noun are left alone. A bracketed name after an office is removed. Model texts went through the same rule: 10 rule 5 edits across all 98 Study A attempts. Reason: no hand edits.
+10. Rule 6, dates, applied mechanically. A preposition and its date are deleted together; a date that opens a sentence becomes "This year"; any other date is deleted. "Recently" and "soon" were never used. A year-like number followed by a count noun ("2000 people") is not treated as a year. Reason: no hand edits.
+11. Empty cells. Gemma 4 E4B under the written-register instruction wrote short texts: 11 of its 12 M-written cells stayed under 180 words after three attempts each (118 to 179 words). Under version 1 those cells are empty. The 11 topics drop out of every comparison that uses M-written, under the rule for empty cells; A2, A3 and B2 therefore rest on 13 topics for M-written, 12 of them from Qwen3.8-27B. This is reported as a result of the generation, not repaired.
+12. Text ids. Version 1 numbers 120 texts `t001` to `t120`. With 11 empty cells there are 109 texts, numbered `t001` to `t109` by the same rule (`text-ids` seed over the texts that exist).
+13. Transport failure. In the first Study A run one request to the local inference host timed out before a response arrived, and the run stopped. The second run re-sent the identical requests (same seeds) for the 7 cells that had no logged attempt, and continued; no logged attempt was regenerated. The second run had no transport failures. Between the runs the generation script gained a transport retry (an identical request re-sent after a connection error or timeout); the hash above is of the script after that change.
+14. Kirchenbauer on CPU. The green-list permutations of the Kirchenbauer processor run on CPU (the model runs on MPS), so generation and later detection use the CPU random generator, the reference implementation. Reason: permutations from a seeded generator differ between devices.
+15. Processor order and entropy. Version 1 does not fix the order of the top-k filter and the watermark processor. Kirchenbauer runs before top-k 50, as in its paper. For SynthID, transformers places its processor last, after top-k 50. Token entropy is computed from the raw logits that `generate` returns (`output_logits`), before any processor, as version 1 requires.
+16. Study B length. Generation ran to at most 400 new tokens and the first 200 were kept. A generation that ended before 200 tokens counted as short and was retried under version 1's rule.
+17. Pilot calls. One Study B pilot generation per scheme ran before the full run (see above); version 1 did not foresee a pilot. It was not scored and is not part of the materials.
+18. Compute window. The run went past 08:00 into daytime on the local inference host, on Stefan Coetzee's instruction for this run; no other job was running there when each long step started.
+19. Study B interruption. At 10:41 CET another session on the local inference host stopped all its tmux sessions, the Study B run included, to free the host for other use. By then the Kirchenbauer run had logged every cell of topics 1 to 30 (90 cells) and SynthID had not started; the generation in flight (topic 31, W-default, attempt 0) was lost before it was logged. When the host was free again (15:29 CET, Stefan Coetzee's go), the run resumed from the log: logged cells were skipped, nothing logged was regenerated, and the lost generation was sent again with its identical request and seed. During the resumed run the host's resident language-model server stayed loaded beside the generator.
+20. Study B empty cells. Gemma 4 E4B under the written-register instruction again wrote short texts: after three attempts, 28 of 48 Kirchenbauer W-written cells and 19 of 48 SynthID W-written cells hold no 200-token text (short attempts ended at 141 to 199 tokens). Under version 1 those cells are empty and drop out of the comparisons that use them; B1 under each scheme therefore rests on the topics where W-written exists (20 and 29). Reported as a result of the generation, not repaired.
+21. Hosting and release. The generated texts were copied from the local inference host to the operator's machine, checked by sha256 against the host copies, and deleted from the host. The model checkpoint and the watermark code stay on the host for the detection step.
+
+## Next
+
+R1 and R2 run on `study-a-blind.json`; their outputs are hashed and left unopened. Then R3, then Study B detection, then the analysis, as version 1 orders them. This amendment does not change anything in version 1. Further amendments are new files with their own hash.
