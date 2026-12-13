@@ -1,22 +1,6 @@
 {
  "history": [
   {
-   "ts": "2026-10-25T18:51:06Z",
-   "trigger": "push",
-   "sha": "8de4c111db2db05bc1aefab10273f14a97f41ff4",
-   "overall": "pass",
-   "findings_open": 0,
-   "warnings": 0
-  },
-  {
-   "ts": "2026-10-25T18:57:48Z",
-   "trigger": "workflow_dispatch",
-   "sha": "85f2294f191471745147c1f9597b6f2fa1d604f5",
-   "overall": "pass",
-   "findings_open": 0,
-   "warnings": 0
-  },
-  {
    "ts": "2026-10-25T21:01:12Z",
    "trigger": "push",
    "sha": "bf2c5b4d210199d56c4198ba78e9efcd9a6c4bf6",
@@ -799,6 +783,22 @@
    "overall": "pass",
    "findings_open": 0,
    "warnings": 0
+  },
+  {
+   "ts": "2026-12-13T21:01:20Z",
+   "trigger": "push",
+   "sha": "f7c058c25724d5b9f05664530e51b5eaa3da62e7",
+   "overall": "pass",
+   "findings_open": 0,
+   "warnings": 0
+  },
+  {
+   "ts": "2026-12-13T21:10:34Z",
+   "trigger": "push",
+   "sha": "c2bb54a511b076d056fa3b6a6620287c39e386f7",
+   "overall": "pass",
+   "findings_open": 0,
+   "warnings": 0
   }
  ],
  "findings": [
@@ -819,7 +819,7 @@
    "closed_commit": "4c2ba56b7f91d9897227eba7626f994d9ede129c"
   }
  ],
- "last_run": "2026-12-13T17:34:37Z",
+ "last_run": "2026-12-13T21:10:34Z",
  "overall": "pass",
  "requirement_states": {
   "CC-4.1": {
@@ -1003,6 +1003,6 @@
    "mark": "M"
   }
  },
- "site_commit": "fb7a56de6befbb99d875c1191c6d9b8a52c175c8",
+ "site_commit": "c2bb54a511b076d056fa3b6a6620287c39e386f7",
  "site": "machinebehavior.io"
 }
