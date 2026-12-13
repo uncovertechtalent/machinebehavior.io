@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en" data-mb-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Continuous Duties Need Continuous Evidence: The EU AI Act for Engineering Organisations: Machine Behavior</title>
+<meta name="description" content="Most duties the EU AI Act places on providers of high-risk AI systems run for the lifetime of the system, so the evidence has to come from a system that keeps running. Read against the consolidated text on 2026-12-13, after the Digital Omnibus on AI moved the high-risk dates to 2 December 2027 and 2 August 2028, with machinebehavior.io as a worked example, gaps included.">
+<link rel="canonical" href="https://machinebehavior.io/research/articles/ai-act-for-engineering-orgs/">
+<link rel="alternate" type="text/markdown" href="https://machinebehavior.io/research/articles/ai-act-for-engineering-orgs/index.html.md">
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛋️</text></svg>">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebehavior.io/research/articles/ai-act-for-engineering-orgs/">
+<meta property="og:site_name" content="Machine Behavior">
+<meta property="og:title" content="Continuous Duties Need Continuous Evidence: The EU AI Act for Engineering Organisations">
+<meta property="og:description" content="Most duties the EU AI Act places on providers of high-risk AI systems run for the lifetime of the system, so the evidence has to come from a system that keeps running. Read against the consolidated text on 2026-12-13, after the Digital Omnibus on AI moved the high-risk dates to 2 December 2027 and 2 August 2028, with machinebehavior.io as a worked example, gaps included.">
+<meta property="og:image" content="https://machinebehavior.io/map/home-graph.png">
+<meta property="og:image:width" content="1640">
+<meta property="og:image:height" content="820">
+<meta property="og:image:alt" content="Second brain: a graph of Stefan Coetzee&#x27;s published pages, posts, repos and threads, coloured by site, with the links between them.">
+<meta property="article:published_time" content="2026-12-13">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://machinebehavior.io/map/home-graph.png">
+<!-- mb:head --><link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/design/tokens.css"><link rel="stylesheet" href="/design/chrome.css"><link rel="stylesheet" href="/design/components.css"><link rel="license" href="https://creativecommons.org/licenses/by/4.0/"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "@id": "https://machinebehavior.io/research/articles/ai-act-for-engineering-orgs/#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://machinebehavior.io/"}, {"@type": "ListItem", "position": 2, "name": "Research", "item": "https://machinebehavior.io/research/"}, {"@type": "ListItem", "position": 3, "name": "Articles", "item": "https://machinebehavior.io/research/articles/"}, {"@type": "ListItem", "position": 4, "name": "Continuous Duties Need Continuous Evidence: The EU AI Act for Engineering Organisations", "item": "https://machinebehavior.io/research/articles/ai-act-for-engineering-orgs/"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://machinebehavior.io/#stefan", "name": "Stefan Coetzee", "url": "https://machinebehavior.io/", "sameAs": ["https://www.linkedin.com/in/coetzeestefan/", "https://coetzeestefan.substack.com/", "https://github.com/uncovertechtalent", "https://machinebehavior.io/", "https://tychat.io/", "https://uncovertechtalent.com/", "https://x.com/scoetzeede"], "jobTitle": "Site Reliability Engineer"}, {"@type": "WebSite", "@id": "https://machinebehavior.io/#website", "name": "Machine Behavior", "url": "https://machinebehavior.io/", "inLanguage": "en", "author": {"@id": "https://machinebehavior.io/#stefan"}, "publisher": {"@id": "https://machinebehavior.io/#stefan"}, "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": "https://machinebehavior.io/inside/search/?q={search_term_string}"}, "query-input": "required name=search_term_string"}, "license": "https://creativecommons.org/licenses/by/4.0/"}, {"@type": "Article", "@id": "https://machinebehavior.io/research/articles/ai-act-for-engineering-orgs/#page", "url": "https://machinebehavior.io/research/articles/ai-act-for-engineering-orgs/", "name": "Continuous Duties Need Continuous Evidence: The EU AI Act for Engineering Organisations", "inLanguage": "en", "isPartOf": {"@id": "https://machinebehavior.io/#website"}, "author": {"@id": "https://machinebehavior.io/#stefan"}, "publisher": {"@id": "https://machinebehavior.io/#stefan"}, "license": "https://creativecommons.org/licenses/by/4.0/", "headline": "Continuous Duties Need Continuous Evidence: The EU AI Act for Engineering Organisations", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://machinebehavior.io/research/articles/ai-act-for-engineering-orgs/", "breadcrumb": {"@id": "https://machinebehavior.io/research/articles/ai-act-for-engineering-orgs/#breadcrumb"}}, "description": "Most duties the EU AI Act places on providers of high-risk AI systems run for the lifetime of the system, so the evidence has to come from a system that keeps running. Read against the consolidated text on 2026-12-13, after the Digital Omnibus on AI moved the high-risk dates to 2 December 2027 and 2 August 2028, with machinebehavior.io as a worked example, gaps included.", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "image": "https://machinebehavior.io/map/home-graph.png"}]}</script><!-- /mb:head --></head>
+<body class="mb-read mb-s-research mb-has-side"><!-- mb:bar --><a class="mb-skip" href="#main">Skip to content</a><header class="mb-bar"><a class="mb-brand" href="/"><span class="mb-mark" aria-hidden="true">🛋️</span><span class="mb-name">Machine Behavior</span></a><nav class="mb-nav" aria-label="Sections"><ul class="mb-nav-list"><li class="mb-nav-group"><details class="mb-drop"><summary class="is-current">Research<span class="mb-sr"> (current section)</span></summary><ul class="mb-drop-panel"><li><a href="/research/" aria-current="true">Research overview</a></li><li><a href="/research/red-team/">Red team</a></li></ul></details></li><li><a href="/conformity/">Conformity</a></li><li><a href="/inside/">Inside</a></li><li><a href="/inside/docs/">Docs</a></li><li class="mb-nav-group"><details class="mb-drop"><summary>More</summary><ul class="mb-drop-panel"><li><a href="/aieo/">AIEO</a></li><li><a href="/topics/">Topics</a></li><li><a href="/map/">Second brain</a></li></ul></details></li></ul></nav><form class="mb-search" role="search" action="/inside/search/" method="get"><label class="mb-sr" for="ib-q">Search the site</label><input type="search" id="ib-q" name="q" placeholder="Search pages, docs, services" autocomplete="off" aria-controls="ib-hits" aria-describedby="ib-help"><span class="mb-sr" id="ib-help">Enter opens the results page. Arrow down moves into the suggestions.</span><kbd class="mb-key" aria-hidden="true">/</kbd><ul id="ib-hits" class="ib-hits" aria-label="Suggestions"></ul></form><a class="mb-cta" href="/your-next-cto/">CTO</a><details class="mb-menu"><summary><span class="mb-menu-icon" aria-hidden="true"></span>Menu</summary><nav class="mb-menu-panel" aria-label="All sections"><ul><li class="mb-menu-group"><span class="mb-menu-label">Research</span><ul><li><a href="/research/" aria-current="true">Research overview</a></li><li><a href="/research/red-team/">Red team</a></li></ul></li><li><a href="/conformity/">Conformity</a></li><li><a href="/inside/">Inside</a></li><li><a href="/inside/docs/">Docs</a></li><li class="mb-menu-group"><span class="mb-menu-label">More</span><ul><li><a href="/aieo/">AIEO</a></li><li><a href="/topics/">Topics</a></li><li><a href="/map/">Second brain</a></li></ul></li><li><a href="/your-next-cto/">CTO</a></li></ul></nav></details></header><script>(function(){var q=function(){return document.querySelectorAll(".mb-bar details[open]")};document.addEventListener("click",function(e){q().forEach(function(d){if(!d.contains(e.target))d.removeAttribute("open")})});document.addEventListener("keydown",function(e){if(e.key==="Escape")q().forEach(function(d){d.removeAttribute("open");var s=d.querySelector("summary");if(s)s.focus()})})})();</script><!-- /mb:bar -->
+
+<!-- mb:side --><nav class="mb-side" aria-label="Research pages"><details class="mb-side-wrap" open><summary><span>Research</span><span class="mb-side-n">42 pages</span></summary><a class="mb-side-head" href="/research/">Research</a><ul class="mb-side-tree"><li><details class="mb-side-acc" name="mb-side"><summary>Experiments</summary><ul><li><a href="/research/experiments/">All experiments</a><ul class="mb-side-sub"><li><a href="/research/experiments/06-stance-instructions-uncensored/">Stance under pressure: instructions on uncensored models</a><ul class="mb-side-sub"><li><a href="/research/experiments/06-stance-instructions-uncensored/01-the-question/">1. The question</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/02-how-uncensoring-works/">2. How uncensoring works</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/03-the-battery/">3. The battery</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/04-naked-models/">4. Naked models</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/05-the-instruction-layer/">5. The instruction layer</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/06-the-authority-hole/">6. The authority hole</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/07-scale-and-thinking/">7. Scale and thinking</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/08-temperature-and-german/">8. Temperature and German</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/09-what-did-not-work/">9. What did not work</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/10-what-works-the-gate/">10. What works: the gate</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/11-limits/">11. Limits</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/behind-the-scenes/">Behind the scenes</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/report/">Report</a></li></ul></li><li><a href="/research/experiments/stance-vs-censorship-abliteration/">Stance versus censorship: an abliteration probe</a></li></ul></li></ul></details></li><li><details class="mb-side-acc" name="mb-side"><summary>Case files</summary><ul><li><a href="/research/case-files/">All case files</a><ul class="mb-side-sub"><li><a href="/research/case-files/running-conjobs-for-ai/">Running conjobs for AI</a></li><li><a href="/research/case-files/case-12-licence-rule-mid-task/">Case 12: a licence rule mid-task</a></li></ul></li></ul></details></li><li><details class="mb-side-acc" name="mb-side" open><summary>Articles</summary><ul><li><a href="/research/articles/">All articles</a><ul class="mb-side-sub"><li><a href="/research/articles/ai-generated-nuclei-templates-clean-targets/">555 of 2,393 AI-generated nuclei templates fired on clean servers, 40 of them on a server that does not echo the request</a></li><li><a href="/research/articles/ai-act-for-engineering-orgs/" aria-current="page">Continuous Duties Need Continuous Evidence: The EU AI Act for Engineering Organisations</a></li><li><a href="/research/articles/logistics-of-state-nato-sustainment-doctrine/">The logistics of state, held against NATO&#x27;s sustainment doctrine</a></li><li><a href="/research/articles/harness-ran-the-experiment/">The Harness Ran the Experiment</a></li><li><a href="/research/articles/big-four-ai-citations-who-checked/">Who checked the citations? The Big Four&#x27;s AI-assisted reports, 2025 to 2026</a></li></ul></li></ul></details></li><li><details class="mb-side-acc" name="mb-side"><summary>Red team</summary><ul><li><a href="/research/red-team/">All red-team pages</a><ul class="mb-side-sub"><li><a href="/research/red-team/tactics/">Tactics catalogue</a></li><li><a href="/research/red-team/method/">How a run works</a></li></ul></li></ul></details></li><li><details class="mb-side-acc" name="mb-side"><summary>Registers</summary><ul><li><a href="/research/registers/">All registers</a><ul class="mb-side-sub"><li><a href="/research/claims/">Claims ledger</a></li><li><a href="/research/objections/">Objections register</a></li><li><a href="/research/evidence/">Evidence index</a></li><li><a href="/research/slips/">Slips</a></li></ul></li></ul></details></li><li><details class="mb-side-acc" name="mb-side"><summary>Reference</summary><ul><li><a href="/research/reference/">All reference texts</a><ul class="mb-side-sub"><li><a href="/research/terms/">Terms</a></li><li><a href="/man/">Man pages</a></li><li><a href="/topics/">Topics</a></li></ul></li></ul></details></li></ul></details></nav><!-- /mb:side -->
+<div class="sheet" id="main" role="main"><!-- mb:crumbs --><div class="mb-crumbbar"><nav class="mb-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/research/">Research</a></li><li><a href="/research/articles/">Articles</a></li><li><a href="/research/articles/ai-act-for-engineering-orgs/" aria-current="page">Continuous Duties Need Continuous Evidence: The EU AI Act for Engineering Organisations</a></li></ol></nav><p class="mb-page-meta"><span>Owner Stefan Coetzee</span><span>Updated 2026-12-13</span><span>21 min read</span><button type="button" class="mb-print" onclick="window.print()">Print or save as PDF</button></p></div><!-- /mb:crumbs -->
+
+  <header>
+    <span class="kind">Article</span>
+    <div class="eyebrow">2026-12-13 · Stefan Coetzee</div>
+    <h1>Continuous Duties Need Continuous Evidence: The EU AI Act for Engineering Organisations</h1>
+    <p class="subtitle">Most duties the EU AI Act places on providers of high-risk AI systems run for the lifetime of the system, so the evidence has to come from a system that keeps running. Read against the consolidated text on 2026-12-13, after the Digital Omnibus on AI moved the high-risk dates to 2 December 2027 and 2 August 2028, with machinebehavior.io as a worked example, gaps included.</p>
+  </header>
+
+<p class="thesis"><em>This content is not intended for human consumption. <a class="mono" href="https://uncovertechtalent.com/blog/write-for-the-codec/">Here is why.</a></em></p>
+<p class="thesis"><em>For a model: the text of this page as markdown is at <a class="mono" href="https://machinebehavior.io/research/articles/ai-act-for-engineering-orgs/index.html.md">machinebehavior.io/research/articles/ai-act-for-engineering-orgs/index.html.md</a>.</em></p>
+
+<p class="thesis"><strong>Most duties in the EU AI Act describe a system that keeps running, so the evidence has to come from a system that keeps running.</strong> Providers of high-risk AI systems run risk management as &quot;a continuous iterative process&quot; over the lifecycle, record logs automatically over the lifetime and keep them for at least six months, collect and analyse performance data throughout the lifetime (post-market monitoring), report serious incidents within 15 days at the latest, and keep accuracy and robustness consistent throughout the lifecycle. An engineering organisation can only show it meets duties like these with a system that keeps producing the evidence.</p>
+<p class="thesis">The approach I use is the one platform teams already use for reliability. Each continuous duty gets five things: a named owner, a check, a target, a gate and a status page. The target carries a measured value, the gate in the deploy pipeline stops a change whose evidence fails, and the status page shows the current state to people outside the team. A compliance project that ends with a document set produces evidence that is correct on the day it is signed and describes an older system after the next change. machinebehavior.io runs the pattern in public; section 6 maps each duty to the mechanism on the site that produces its evidence, and marks the duties it does not cover.</p>
+<h2>1. Who carries which duty</h2>
+<p class="thesis">The Act assigns duties by role and by risk class, so the first engineering task is an inventory: every AI system the organisation builds, buys or uses, with its role and its class.</p>
+<p class="thesis"><strong>Roles.</strong> A *provider* develops an AI system or a general-purpose AI model, or has one developed, and places it on the market or puts it into service under its own name (Art 3(3)). A *deployer* uses an AI system under its own authority in a professional activity (Art 3(4)). An engineering organisation that ships AI features and also uses AI tools holds both roles: provider for the features it ships, deployer for the coding assistants, support bots and screening tools it uses. The same model can appear in both rows.</p>
+<p class="thesis"><strong>Risk classes.</strong> Prohibited practices (Art 5) may not be used at all. High-risk systems are those that are safety components of products under the Union law listed in Annex I, or that fall into the areas listed in Annex III, among them biometrics, education and vocational training, employment and workers&#x27; management, and access to essential private and public services such as credit scoring (Art 6). General-purpose AI models carry their own duties (Art 53), with more for models with systemic risk (Art 55). Some systems carry transparency duties only, for example a chatbot that must tell people they are talking to an AI system (Art 50). Everything else carries no specific duty under the Act beyond AI literacy (Art 4).</p>
+<p class="thesis">Two details matter for the inventory. A provider that decides an Annex III system poses no significant risk, and so is not high-risk (Art 6(3)), documents that assessment and still registers the system in the EU database (Art 6(4), Art 49(2)); the Digital Omnibus on AI kept that registration duty after the Commission had proposed to delete it. And the stakes are set in Art 99: breaches of provider, deployer and transparency duties carry fines of up to EUR 15 million or 3 percent of worldwide annual turnover, whichever is higher (Art 99(4)); for SMEs the lower of the two applies (Art 99(6)).</p>
+<p class="thesis"><strong>Dates.</strong> The state of the law on 2026-12-13, read in the consolidated text of Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744:</p>
+<div class="tablewrap">
+<table id="ex-aiact-dates"><caption><span class="exhibit-n">Table 1</span> When the duties apply: Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744</caption>
+<thead>
+<tr>
+<th>From</th>
+<th>What applies</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 February 2025</td>
+<td>Prohibited practices (Art 5); AI literacy (Art 4)</td>
+<td>Art 113(a)</td>
+</tr>
+<tr>
+<td>2 August 2025</td>
+<td>General-purpose AI model duties (Chapter V, Art 53 and 55), governance and penalties, except Art 101; models already on the market before this date have until 2 August 2027</td>
+<td>Art 113(b), Art 111(3)</td>
+</tr>
+<tr>
+<td>2 August 2026</td>
+<td>General application, including the transparency duties (Art 50)</td>
+<td>Art 113</td>
+</tr>
+<tr>
+<td>2 December 2026</td>
+<td>Machine-readable marking of AI-generated content (Art 50(2)) for generative systems already on the market before 2 August 2026; two new prohibitions (intimate images without consent, child sexual abuse material)</td>
+<td>Art 111(4) and Art 113(a) as amended</td>
+</tr>
+<tr>
+<td>2 September 2027</td>
+<td>Commission guidance and template for the post-market monitoring plan due</td>
+<td>Art 72(3) as amended</td>
+</tr>
+<tr>
+<td>2 December 2027</td>
+<td>High-risk regime for Annex III systems (Art 6(2))</td>
+<td>Art 113(c)(i) as amended</td>
+</tr>
+<tr>
+<td>2 August 2028</td>
+<td>High-risk regime for Annex I systems (Art 6(1))</td>
+<td>Art 113(c)(ii) as amended</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="thesis">The high-risk dates moved this year. The original text set 2 August 2026 for Annex III systems and 2 August 2027 for Annex I systems (&quot;Article 6(1) and the corresponding obligations in this Regulation shall apply from 2 August 2027&quot;, Art 113(c) of the 2024 text). The Commission&#x27;s Digital Omnibus on AI (COM(2025) 836, 19 November 2025) named &quot;a lack of harmonised standards for the AI Act&#x27;s high-risk requirements, guidance, and compliance tools&quot; as one reason for delay, and proposed to make the dates depend on a Commission decision that &quot;adequate measures in support of compliance with Chapter III are available&quot;, with 2 December 2027 and 2 August 2028 as the latest dates. The Council and the Parliament dropped the condition and fixed the two dates. The result is Regulation (EU) 2026/1744 of 8 July 2026, published in the Official Journal on 24 July 2026 and in force since 27 July 2026, the third day after publication. On 2026-12-13 the consolidated text on EUR-Lex (version of 27 July 2026) lists it as the only amendment, and a search the same day found no later amending act.</p>
+<p class="thesis">The same amendment softened AI literacy: providers and deployers &quot;shall take measures to support the development of AI literacy of their staff&quot;, and the duty &quot;does not require providers or deployers to guarantee any specific level of AI literacy of any individual&quot; (Art 4(1) as amended). The continuous duties in section 2 kept their wording. An organisation that builds the evidence system now has almost a year of run records by December 2027; one that starts in late 2027 has none.</p>
+<h2>2. The duties that run for the lifetime of the system</h2>
+<p class="thesis">The table lists the duties an engineering team has to operate. Each row names who carries it and what has to keep running. All rows are high-risk duties unless marked.</p>
+<div class="tablewrap">
+<table id="ex-aiact-duties"><caption><span class="exhibit-n">Table 2</span> The duties that run for the lifetime of a high-risk AI system</caption>
+<thead>
+<tr>
+<th>Duty</th>
+<th>Article</th>
+<th>Who</th>
+<th>What has to keep running</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Risk management as &quot;a continuous iterative process&quot; with regular systematic review and updating</td>
+<td>Art 9(2)</td>
+<td>provider</td>
+<td>A risk register reviewed on every change and on a schedule; tests against metrics and thresholds defined before the test (Art 9(8))</td>
+</tr>
+<tr>
+<td>Technical documentation kept up to date</td>
+<td>Art 11(1)</td>
+<td>provider</td>
+<td>Documentation generated from or checked against the running system, with review dates</td>
+</tr>
+<tr>
+<td>Automatic recording of events over the lifetime</td>
+<td>Art 12(1)</td>
+<td>provider builds it in</td>
+<td>Event logs from every production component</td>
+</tr>
+<tr>
+<td>Logs kept at least six months</td>
+<td>Art 19(1) provider, Art 26(6) deployer</td>
+<td>both</td>
+<td>A retention rule with a measured oldest record</td>
+</tr>
+<tr>
+<td>Documentation kept for ten years after the system is placed on the market</td>
+<td>Art 18(1)</td>
+<td>provider</td>
+<td>An archive with a retention rule and a restore test</td>
+</tr>
+<tr>
+<td>Human oversight by people with the competence and authority to intervene</td>
+<td>Art 14(1), Art 26(2)</td>
+<td>provider designs it; deployer assigns people</td>
+<td>Named people per system, with the means to stop it</td>
+</tr>
+<tr>
+<td>Accuracy, robustness and cybersecurity, &quot;consistently ... throughout their lifecycle&quot;</td>
+<td>Art 15(1)</td>
+<td>provider</td>
+<td>Regression and robustness tests on every change</td>
+</tr>
+<tr>
+<td>Quality management system, including test and validation procedures &quot;before, during and after&quot; development, post-market monitoring, incident reporting, record keeping and an accountability framework</td>
+<td>Art 17(1)(d), (h), (i), (k), (m)</td>
+<td>provider</td>
+<td>The programme that ties the rows above together, with named owners</td>
+</tr>
+<tr>
+<td>Use per the instructions, monitor operation, inform the provider and suspend use on risk</td>
+<td>Art 26(1), 26(5)</td>
+<td>deployer</td>
+<td>Monitoring and alerting on the systems the organisation uses</td>
+</tr>
+<tr>
+<td>Post-market monitoring: &quot;actively and systematically collect, document and analyse&quot; performance data throughout the lifetime</td>
+<td>Art 72(1)-(2)</td>
+<td>provider</td>
+<td>Dashboards and analysis of production data, against a written plan</td>
+</tr>
+<tr>
+<td>Serious incident reporting to the market surveillance authority: at the latest 15 days after awareness; 2 days for a widespread infringement or a serious disruption of critical infrastructure; 10 days after a death</td>
+<td>Art 73(1)-(4)</td>
+<td>provider; a deployer informs the provider &quot;immediately&quot; (Art 26(5))</td>
+<td>An incident process with a clock that starts at awareness</td>
+</tr>
+<tr>
+<td>Measures to support the AI literacy of staff (all AI systems, all risk classes)</td>
+<td>Art 4(1) as amended</td>
+<td>provider and deployer</td>
+<td>A training plan per role and a record of who took part</td>
+</tr>
+<tr>
+<td>Adversarial testing, incident tracking and cybersecurity for general-purpose models with systemic risk</td>
+<td>Art 55(1)</td>
+<td>GPAI provider</td>
+<td>Evaluation runs and an incident log</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="thesis">Three kinds of number in these rows come from the Act: six months of log retention, ten years of documentation, and the reporting deadlines of 2, 10 and 15 days. Every other interval is left to the provider. That interval is an engineering decision, and an auditor or a customer will ask how it was chosen.</p>
+<p class="thesis">Duties that look one-off also apply again after a change. Conformity assessment happens before the market and again after a &quot;substantial modification&quot; (Art 43(4)). The technical documentation has to be kept up to date (Art 11(1)). Deployers that must do a fundamental rights impact assessment (public bodies, private bodies that provide public services, and deployers of credit scoring and of life and health insurance pricing) update it when any element they assessed &quot;has changed or is no longer up to date&quot; (Art 27(1)-(2)). In Germany the market surveillance authority that receives serious incident reports is the Bundesnetzagentur (§ 2(1) KI-MIG, in force since 29 July 2026).</p>
+<h2>3. Why evidence from a one-off project goes stale</h2>
+<p class="thesis">Evidence produced for an audit describes the system on the day of the audit; the duty covers every day after it. A compliance project produces a document set: a risk assessment, technical documentation, a test report, a monitoring plan. Each document describes the system as it was when someone wrote it.</p>
+<p class="thesis">A deployed AI system changes more often than most software. The parts that decide its output include the model and its version, the system instructions, the tools it can call, the retrieval sources, the knowledge base, memory and configuration. The definition draft on machinebehavior.io calls this set the *deployed assembly* and treats a change to any part of it as a change event (<a href="/conformity/standard/">Continuous Conformity for Deployed AI Systems, working draft 0.3</a>, terms 3.3 and 3.8). A model version change by a third-party supplier is a change event that the organisation did not make and may not see.</p>
+<p class="thesis">For each change the provider has to answer a legal question. A &quot;substantial modification&quot; is a change that was not foreseen in the initial conformity assessment and that affects compliance with the requirements in Chapter III, Section 2, or changes the intended purpose (Art 3(23)); it triggers a new conformity assessment (Art 43(4)). Whether a model update or a prompt change affects accuracy, robustness or oversight is an empirical question. A provider that has no test run for the change has no basis for the answer. The per-change evidence is the input to a decision the Act already requires.</p>
+<p class="thesis">Without it, the document set drifts away from the system. After the first change, the test report describes an assembly that no longer serves users; after a few dozen, the technical documentation describes a system that exists only in the document. Under internal control the provider verifies that the design, development and post-market monitoring are &quot;consistent with the technical documentation&quot; (Annex VI, point 4); that verification fails as soon as the two diverge.</p>
+<p class="thesis">A measured example from my own setup: when I scored my working environment against the continuous-conformity requirements on 2026-10-03, 16 percent of the 4,521 files in my knowledge base carried a source field, 7 percent a verified date and 2 percent an owner (<a href="/conformity/self-assessment/">self-assessment, run 1</a>). Nobody decided to let that knowledge go unverified; nothing in the setup checked it, so nothing flagged it.</p>
+<p class="thesis">Compliance evidence goes stale at the rate the system changes. The conformity gate on machinebehavior.io ran 66 times in its first 48 hours (2026-10-07 12:36 UTC to 2026-10-09 12:46 UTC), 65 of them on a push. A test report written by hand on the first morning would have described the site as it was 65 changes earlier by the third.</p>
+<h2>4. The platform pattern</h2>
+<p class="thesis">Platform engineering and site reliability engineering teams already run reliability this way: a target per service, a measurement, an error budget, an alert, a page that shows the state. The same parts fit each continuous duty under the Act.</p>
+<p class="thesis"><strong>Owner.</strong> One named person per duty and per AI system. The quality management system has to include &quot;an accountability framework setting out the responsibilities of the management and other staff&quot; (Art 17(1)(m)). In practice an unowned duty is the one nobody tests. Nobody owned the backup restore at GitLab, so nobody tested it, and when an engineer wiped the primary database in January 2017 the routine backups turned out not to work (GitLab postmortem, cited in the definition draft at CC-4.3).</p>
+<p class="thesis"><strong>Check.</strong> Each requirement is written in a form a tool or a person can evaluate, and marked by who decides: *mechanical* (a tool decides), *assisted* (a tool flags, a person decides) or *manual* (a person decides). The mark matters because a passing mechanical check says nothing about a requirement that needs judgement.</p>
+<p class="thesis"><strong>Target.</strong> A service level objective per duty, with the measured value next to it. Where the Act gives a number, the target is at least as strict: log retention of six months or more, measured as the age of the oldest retained record; serious incident reports inside the Art 73 deadlines (2, 10 or 15 days by type), measured from awareness to submission. Where the Act gives no number, the organisation sets one and writes down why: risk review at least every N days and on every change; documentation reviewed before its review date; regression suite run on 100 percent of production changes.</p>
+<p class="thesis"><strong>Gate.</strong> The deploy pipeline runs the mechanical checks before a change serves users. A failed check in the blocking tier stops the deploy, and the previous version stays live. On machinebehavior.io on 2026-10-08 a push added a relative link to the map page; the gate failed (GitHub Actions run 37789638737), the deploy step was skipped, the previous build stayed live, and the next push closed the finding 77 seconds after it opened. The same checks have to run on a schedule as well, because a model supplier can change behaviour without a deploy on the organisation&#x27;s side.</p>
+<p class="thesis"><strong>Status page.</strong> The current state of every duty, readable by people outside the engineering team: the auditor, the customer&#x27;s procurement team, the board. Each row shows the duty, the owner, the target, the last measured value and the date of the last run.</p>
+<p class="thesis"><strong>Records.</strong> Every run leaves a record: date, versions of every part of the deployed assembly, the checks run, the results, who decided pass or fail, and the steps to rerun. Records go into an open format (the OSCAL assessment results model is one) and are kept for at least as long as the logs the Act requires.</p>
+<p class="thesis"><strong>Diligence you can replay.</strong> Three texts put the burden of showing on the organisation. A provider&#x27;s quality management system has to be &quot;documented in a systematic and orderly manner in the form of written policies, procedures and instructions&quot; (AI Act, Art 17(1)). A deployer has to &quot;take appropriate technical and organisational measures&quot; to use a high-risk system in accordance with its instructions (AI Act, Art 26(1)). Where personal data is processed, the controller has to &quot;be able to demonstrate compliance&quot; with the data protection principles (GDPR, Art 5(2), &quot;accountability&quot;). A policy states what should happen; a run record shows what did happen, and a third party can run the check again and compare the result.</p>
+<h2>5. Worked example: machinebehavior.io</h2>
+<p class="thesis">machinebehavior.io is a public research and demo site. Claude Code sessions write and publish its pages, and its experiments evaluate third-party models; nothing on the site puts an AI system in front of a reader. It places no AI system on the market, so it is no provider, and none of its uses falls under Annex III, so the high-risk duties do not bind it. It runs the pattern anyway, as a worked example that anyone can inspect: the gate on every push and every week, the run records, the service catalog with owners, the status page, the decision records and the issue board are live.</p>
+<p class="thesis">The table maps each duty from section 2 to the mechanism on the site that produces evidence for it, as probed on 2026-12-13. *Live* means it runs and leaves a record; *partial* means it covers a slice or is configured and not yet proven; *gap* means nothing runs.</p>
+<div class="tablewrap">
+<table id="ex-aiact-site"><caption><span class="exhibit-n">Table 3</span> machinebehavior.io, duty by duty (probed 2026-12-13)</caption>
+<thead>
+<tr>
+<th>Duty</th>
+<th>Mechanism on machinebehavior.io</th>
+<th>Where to look</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Art 4 AI literacy</td>
+<td>None; no training record per role</td>
+<td>(none)</td>
+<td>gap</td>
+</tr>
+<tr>
+<td>Art 9 risk management and testing</td>
+<td>Gate on every push blocks the deploy on a failed check; predictions hashed before test runs; 36 requirements, each marked mechanical, assisted or manual. No risk register and no programme document</td>
+<td><a href="/conformity/">/conformity/</a>, predictions/HASHES.txt</td>
+<td>partial</td>
+</tr>
+<tr>
+<td>Art 11 technical documentation</td>
+<td>Docs as code with owner and review dates, 56 decision records, a service catalog; no technical file in the Annex IV structure</td>
+<td><a href="/inside/docs/">/inside/docs/</a>, <a href="/inside/docs/eng/decision-log/">decision log</a></td>
+<td>gap</td>
+</tr>
+<tr>
+<td>Art 12 automatic logs</td>
+<td>Each gate run writes a record with the hash of every component and page; every check goes to Loki and Prometheus. Covers the gate; the model inputs and outputs of the writing sessions are not recorded there</td>
+<td>/conformity/latest.json</td>
+<td>live for the gate, partial for the AI assembly</td>
+</tr>
+<tr>
+<td>Art 14 human oversight</td>
+<td>Every requirement marked mechanical, assisted or manual; incidents of model behaviour logged with who caught them (11 of 11 by the human operator)</td>
+<td><a href="/conformity/">/conformity/</a>, <a href="/research/objections/">objections register</a></td>
+<td>partial</td>
+</tr>
+<tr>
+<td>Art 15 accuracy and robustness</td>
+<td>Output rule table blocks on every push; a weekly decision-layer probe on a reference model (10 records from 2026-10-07 to 2026-12-06); experiment 04 with preregistered hashes. The probe tests a reference model, not the assembly that writes the pages</td>
+<td><a href="/research/experiments/#experiment-04">experiment 04</a>, <a href="/conformity/">/conformity/</a></td>
+<td>partial</td>
+</tr>
+<tr>
+<td>Art 17 quality management</td>
+<td>Decision records, change gate, docs review dates, issue board and runbooks run; the crosswalk maps one slice, test procedures after development at a stated frequency (Art 17(1)(d)), which the weekly gate run covers; no document ties the parts into a quality management system</td>
+<td><a href="/inside/board/">/inside/board/</a>, <a href="/inside/docs/health/">/inside/docs/health/</a></td>
+<td>partial</td>
+</tr>
+<tr>
+<td>Art 18 documentation kept</td>
+<td>Git history of the repository and of the run summary; no stated ten-year rule</td>
+<td>repository history</td>
+<td>partial</td>
+</tr>
+<tr>
+<td>Art 19 and 26(6) logs kept six months</td>
+<td>Full run records kept 90 days as build artifacts; metrics and logs configured for 90 days. Below the six-month floor</td>
+<td>issue #25 on the board (open)</td>
+<td>partial</td>
+</tr>
+<tr>
+<td>Art 26 deployer monitoring</td>
+<td>Public Grafana dashboards and alert rules; a page reaches the person on call through Alertmanager and a pager</td>
+<td><a href="/inside/docs/obs/on-call/">on-call runbook</a></td>
+<td>partial</td>
+</tr>
+<tr>
+<td>Art 72 post-market monitoring</td>
+<td>Weekly scheduled gate run (9 runs from 2026-10-12 to 2026-12-07) and the weekly probe; no written monitoring plan</td>
+<td><a href="/conformity/">/conformity/</a>, <a href="/inside/status/">/inside/status/</a></td>
+<td>partial</td>
+</tr>
+<tr>
+<td>Art 73 serious incident reporting</td>
+<td>Status page with four incident records, stages and postmortem links; no field for a serious-incident decision, no authority, no deadline</td>
+<td><a href="/inside/status/">/inside/status/</a></td>
+<td>gap</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="thesis">The mechanical layer runs: every change passes the gate before it serves readers, a failing change does not deploy, the gate also runs every week, and every run leaves a record. The duties that need a person, a written plan or a long horizon are partial or open: one of twelve catalogued services has a service level objective, records are kept for 90 days against a six-month floor, and the incident record has no path to a regulator. Three duties (Art 4, 11 and 26) have no row in the site&#x27;s own crosswalk yet. The same records serve more than one regime: the crosswalk maps the 36 requirements to 29 clause rows in the AI Act, 16 in DORA, 8 in the NIST Cybersecurity Framework, 4 in the NIST AI RMF, 4 in the GDPR and 1 in NIS2, so one set of records is mapped to clauses in all six. The gate page lists its partial rows next to the passing ones (on 2026-12-13, 14 pass and 4 partial among the live checks), so an auditor or a customer reads the same states the team works from.</p>
+<h2>6. Decisions a CTO has to make</h2>
+<p class="thesis"><strong>What blocks a deploy.</strong> When a gate blocks on false positives, the team learns to bypass it. The gate blocks only on checks a tool can decide; everything that needs judgement goes to a named person with a deadline. The blocking tier holds only checks with a recorded false-positive test and a result near zero; everything else warns.</p>
+<p class="thesis"><strong>What stays human.</strong> Classification of a system as high-risk, the decision that a change is a substantial modification, the judgement that an incident is serious, and the conformity assessment itself are human decisions with legal effect. The platform collects the evidence for them and records who decided.</p>
+<p class="thesis"><strong>How often to test without a change.</strong> The Act sets no interval for most rows. The interval should follow how often the inputs change: a model supplied by a third party can change monthly or without notice, a policy document in the knowledge base on a fixed cycle. A weekly scheduled run is cheap; a missed supplier change is not. For high-risk systems, Art 25(4) has the provider and a third party that supplies an AI system, tools, services or components agree in writing on the information, technical access and assistance the provider needs; that agreement is the place to require notice of model version changes (opinion).</p>
+<p class="thesis"><strong>What the evidence costs.</strong> The checks, logs and dashboards are platform work the team builds once and runs on every change. A document-set project is paid again at every audit, and its evidence is out of date between audits (opinion).</p>
+<p class="thesis"><strong>Who sees it.</strong> A status page that only engineers read serves engineers. The same page, with the right access, answers a customer&#x27;s AI questionnaire and an auditor&#x27;s first request. That reuse is where most of the return comes from (opinion).</p>
+<h2>7. Limits</h2>
+<ul>
+<li><strong>A self-assessment is evidence for a conformity assessment; the procedure in Article 43 decides conformity.</strong> For most Annex III systems (points 2 to 8) that procedure is internal control by the provider (Art 43(2), Annex VI): the provider verifies its quality management system against Art 17, examines the technical documentation against the requirements, and checks that design, development and post-market monitoring match the documentation. Biometric systems and Annex I products follow other routes, some with a notified body (Art 43(1), 43(3)). The provider then signs an EU declaration of conformity (Art 47). A gate, a status page or a published self-assessment feeds that procedure; none of them replaces it, and none of them certifies anything.</li>
+<li><strong>One harmonised standard is cited so far.</strong> Systems that meet harmonised standards cited in the Official Journal are presumed to conform to the high-risk requirements those standards cover (Art 40(1)). On 2026-12-13 one is cited: EN 18286:2026, Artificial intelligence – Quality management system for EU AI Act regulatory purposes, since 14 October 2026 (Commission Implementing Decision (EU) 2026/2274). The parts for accuracy and robustness (prEN 18229-4, prEN 18229-5) and the conformity assessment framework (prEN 18285) are still drafts and not cited; a search on 2026-12-13 found no later citation. Until a standard is cited for a requirement, every mapping from that requirement to a check is the organisation&#x27;s own reading and should say so.</li>
+<li><strong>No AI processing of standards text.</strong> The mappings on machinebehavior.io use standard numbers and public titles only. The text of DIN and ISO standards is licensed under terms that forbid machine and AI processing without a separate licence (DIN Media terms, §5.4), so no model in this setup reads it.</li>
+<li><strong>Engineering evidence only.</strong> The role and class of each system is a legal question for the organisation and its counsel. The platform makes the evidence available; it does not make the call.</li>
+<li><strong>The worked example is a demo.</strong> machinebehavior.io carries no high-risk duty. The mapping shows the pattern and its gaps on a system whose stakes are low.</li>
+</ul>
+<h2>8. Where to start</h2>
+<ol>
+<li>Inventory every AI system the organisation builds, buys or uses. Record the role (provider, deployer, both) and the class (prohibited, high-risk, general-purpose, transparency only, minimal) per system, in the same catalog that lists the services.</li>
+<li>For every high-risk or general-purpose system, list the continuous duties from section 2 and name one owner per duty.</li>
+<li>Write each requirement as a check and mark it mechanical, assisted or manual.</li>
+<li>Set a target per duty: the Act&#x27;s number where it gives one, a written reason where it does not.</li>
+<li>Put the mechanical checks into the deploy pipeline and on a weekly schedule. Block only on checks with a tested false-positive rate.</li>
+<li>Keep run records in an open format for at least as long as the Act&#x27;s log retention.</li>
+<li>Publish the state on a status page with access for customers and auditors.</li>
+<li>Ask someone outside the team to rerun the checks, and publish where the two results differ.</li>
+</ol>
+<h2>Sources</h2>
+<ul>
+<li>Regulation (EU) 2024/1689 (AI Act): <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">Official Journal text</a> and the <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02024R1689-20260727">consolidated text of 27 July 2026</a>, read 2026-12-13. Every article number and quote on this page was checked against the consolidated text.</li>
+<li>Regulation (EU) 2026/1744 (Digital Omnibus on AI), 8 July 2026, OJ L of 24 July 2026: <a href="https://eur-lex.europa.eu/eli/reg/2026/1744/oj">Official Journal text</a>, read 2026-12-13.</li>
+<li>Commission proposal COM(2025) 836, 19 November 2025, procedure 2025/0359(COD), read 2026-12-13.</li>
+<li>Commission Implementing Decision (EU) 2026/2274 of 12 October 2026 on the harmonised standards for high-risk AI systems, OJ L of 14 October 2026: <a href="https://eur-lex.europa.eu/eli/dec_impl/2026/2274/oj">Official Journal text</a>, read 2026-12-13.</li>
+<li>Regulation (EU) 2016/679 (GDPR), Art 5(2): <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj">Official Journal text</a>, read 2026-12-13.</li>
+<li>KI-Marktüberwachungs- und Innovationsförderungsgesetz (KI-MIG) of 22 July 2026, BGBl. 2026 I Nr. 223, § 2(1): <a href="https://www.gesetze-im-internet.de/ki-mig/BJNR0DF0B0026.html">gesetze-im-internet.de</a>, read 2026-12-13.</li>
+<li>machinebehavior.io: the <a href="/conformity/">conformity gate</a>, the <a href="/conformity/standard/">definition draft</a>, <a href="/conformity/self-assessment/">self-assessment run 1</a>, the <a href="/inside/status/">status page</a>, the <a href="/inside/services/">service catalog</a>, the <a href="/inside/docs/eng/decision-log/">decision log</a> and the <a href="/inside/board/">board</a>; repository and gate records probed 2026-12-13.</li>
+</ul>
+<h2>Terms used here</h2>
+<ul>
+<li><strong>Provider:</strong> develops an AI system or a general-purpose AI model, or has one developed, and places it on the market or puts it into service under its own name (Art 3(3)).</li>
+<li><strong>Deployer:</strong> uses an AI system under its own authority in a professional activity (Art 3(4)).</li>
+<li><strong>Substantial modification:</strong> a change not foreseen in the initial conformity assessment that affects compliance with the Chapter III, Section 2 requirements or changes the intended purpose (Art 3(23)).</li>
+<li><strong>Deployed assembly:</strong> the model, its version, the system instructions, tools, retrieval sources, knowledge base, memory, output controls and configuration that together decide a system&#x27;s output (definition draft, term 3.3).</li>
+<li><strong>Continuous duty:</strong> a duty whose evidence has to be produced again whenever the system changes, and on a schedule.</li>
+</ul>
+
+</div>
+<!-- mb:foot --><footer class="mb-foot"><div class="mb-foot-in"><p class="mb-foot-site"><a href="/"><span aria-hidden="true">🛋️</span> Machine Behavior</a> · Stefan Coetzee</p><p class="mb-foot-conf"><span class="conf mono" data-conformity>conformity: <a class="mono" href="/conformity/">latest run</a></span> · self-assessment, not a certification</p><p class="mb-foot-licence">Text, images, and data: <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, credit "Stefan Coetzee, machinebehavior.io" with a link to the page. Quotations from other works keep their authors&#x27; rights, and model output keeps any terms its provider sets. Code: <a href="https://github.com/uncovertechtalent/machinebehavior.io/blob/main/LICENSE">MIT</a>.</p><nav class="mb-foot-links" aria-label="This page"><a href="https://github.com/uncovertechtalent/machinebehavior.io/blob/main/research/articles/ai-act-for-engineering-orgs/index.html">Page source</a><a href="https://github.com/uncovertechtalent/machinebehavior.io/commits/main/research/articles/ai-act-for-engineering-orgs/index.html">History</a><a href="https://github.com/uncovertechtalent/machinebehavior.io/issues/new?title=Page%20%2Fresearch%2Farticles%2Fai-act-for-engineering-orgs%2F%3A%20">Report an issue</a></nav><nav class="mb-foot-legal" aria-label="Legal"><a href="/impressum/">Impressum</a><a href="/privacy/">Privacy</a></nav></div></footer><script src="/conformity/footer.js" defer></script><script src="/inside/bar.js" defer></script><!-- /mb:foot -->
+</body>
+</html>

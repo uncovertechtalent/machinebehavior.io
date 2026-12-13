@@ -265,6 +265,9 @@ sections:
               - title: "555 of 2,393 AI-generated nuclei templates fired on clean servers, 40 of them on a server that does not echo the request"
                 url: /research/articles/ai-generated-nuclei-templates-clean-targets/
                 published: 2026-12-13
+              - title: "Continuous Duties Need Continuous Evidence: The EU AI Act for Engineering Organisations"
+                url: /research/articles/ai-act-for-engineering-orgs/
+                published: 2026-12-13
       - group: Red team
         include: red-team  # the red-team section's overview and pages; its pages show this sidebar
       - group: Registers
