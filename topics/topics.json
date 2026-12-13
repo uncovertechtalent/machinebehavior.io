@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-12",
+ "generated": "2026-12-13",
  "source": "site/topics.yml",
  "topics": [
   {
@@ -100,6 +100,8 @@
     "/research/articles/who-should-your-next-caio-be/",
     "/research/articles/six-business-worries-one-gate-run/",
     "/research/articles/big-four-ai-citations-who-checked/",
+    "/research/articles/ai-act-for-engineering-orgs/",
+    "/research/articles/ai-generated-nuclei-templates-clean-targets/",
     "/conformity/standard/",
     "/conformity/standard/why-test-the-running-system/",
     "/conformity/standard/the-six-month-problem/",
@@ -362,6 +364,7 @@
     "/research/articles/six-business-worries-one-gate-run/",
     "/research/articles/logistics-of-state-nato-sustainment-doctrine/",
     "/research/articles/who-should-your-next-caio-be/",
+    "/research/articles/ai-act-for-engineering-orgs/",
     "/inside/mission-control/",
     "/inside/status/",
     "/inside/services/",
@@ -632,8 +635,8 @@
     }
    ],
    "tickets": [
+    327,
     207,
-    149,
     83,
     41,
     38,
@@ -641,7 +644,7 @@
     29,
     25,
     22,
-    327,
+    341,
     307,
     301,
     300,
@@ -678,6 +681,7 @@
     212,
     211,
     189,
+    149,
     145,
     134,
     133,
@@ -872,6 +876,7 @@
     "/research/articles/chaos-engineering-for-behaviour/",
     "/research/articles/harness-ran-the-experiment/",
     "/research/articles/big-four-ai-citations-who-checked/",
+    "/research/articles/ai-generated-nuclei-templates-clean-targets/",
     "/research/red-team/",
     "/research/red-team/tactics/",
     "/research/red-team/method/",
@@ -930,13 +935,70 @@
  ],
  "issues": [
   {
-   "n": 332,
-   "t": "Topic hubs: rebuild and tag the December articles",
+   "n": 342,
+   "t": "Article: Continuous Duties Need Continuous Evidence: The EU AI Act for Engineering Organisations",
    "state": "open",
-   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/332",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/342",
    "labels": [],
    "closed": "",
    "reason": ""
+  },
+  {
+   "n": 341,
+   "t": "Alert: SearXNGProxyEgressDown",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/341",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-13",
+   "reason": "completed"
+  },
+  {
+   "n": 339,
+   "t": "Article: 555 of 2,393 AI-generated nuclei templates fired on servers with nothing to detect",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/339",
+   "labels": [],
+   "closed": "2026-12-13",
+   "reason": "completed"
+  },
+  {
+   "n": 337,
+   "t": "Powersuit pages: move the pin to v0.8.0",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/337",
+   "labels": [],
+   "closed": "2026-12-13",
+   "reason": "completed"
+  },
+  {
+   "n": 336,
+   "t": "Preregistration v2: register experiment materials frozen",
+   "state": "open",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/336",
+   "labels": [],
+   "closed": "",
+   "reason": ""
+  },
+  {
+   "n": 334,
+   "t": "Preregistration v1: register and the machine signature",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/334",
+   "labels": [],
+   "closed": "2026-12-12",
+   "reason": "completed"
+  },
+  {
+   "n": 332,
+   "t": "Topic hubs: rebuild and tag the December articles",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/332",
+   "labels": [],
+   "closed": "2026-12-12",
+   "reason": "completed"
   },
   {
    "n": 330,
@@ -959,14 +1021,14 @@
   {
    "n": 327,
    "t": "Alert: SearXNGEngineFailing (wikipedia)",
-   "state": "closed",
+   "state": "open",
    "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/327",
    "labels": [
     "area:operations",
     "kind:finding"
    ],
-   "closed": "2026-12-12",
-   "reason": "completed"
+   "closed": "",
+   "reason": "reopened"
   },
   {
    "n": 325,
@@ -1977,15 +2039,15 @@
   {
    "n": 149,
    "t": "Alert: ClaudeCodeSpendSpike",
-   "state": "open",
+   "state": "closed",
    "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/149",
    "labels": [
     "type: chore",
     "area:money",
     "kind:finding"
    ],
-   "closed": "",
-   "reason": "reopened"
+   "closed": "2026-12-13",
+   "reason": "completed"
   },
   {
    "n": 147,
