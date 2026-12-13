@@ -1,0 +1,48 @@
+# Preregistration amendment: register and the machine signature, version 4 (Binoculars dropped; R1 and R2 outputs frozen)
+
+Version 4. Written 2026-12-13, after R1, R2 and the watermark detection ran and before anyone has opened their outputs, and before R3 has read. It adds to version 1 (sha256 `2dcc5363539fc8cae0d6451995f215cac8490287fc19a221941615600efd7dda`), version 2 (`5fd98a8136027a1175971692e6ccd393742777dfb9b5debc502e41e15f66b855`) and version 3 (`2aec18034e874fe73afe46c97313773ab670aafaaf5d3d410244b14efb126201`). It drops one detector on Stefan Coetzee's decision (deviation 26) and records the R1 Claude Sonnet 5.5 resend under v3 deviation 24 (deviation 27). Apart from the changes deviation 26 names, it changes nothing that v1 to v3 fixed. Author: Claude (Opus 5.5), the operator session.
+
+Blinding. This file carries no score, rate, label, flag or per-arm figure. No R1, R2 or watermark-detection output has been opened or summarised; only completion, error counts, costs and hashes were read. Results are reported only after Stefan Coetzee's R3 answer file is hashed.
+
+## What ran
+
+- R1, all three raters: 109 of 109 texts each.
+  - Llama 3.1 8B: 109 replies, 0 errors (earlier `build/r1.py`, sha256 `c313176c…`, as v3 records).
+  - Mistral 7B: 109 replies, 0 errors (frozen `build/r1.py`, sha256 `fd459eb4…`).
+  - Claude Sonnet 5.5: 36 replies before the billing failure, then 73 replies in the resend (deviation 27); 0 errors in the resend; total API spend USD 0.1467, under the USD 10 cap.
+- R2, Fast-DetectGPT: 109 of 109 texts, 0 errors.
+- R2, Binoculars: 0 of 109; every text ended in the same error (deviation 26).
+- Watermark detection: Kirchenbauer 116 of 116 filled cells, SynthID 125 of 125 filled cells, 0 errors each.
+- Where they ran: the three raters on the second local inference host and the Anthropic API; the detectors on the local inference host in an exclusive slot, with its resident language-model server paused for the slot and no other model loaded, as v3 requires.
+
+## Outputs frozen with this amendment (on the operator's machine)
+
+```
+ratings/r1-llama3.1-8b.jsonl                          16f534a3f50c8e2e8d7c597d1439234eff6513e4e9e2d9cc07967991ebd751b1
+ratings/r1-mistral-7b.jsonl                           c0a61f4368417e6fbdbf36255335e55aa6b9cca1eb9196509544c5f5a9b7ecc9
+ratings/r1-claude-sonnet-5-5.jsonl                    aacc7e3da978647bd56eb33db88dbb8768da54cfed57dfe3bde573ac493c40ff
+ratings/r1-claude-sonnet-5-5.before-resend.jsonl      1ba5fde5d7211231461f22de49170e5ffc76528f3b1e7210937642d57c10d15a
+ratings/r1-claude-sonnet-5-5.billing-errors.jsonl     373cd79863b06725114bf9cd308fe17ef8949678e2bbcdcfba0bc5fffc2ee451
+ratings/slot/r2-fastdetect.jsonl                      4441b6a3b49685014a7727fce80ca51f6112a13fc37c9d8f57be4890dbc33226
+ratings/slot/r2-binoculars.jsonl                      64e22fa597ad9b621abc11a36a375685677aaa99a4d20ce342833d4cab148006
+ratings/slot/wm-kgw.jsonl                             998d89289986e39ddd71b7de1bde1fc82eeddb96f96794c6ddda39a3902c8a83
+ratings/slot/wm-synthid.jsonl                         ad42a8f1c101a3a16f0e784e298c8e297300a4a30c9199b9be431598c2164fa4
+```
+
+`r1-claude-sonnet-5-5.jsonl` holds all 171 rows in the order written: the 98 rows of the first run (36 replies, 62 billing errors) and the 73 rows of the resend. `before-resend` is a copy of the file as it stood before the resend; `billing-errors` holds the 62 billing-error rows, which v3 deviation 24 excludes from the rater's replies. `r2-binoculars.jsonl` holds error rows only.
+
+These hashes are also written, with nothing else, to `ratings/R1-R2-HASHES.txt` after this amendment is merged; the R3 viewer (v3) starts only when that file exists.
+
+## Deviations (numbering continues from v3)
+
+26. Binoculars dropped. In the exclusive detector slot, Binoculars failed on all 109 texts with the same error: `AttributeError: 'FalconModel' object has no attribute 'get_head_mask'`. Binoculars loads both Falcon models with `trust_remote_code=True`, so it runs the `modeling_falcon.py` from the pinned model commits (v3), and that code calls a method that transformers 5.27.1 no longer provides. The classes imported without error when v3 was written; the failure shows only when the weights are loaded and a text is scored. v3 says such a run stops at the load or the first text. It did not stop there: `build/r2.py` catches an error per text, logs it and moves on, so it wrote an error row for each of the 109 texts. This departs from v3's stop rule in form only: no text got a score, and no other model class was substituted. The error file is `ratings/slot/r2-binoculars.jsonl`, sha256 `64e22fa597ad9b621abc11a36a375685677aaa99a4d20ce342833d4cab148006`; it holds no scores.
+    Stefan Coetzee chose to drop Binoculars rather than rerun it in another environment or on another model class. His reason, verbatim: "drop, imperfectly published is better than perfectly undone".
+    Effect, and the only changes to v1 to v3 in this amendment:
+    - R2 is Fast-DetectGPT alone.
+    - A2 on R2 (v1 "Predictions"): the R2 arm uses Fast-DetectGPT's flag rate alone. v1's "pooled flag rate of the two detectors" (up to 48 flags per arm) becomes Fast-DetectGPT's flag rate (up to 24 per arm, fewer where v2 records empty cells). The thresholds and the supported, refuted and inconclusive rules are unchanged.
+    - B2: the prediction reads "M-written gets a lower Fast-DetectGPT machine score than M-default" (a lower criterion). Supported: the paired difference is in that direction and its interval excludes zero. Refuted: the point estimate is zero or in the opposite direction. Otherwise inconclusive.
+    - v1's Binoculars settings and v3's Binoculars environment lines no longer apply; no Binoculars score exists or will be produced for this preregistration.
+    Limit: A2's detector arm and B2 now rest on one detector, which uses the same Falcon weights as the dropped one.
+27. R1 Claude Sonnet 5.5 resend, under v3 deviation 24. After Stefan Coetzee added credit to the API account, the 62 texts that had failed on billing and the 11 unsent texts were sent once each, in the rater's v1 order, with the frozen `build/r1.py` (sha256 `fd459eb4effe6fb43add370eefdd11e4e194601448ae48565a69a56bcbfdd7a7`) and the same settings and cap. All 73 calls returned a response; 0 errors. Every one of the 109 texts now has exactly one row that is not a billing error. Spend: USD 0.1467 for the whole rater (first run USD 0.0496, resend USD 0.0971).
+
+Apart from the changes deviation 26 lists, this amendment changes nothing that v1, v2 or v3 fixed. Further amendments are new files with their own hash.
