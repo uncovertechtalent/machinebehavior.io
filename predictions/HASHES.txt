@@ -32,3 +32,10 @@ Preregistration for the register experiment (register and the machine signature:
 model arms in three registers, AI-text detectors and text watermarks). v1 written and hashed 2026-12-13 as the protocol only,
 before any material was selected, any topic drawn or any model called with topic content.
 register-machine-signature-prereg-v1.txt  sha256 2dcc5363539fc8cae0d6451995f215cac8490287fc19a221941615600efd7dda
+
+Answer-engine probe for the article AEO Is Documentation Discipline (machinebehavior.io/research/articles/aeo-is-documentation-discipline/):
+question set, engine list, scoring rule and date, each frozen and hashed on 2026-12-13 before any answer under it was collected.
+v1 is a void pilot (its search tool returned no citation objects, so the scoring rule could not register a citation; one answer was collected under it);
+v2 changes only the search tool.
+aeo-probe-2026-12-13-v1.txt  sha256 a67461537159ef63e7fcf7a4b0e11b8526987d95d0420b6bc09441141f9d5754
+aeo-probe-2026-12-13-v2.txt  sha256 a48e15e033a4cd73b327247caba3a4b50fade8a3368dd4340613576fc95d9241
