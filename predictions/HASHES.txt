@@ -32,3 +32,6 @@ Preregistration for the register experiment (register and the machine signature:
 model arms in three registers, AI-text detectors and text watermarks). v1 written and hashed 2026-12-13 as the protocol only,
 before any material was selected, any topic drawn or any model called with topic content.
 register-machine-signature-prereg-v1.txt  sha256 2dcc5363539fc8cae0d6451995f215cac8490287fc19a221941615600efd7dda
+Amendment v2 for the register experiment: materials frozen (hashes, counts, versions and deviations only; no texts),
+written and hashed 2026-12-13 after the materials were built and before any reader, detector or watermark detector saw a text.
+register-machine-signature-prereg-v2.txt  sha256 5fd98a8136027a1175971692e6ccd393742777dfb9b5debc502e41e15f66b855
