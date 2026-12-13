@@ -635,7 +635,7 @@
     }
    ],
    "tickets": [
-    327,
+    345,
     207,
     83,
     41,
@@ -644,7 +644,9 @@
     29,
     25,
     22,
+    344,
     341,
+    327,
     307,
     301,
     300,
@@ -919,6 +921,7 @@
    "url": "/topics/ai-search/",
    "about": "How the engines behind AI answers pick the pages they cite, how this site is built for them, and how citations get measured.",
    "pages": [
+    "/research/articles/aeo-is-documentation-discipline/",
     "/research/terms/",
     "/aieo/",
     "/aieo/this-site/",
@@ -928,6 +931,7 @@
    ],
    "posts": [],
    "tickets": [
+    346,
     85,
     43
    ]
@@ -935,13 +939,43 @@
  ],
  "issues": [
   {
-   "n": 342,
-   "t": "Article: Continuous Duties Need Continuous Evidence: The EU AI Act for Engineering Organisations",
+   "n": 346,
+   "t": "Article: AEO Is Documentation Discipline",
    "state": "open",
-   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/342",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/346",
    "labels": [],
    "closed": "",
    "reason": ""
+  },
+  {
+   "n": 345,
+   "t": "Service catalog: observability-stack.yml still says no Alertmanager runs",
+   "state": "open",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/345",
+   "labels": [],
+   "closed": "",
+   "reason": ""
+  },
+  {
+   "n": 344,
+   "t": "Alert: SearXNGEngineFailing (google cse)",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/344",
+   "labels": [
+    "area:operations",
+    "kind:finding"
+   ],
+   "closed": "2026-12-13",
+   "reason": "completed"
+  },
+  {
+   "n": 342,
+   "t": "Article: Continuous Duties Need Continuous Evidence: The EU AI Act for Engineering Organisations",
+   "state": "closed",
+   "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/342",
+   "labels": [],
+   "closed": "2026-12-13",
+   "reason": "completed"
   },
   {
    "n": 341,
@@ -1021,14 +1055,14 @@
   {
    "n": 327,
    "t": "Alert: SearXNGEngineFailing (wikipedia)",
-   "state": "open",
+   "state": "closed",
    "u": "https://github.com/uncovertechtalent/machinebehavior.io/issues/327",
    "labels": [
     "area:operations",
     "kind:finding"
    ],
-   "closed": "",
-   "reason": "reopened"
+   "closed": "2026-12-13",
+   "reason": "completed"
   },
   {
    "n": 325,
@@ -1858,7 +1892,7 @@
     "area:operations",
     "kind:finding"
    ],
-   "closed": "2026-12-12",
+   "closed": "2026-12-13",
    "reason": "completed"
   },
   {
@@ -2192,7 +2226,7 @@
     "area:operations",
     "kind:finding"
    ],
-   "closed": "2026-12-12",
+   "closed": "2026-12-13",
    "reason": "completed"
   },
   {
