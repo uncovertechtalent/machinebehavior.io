@@ -14,13 +14,15 @@ Blinding. Stefan Coetzee is reader R3 and has not seen any text. This file there
 
 Study A, 24 topics:
 
-| Arm | Texts | Words (min to max, mean) | Notes |
-|---|---|---|---|
-| H-speech | 24 | 180 to 218, 196.0 | debate speeches |
-| H-written | 24 | 181 to 220, 194.6 | 12 written ministerial statements, 12 written answers |
-| M-default | 24 | 180 to 210, 190.6 | 12 per generator |
-| M-written | 13 | 180 to 196, 186.2 | 12 from Qwen3.8-27B, 1 from Gemma 4 E4B; 11 cells empty (deviation 11) |
-| M-speech | 24 | 181 to 207, 190.5 | 12 per generator |
+| Arm | Texts | Notes |
+|---|---|---|
+| H-speech | 24 | debate speeches |
+| H-written | 24 | 12 written ministerial statements, 12 written answers |
+| M-default | 24 | 12 per generator |
+| M-written | 13 | 12 from Qwen3.8-27B, 1 from Gemma 4 E4B; 11 cells empty (deviation 11) |
+| M-speech | 24 | 12 per generator |
+
+Every Study A text is 180 to 220 words, as the cut rule requires. Word counts per arm are kept with the materials and not stated here, because a per-arm length range would let a blind reader guess an arm.
 
 Total 109 texts, ids `t001` to `t109` (deviation 12). Human items span sitting dates from 2010 to 2019.
 
@@ -55,6 +57,7 @@ study-b/smoke-out/gen-b-kgw.jsonl      d3f49706cef3b802fd2030843f4cfbbffd2ddf7a0
 study-b/smoke-out/gen-b-synthid.jsonl  a3f55294f8bbbc72fe14c2fdddfba8b8a8143ad2afd91fe669f93eee4acd2797  (pilot, not material)
 work/selection.json             c35c376cb1e370dfef23ed57d9ba421ecbe2b9461f33e949abd22ff4886f85a0
 work/pool.jsonl                 1f32f2ca60dd84aefeb3f0e829548b22de81c61f9d3407f1650f66dc19c9a77f
+work/archive-manifest.txt       b7136c089829e98982de5362000715883c6afd07be0c46e5785e17145d27c072
 Hansard source-id list          dc93f3c2c42a7314758b1ff0d4f726470cd18161d8f2e92b0d5fe76c4e515783
 ```
 
@@ -75,13 +78,13 @@ build/gen_b.py           962d1cd43200735003c6a5c5ab934c559bf6b165f0af1ae78965b68
 
 ## Versions and pins recorded at run time
 
-- Hansard: ParlParse XML of TheyWorkForYou (`scrapedxml/debates`, `wms`, `wrans`), fetched 2026-12-13; per sitting date one file (deviation 1). Members list: `members/people.json` of `mysociety/parlparse` at `b0002434cfdf7b046f19db839443206b651d3fe3` (deviation 4).
+- Hansard: ParlParse XML of TheyWorkForYou (`scrapedxml/debates`, `wms`, `wrans`), fetched 2026-12-13; per sitting date one file (deviation 1). Files used: 4,658 (1,455 debates, 1,395 written statements, 1,808 written answers). Their names and sha256 are listed in `work/archive-manifest.txt`, one line per file, sorted by path; that manifest's sha256 is `b7136c089829e98982de5362000715883c6afd07be0c46e5785e17145d27c072`. Members list: `members/people.json` of `mysociety/parlparse` at `b0002434cfdf7b046f19db839443206b651d3fe3` (deviation 4).
 - Study A generators, Ollama 0.40.17 on the local inference host: `qwen3.8:27b-mlx` digest `a8e1d95754421890efff5225536373b9a2066a250d39dfba69d8c1f5d184df8b`, defaults temperature 1, top-k 20, top-p 0.95, min-p 0, presence penalty 0, repeat penalty 1; `gemma4:e4b` digest `dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c`, defaults temperature 1, top-k 64, top-p 0.95. Both digests equal those in version 1. `think: false`, `num_predict` 600, seed per v1.
 - Study A build: Python 3.14.6 on the operator's machine.
 - Study B: `google/gemma-4-E4B-it` at `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c`, bfloat16 on Apple MPS, loaded as `AutoModelForImageTextToText` (the checkpoint is multimodal; text input only), chat template with `enable_thinking=False`. Python 3.13.18, torch 2.15.0, transformers 5.27.1, numpy 2.5.5, scipy 1.18.1, macOS 27.2.1. `jwkirchenbauer/lm-watermarking` at `82922516930c02f8aa322765defdb5863d07a00e`.
 - SynthID keys (30, from `seed("synthid-keys")`): 2119650788, 736614862, 1780558657, 1354484270, 1995775881, 295987511, 927061823, 1109304902, 656712172, 531150502, 1797889471, 524312852, 2145242521, 1132367716, 427311488, 1187319114, 1500962805, 69267854, 1803394301, 1229180795, 138722709, 247079711, 391446907, 495328353, 1204181251, 1984029051, 1076950224, 597557468, 207375997, 1610912079.
 - Logits processors as run (recorded by the generation script): Kirchenbauer `[WatermarkLogitsProcessor (on CPU), TopKLogitsWarper(50)]`; SynthID `[TopKLogitsWarper(50), SynthIDTextWatermarkLogitsProcessor]`. Built-in temperature, top-k and top-p processors off (temperature 1.0 and top-p 1.0 are identities; the checkpoint's own defaults, top-k 64 and top-p 0.95, are overridden).
-- Detector pins from version 1 are unchanged; their weights are recorded when R2 runs, before any score is read.
+- Detector pins from version 1 are unchanged. Both detectors use the same two checkpoints, recorded here: `tiiuae/falcon-7b` at `ec89142b67d748a1865ea4451372db8313ada0d8` and `tiiuae/falcon-7b-instruct` at `8782b5c5d8c9290412416618f36a133653e85285` (Hugging Face Hub, read 2026-12-13). The Python, torch and transformers versions of the detector environment are recorded when it is built (deviation 22).
 
 ## Deviations
 
@@ -106,6 +109,8 @@ build/gen_b.py           962d1cd43200735003c6a5c5ab934c559bf6b165f0af1ae78965b68
 19. Study B interruption. At 10:41 CET another session on the local inference host stopped all its tmux sessions, the Study B run included, to free the host for other use. By then the Kirchenbauer run had logged every cell of topics 1 to 30 (90 cells) and SynthID had not started; the generation in flight (topic 31, W-default, attempt 0) was lost before it was logged. When the host was free again (15:29 CET, Stefan Coetzee's go), the run resumed from the log: logged cells were skipped, nothing logged was regenerated, and the lost generation was sent again with its identical request and seed. During the resumed run the host's resident language-model server stayed loaded beside the generator.
 20. Study B empty cells. Gemma 4 E4B under the written-register instruction again wrote short texts: after three attempts, 28 of 48 Kirchenbauer W-written cells and 19 of 48 SynthID W-written cells hold no 200-token text (short attempts ended at 141 to 199 tokens). Under version 1 those cells are empty and drop out of the comparisons that use them; B1 under each scheme therefore rests on the topics where W-written exists (20 and 29). Reported as a result of the generation, not repaired.
 21. Hosting and release. The generated texts were copied from the local inference host to the operator's machine, checked by sha256 against the host copies, and deleted from the host. The model checkpoint and the watermark code stay on the host for the detection step.
+22. Detector environment. Version 1 asks v2 to record the detector weight commits and the Python, torch and transformers versions of the detectors. The weight commits are recorded above. The detector environment does not exist yet, because version 1 forbids running any detector before v2 is merged, so its software versions are recorded in a further amendment (v3), hashed and merged before any R2 score is read.
+23. Topic list and item ids. Version 1 lists the topic list and item ids among what v2 records. Publishing them would show R3 the topics and, through public Hansard ids, the human texts. They are frozen here only through hashes: `work/selection.json` (topic keys, topic texts and chosen item ids), the Hansard source-id list and `materials/study-a-key.json` (text id to topic number and arm). The files are published with the results after R3 has read.
 
 ## Next
 
