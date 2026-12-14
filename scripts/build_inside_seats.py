@@ -100,6 +100,8 @@ PIXELS = {'s': '#E8B894', 'S': '#C98F6A', 'h': '#5A3B2A', 'e': '#1B1317', 'm': '
           'g': '#3FAE7A', 'G': '#2A7A55', 'k': '#2B2B33', 'K': '#FF7A66', 'n': '#7A6550', 'N': '#4F4033',
           'r': '#FF7A66', 'W': '#F2D47A', 'o': '#E6DDD0'}
 
+HERE = 'site gate'  # the key in the seats file's where map for a check in this site's own gate (ADR-0058)
+
 STATUS = {'blocked': ('blocked', 'is-bad'), 'in_progress': ('in progress', 'is-warn'), 'open': ('open', 'is-open')}
 
 esc, plural = bc.esc, bc.plural
@@ -287,7 +289,7 @@ def checks(s):
     masthead says what each place means."""
     if not s.get('gates'):
         return ''
-    out = ''.join(f'<li><code>{esc(g["check"])}</code><span class="in-where{" is-here" if g["where"] == "site gate" else ""}">'
+    out = ''.join(f'<li><code>{esc(g["check"])}</code><span class="in-where{" is-here" if g["where"] == HERE else ""}">'
                   f'{esc(g["where"])}</span><span class="in-kit-what">{esc(g["what"])}</span></li>' for g in s['gates'])
     return (f'<h3>Checks it carries <span class="in-h-meta">{plural(len(s["gates"]), "check")} · where each runs: '
             f'<a href="/inside/masthead/#seats">masthead</a></span></h3><ul class="in-checks">{out}</ul>')
@@ -360,6 +362,9 @@ def panel(s, ck, titles, extras=None, seats=None, led=None, pipe=None):
 
 def b_seats(doc, ck, extras=None, led=None, pipe=None):
     extras, led, pipe = extras or {}, led or bl.empty(), pipe or bp.empty()
+    if HERE not in doc.get('where', {}):
+        raise SystemExit(f'build_inside_seats: the seats file has no "{HERE}" key in its where map; the checks block marks '
+                         f'the checks of this site\'s gate by that key (ADR-0058), so a renamed key would drop the mark silently')
     titles, who = bm.area_titles(), bm.holders(doc)
     if len(who) == 1:
         sub = f'One holder in every seat today: {esc(who[0])}.'

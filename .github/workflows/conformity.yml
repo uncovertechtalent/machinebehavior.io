@@ -514,6 +514,7 @@ jobs:
     # scripts/test_seat_tabs.mjs drives inside/seat-tabs.js over a minimal DOM (node --test) for the keyboard moves and ARIA state;
     # scripts/test_bar.mjs runs inside/bar.js with a stub DOM for the section sidebar's open state across the 1100 px width;
     # scripts/test_docs_tree.mjs runs inside/docs/docs.js with a stub DOM for the page tree's open state across the 820 px width;
+    # scripts/test_dashboards.mjs runs inside/dashboards.js with a stub document: a Grafana frame takes the dark theme on a page in the game theme, the light theme elsewhere (ADR-0058);
     # scripts/test_build_powersuit.py checks the parsers and the stops of the powersuit page generator, and
     # build_powersuit.py --check compares the committed powersuit pages with the pinned release (it clones the public
     # repository and writes nothing; ADR-0030); scripts/test_build_cockpit.py checks the cockpit's contract, its GitHub read, and its page blocks;
@@ -604,6 +605,9 @@ jobs:
 
       - name: Docs page tree open state (docs.js)
         run: node --test scripts/test_docs_tree.mjs
+
+      - name: Grafana frame theme follows the page (dashboards.js, ADR-0058)
+        run: node --test scripts/test_dashboards.mjs
 
       - name: Powersuit pages match the pinned release
         # A newer powersuit tag fails a pull request, so a stale pin shows on every pull request. On a push to main, a

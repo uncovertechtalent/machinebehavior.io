@@ -287,6 +287,13 @@ def main():
     here = copy.deepcopy(doc)
     here['seats'][1]['gates'][0]['where'] = 'site gate'
     ok("a check in this site's gate is marked", '<span class="in-where is-here">site gate</span>' in panel(bi.b_seats(here, ck), 'cto'))
+    nokey = copy.deepcopy(doc)
+    del nokey['where'][bi.HERE]
+    try:
+        bi.b_seats(nokey, ck)
+        ok('a seats file without the site gate key stops the build', False)
+    except SystemExit as e:
+        ok('a seats file without the site gate key stops the build', 'site gate' in str(e), str(e))
     bare = copy.deepcopy(doc)
     bare['seats'][1]['machinery'], bare['seats'][1]['gates'] = [], []
     ok('no machinery and no gates: no kit and no checks block', 'in-kit' not in panel(bi.b_seats(bare, ck), 'cto') and 'in-checks' not in panel(bi.b_seats(bare, ck), 'cto'))
