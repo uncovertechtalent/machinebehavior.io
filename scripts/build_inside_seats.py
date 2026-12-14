@@ -35,6 +35,14 @@ not done. The state band holds the lens questions, the counts, and the chief exe
 the seat's own slot. The build refuses a part slot other than SEAT/signal that holds content, and a part slot of a seat
 the seats file does not have, so nothing hand-written is dropped by a rebuild.
 
+The game layer (ADR-0058) adds three things on top of the grammar and takes nothing away. Every seat gets a pixel
+portrait: one face for every seat and a hat per seat (FACE and HATS below), drawn once in a hidden SVG sprite at the
+top of the block and shown on the tab, on the roll-up tile, and in the panel head; the portrait is decorative and
+hidden from a screen reader, and a seat with no hat in HATS gets the bare face. The panel head carries the seat's level,
+which is its done count in the cockpit's window and nothing else, and the counts carry a bar each, scaled to the
+largest of the four. The tools band opens with two generated blocks from the seats file, the seat's machinery as its
+kit and its gates as the checks it carries, each check with the place it runs; the seat's own slot follows them.
+
 Without a script the cards are a plain list of links and every dashboard follows in order; the page script turns the
 list into tabs. The Conformity checks job runs --check; the deploy job runs the build after the cockpit's fetch,
 artifact only, so the tabs are as fresh as the cockpit. Stdlib only. Tests: python3 scripts/test_build_inside_seats.py.
@@ -53,9 +61,10 @@ BLOCK = 'inside-seats'
 CEO = 'ceo'  # the seat that reads every area (ADR-0032)
 # The pane grammar (ADR-0049): the blocks of every dashboard in one fixed order, by band. A name is a generated block;
 # '/signal' is the seat's hand-written visual, the part slot <!-- seat-extra:SEAT/signal -->. The seat's own slot comes
-# last, as the tools band. A block a seat has nothing for renders as nothing.
+# last, closing the tools band after the generated kit and checks (ADR-0058). A block a seat has nothing for renders as
+# nothing.
 BANDS = (('signal', ['rollup', '/signal']), ('queue', ['decisions', 'work', 'ledger', 'pipeline', 'pending']),
-         ('state', ['lens', 'kpis', 'areas']))
+         ('state', ['lens', 'kpis', 'areas']), ('tools', ['kit', 'checks']))
 ORDER = [n for _, names in BANDS for n in names]
 PARTS = ('signal',)  # the part slots a seat may hold content in
 
@@ -67,9 +76,71 @@ PENDING = {
             'states what is and is not measured.'),
 }
 
+# The portraits (ADR-0058): a 16 by 16 pixel face, the same for every seat, and a hat per seat drawn over it. Each row is
+# 16 characters; '.' is empty in FACE and "leave the face" in a hat row; every other character is a colour in PIXELS.
+# The hats are made up, and the page says so.
+FACE = ('................', '................', '................', '................',
+        '.....hhhhhh.....', '....hhhhhhhh....', '....hssssssh....', '....sesssses....',
+        '...ssssssssss...', '....sssSSsss....', '....ssmmmmss....', '.....ssssss.....',
+        '......SSSS......', '...bbbbbbbbbb...', '..bbbbbbbbbbbb..', '..bbbbbbbbbbbb..')
+HATS = {  # seat: (what the page calls the hat, {row: pixels})
+    'ceo': ('a paper hat', {1: '........p.......', 2: '.......ppP......', 3: '......piipP.....', 4: '.....pppppPP....',
+                            5: '...PPPPPPPPPP...'}),
+    'cto': ('a hard hat', {2: '......yyyy......', 3: '.....yywyyy.....', 4: '....yyywyyyy....', 5: '..YYYYYYYYYYYY..'}),
+    'cfo': ('a green visor', {5: '...gggggggggg...', 6: '..GGGGGGGGGGGG..'}),
+    'chro': ('a headset', {3: '.....kkkkkk.....', 4: '....k......k....', 5: '...k........k...', 6: '...k........k...',
+                           7: '..kk........kk..', 8: '..kk........kk..', 9: '...k............', 10: '...kkkK.........'}),
+    'publisher': ('a flat cap', {2: '.....nnnnnn.....', 3: '....nnnnnnnn....', 4: '...nnnnnnnnnn...', 5: '..NNNNNN........'}),
+    'cmo': ('a party hat', {0: '.......W........', 1: '.......rr.......', 2: '......rwrr......', 3: '......rrrwr.....',
+                            4: '.....rwrrrrr....'}),
+    'cko': ('reading glasses and a pencil', {5: '............yyp.', 7: '....oeooooeo....'}),
+}
+PIXELS = {'s': '#E8B894', 'S': '#C98F6A', 'h': '#5A3B2A', 'e': '#1B1317', 'm': '#9A4A3A', 'b': '#4A6F8F',
+          'p': '#EFE8DC', 'P': '#B8AD9C', 'i': '#6B6258', 'y': '#F2C14E', 'Y': '#C4932A', 'w': '#FFF6D8',
+          'g': '#3FAE7A', 'G': '#2A7A55', 'k': '#2B2B33', 'K': '#FF7A66', 'n': '#7A6550', 'N': '#4F4033',
+          'r': '#FF7A66', 'W': '#F2D47A', 'o': '#E6DDD0'}
+
 STATUS = {'blocked': ('blocked', 'is-bad'), 'in_progress': ('in progress', 'is-warn'), 'open': ('open', 'is-open')}
 
 esc, plural = bc.esc, bc.plural
+
+
+def portrait_rows(seat):
+    """The 16 rows of a seat's portrait: the face with the seat's hat drawn over it."""
+    rows = list(FACE)
+    for r, line in HATS.get(seat, ('', {}))[1].items():
+        rows[r] = ''.join(f if h == '.' else h for f, h in zip(rows[r], line))
+    return rows
+
+
+def symbol(seat):
+    """One <symbol> of the sprite: a rect per run of one colour in a row."""
+    rects = ''
+    for y, row in enumerate(portrait_rows(seat)):
+        x = 0
+        while x < len(row):
+            c, w = row[x], 1
+            while x + w < len(row) and row[x + w] == c:
+                w += 1
+            if c != '.':
+                rects += f'<rect x="{x}" y="{y}" width="{w}" height="1" fill="{PIXELS[c]}"/>'
+            x += w
+    return f'<symbol id="in-face-{esc(seat)}" viewBox="0 0 16 16">{rects}</symbol>'
+
+
+def sprites(seats):
+    """The hidden sprite with one portrait per seat; every portrait on the page points into it."""
+    return ('<svg class="in-sprites" width="0" height="0" aria-hidden="true" focusable="false">'
+            + ''.join(symbol(s['seat']) for s in seats) + '</svg>')
+
+
+def face(seat, size):
+    return (f'<svg class="in-face in-face-{size}" aria-hidden="true" focusable="false" shape-rendering="crispEdges">'
+            f'<use href="#in-face-{esc(seat)}"/></svg>')
+
+
+def hat(seat):
+    return HATS.get(seat, ('no hat', {}))[0]
 
 
 def tally(items):
@@ -131,6 +202,7 @@ def card(s, ck):
     k, c = esc(s['seat']), tally(scope(s, ck))
     _, long, _ = state(c)
     return (f'<li><a class="in-seat" id="in-tab-{k}" href="#seat-{k}" aria-controls="seat-{k}">'
+            f'{face(s["seat"], "s")}'
             f'<span class="in-seat-code" aria-hidden="true"><span class="in-code-long">{esc(code(s))}</span>'
             f'<span class="in-code-short">{esc(short_code(s))}</span></span>'
             f'{pill(c)}'
@@ -138,10 +210,14 @@ def card(s, ck):
 
 
 def kpis(c):
-    cells = (('Open', c['open']), ('In progress', c['in_progress']), ('Blocked', c['blocked']),
-             (f'Done in {bc.WINDOW_DAYS} days', c['done']))
+    """The four counts, each with a bar scaled to the largest of the four (ADR-0058); the bar is decoration, the number
+    is the text."""
+    cells = (('Open', c['open'], 'is-open'), ('In progress', c['in_progress'], 'is-warn'), ('Blocked', c['blocked'], 'is-bad'),
+             (f'Done in {bc.WINDOW_DAYS} days', c['done'], 'is-ok'))
+    top = max(1, *(v for _, v, _ in cells))
     return ('<dl class="in-kpis">' + ''.join(
-        f'<div{cls("is-bad", k == "Blocked" and v)}><dt>{k}</dt><dd>{v}</dd></div>' for k, v in cells) + '</dl>')
+        f'<div{cls("is-bad", k == "Blocked" and v)}><dt>{k}</dt><dd>{v}<span class="in-meter {m}" aria-hidden="true">'
+        f'<i style="width:{round(100 * v / top)}%"></i></span></dd></div>' for k, v, m in cells) + '</dl>')
 
 
 def row(x, titles):
@@ -195,6 +271,28 @@ def ledger_block(s, led, titles):
             f'<ul class="in-items in-ledger">{"".join(ledger_row(x, titles) for x in open_)}</ul>')
 
 
+def kit(s):
+    """The seat's machinery from the seats file as its kit (ADR-0058): one slot per piece, its name and what it does."""
+    if not s.get('machinery'):
+        return ''
+    out = ''.join(f'<li><span class="in-slot" aria-hidden="true">{esc(m["name"][:2].upper())}</span>'
+                  f'<span><b>{esc(m["name"])}</b><span class="in-kit-what">{esc(m["what"])}</span></span></li>'
+                  for m in s['machinery'])
+    return (f'<h3>Kit <span class="in-h-meta">the machinery of the seat · {plural(len(s["machinery"]), "piece")}</span></h3>'
+            f'<ul class="in-kit">{out}</ul>')
+
+
+def checks(s):
+    """The seat's gates from the seats file as the checks it carries (ADR-0058), each with the place it runs; the
+    masthead says what each place means."""
+    if not s.get('gates'):
+        return ''
+    out = ''.join(f'<li><code>{esc(g["check"])}</code><span class="in-where{" is-here" if g["where"] == "site gate" else ""}">'
+                  f'{esc(g["where"])}</span><span class="in-kit-what">{esc(g["what"])}</span></li>' for g in s['gates'])
+    return (f'<h3>Checks it carries <span class="in-h-meta">{plural(len(s["gates"]), "check")} · where each runs: '
+            f'<a href="/inside/masthead/#seats">masthead</a></span></h3><ul class="in-checks">{out}</ul>')
+
+
 def slot(name, extras):
     return f'<!-- seat-extra:{name} -->{extras.get(name, "")}<!-- /seat-extra:{name} -->'
 
@@ -207,10 +305,11 @@ def rollup(seats, ck):
     for s in seats:
         k, c = esc(s['seat']), tally(scope(s, ck))
         sty, long, _ = state(c)
-        out += (f'<li{cls("is-bad", c["blocked"])}><a href="#seat-{k}"><span class="in-rollup-code">{esc(code(s))}</span>'
+        out += (f'<li{cls("is-bad", c["blocked"])}><a href="#seat-{k}">{face(s["seat"], "m")}'
+                f'<span class="in-rollup-code">{esc(code(s))}</span>'
                 f'<span class="in-rollup-title">{esc(s["title"])}</span><span class="in-pill {sty}">{long}</span></a>'
                 f'<span>{c["open"]} open · {c["in_progress"]} in progress · {c["blocked"]} blocked · '
-                f'{c["done"]} done in {bc.WINDOW_DAYS} days</span></li>')
+                f'{c["done"]} done in {bc.WINDOW_DAYS} days · level {c["done"]}</span></li>')
     return (f'<h3>Seats <span class="in-h-meta">one tile per seat · counts as of {esc(bc.stamp(ck))}</span></h3>'
             f'<ul class="in-rollup">{out}</ul>')
 
@@ -223,6 +322,7 @@ def panel(s, ck, titles, extras=None, seats=None, led=None, pipe=None):
     parts['lens'] = (f'<div class="in-lens"><p class="in-label">Lens · the questions for every item in this seat</p>'
                      f'<ol>{"".join(f"<li>{esc(q)}</li>" for q in s["lens"])}</ol></div>')
     parts['kpis'] = kpis(tally(scope(s, ck)))
+    parts['kit'], parts['checks'] = kit(s), checks(s)
     if s['seat'] == CEO:
         waiting = [x for x in live(ck['items']) if x['kind'] == 'decision']
         parts['rollup'] = rollup(seats or [s], ck)
@@ -246,10 +346,15 @@ def panel(s, ck, titles, extras=None, seats=None, led=None, pipe=None):
     body = ''.join(slot(f'{k}{n}', extras) if n.startswith('/') else parts[n] for n in ORDER)
     # The holder is named on a seat line only where the seats differ; with one holder the seats sentence names them once.
     holder = f'holder {esc(s["holder"])} · ' if len({x['holder'] for x in seats or [s]}) > 1 else ''
+    sty = state(tally(scope(s, ck)))[0]
+    level = tally(scope(s, ck))['done']
     return (f'<section class="in-panel" id="seat-{k}" aria-labelledby="seat-{k}-h">'
-            f'<div class="in-panel-head"><div><p class="in-label in-accent">{esc(code(s))} dashboard</p>'
-            f'<h2 id="seat-{k}-h">{esc(s["title"])}</h2></div>'
-            f'<p class="in-panel-meta">{holder}{areas_label(s, titles)}</p></div>'
+            f'<div class="in-panel-head"><span class="in-portrait {sty}">{face(s["seat"], "l")}</span>'
+            f'<div class="in-panel-id"><p class="in-label in-accent">{esc(code(s))} dashboard</p>'
+            f'<h2 id="seat-{k}-h">{esc(s["title"])}</h2>'
+            f'<p class="in-panel-meta">{holder}{areas_label(s, titles)}</p>'
+            f'<p class="in-level"><b>Level {level}</b> Items done in the last {bc.WINDOW_DAYS} days; a level counts nothing '
+            f'else. Hat: {esc(hat(s["seat"]))}.</p></div></div>'
             f'{body}{slot(k, extras)}</section>')
 
 
@@ -260,8 +365,9 @@ def b_seats(doc, ck, extras=None, led=None, pipe=None):
         sub = f'One holder in every seat today: {esc(who[0])}.'
     else:
         sub = f'{plural(len(who), "holder")} across {plural(len(doc["seats"]), "seat")} today.'
-    sub += (' A seat that moves to another person is one changed line in the <a href="/inside/masthead/">seats file</a>.')
-    return (f'<section class="in-sec" id="seats" aria-labelledby="in-seats-h">'
+    sub += (' A seat that moves to another person is one changed line in the <a href="/inside/masthead/">seats file</a>.'
+            ' Every portrait is the same face; the hats are made up.')
+    return (f'<section class="in-sec" id="seats" aria-labelledby="in-seats-h">{sprites(doc["seats"])}'
             f'<div class="in-sec-head"><h2 id="in-seats-h">Seats</h2><p>{sub}</p></div>'
             f'<ul class="in-seat-tabs" aria-label="Seat dashboards">{"".join(card(s, ck) for s in doc["seats"])}</ul>'
             f'</section>'

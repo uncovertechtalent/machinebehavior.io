@@ -10,7 +10,9 @@ as a plain list without a script; every id once), the pane grammar and the chief
 order on a synthetic seat, the signal slot, the roll-up's tiles, pills, links and freshness line, the refusal of a stray
 or orphaned part slot, the order on the real page), the tab's pill rule and short code (ADR-0036), a page with the block
 missing or twice, --check on the committed files, and --check on a copy with an edited block or a seats file outside its
-contract. Since ADR-0053 the seats are seven: the one placeholder pending is the chief marketing officer's reach signals,
+contract. The game layer (ADR-0058): one hidden sprite with a portrait per seat that the tab, the head and the roll-up
+tile point into, the hats, every portrait hidden from a screen reader, the level as the done count, the four bars, the
+kit and the checks in the tools band before the seat's own slot. Since ADR-0053 the seats are seven: the one placeholder pending is the chief marketing officer's reach signals,
 and the committed page holds that seat's Press and Request cards in its tools slot. Stdlib only. The tab script in inside/seat-tabs.js (roles, roving tabindex, arrow keys, hidden panels, the
 hash, Back and Forward, a first load under a Grafana hash such as /inside/#dashboards) is tested in
 scripts/test_seat_tabs.mjs (node --test).
@@ -88,11 +90,11 @@ def main():
 
     # 1c. The pane grammar (ADR-0049): signal, queue, state, tools in that order on every seat; the signal slot is the one
     # part slot a seat may fill; the chief executive opens with a roll-up of the seats
-    ok('the order is signal, queue, state, by band', bi.ORDER == ['rollup', '/signal', 'decisions', 'work', 'ledger', 'pipeline', 'pending', 'lens', 'kpis', 'areas'] and bi.PARTS == ('signal',), str(bi.ORDER))
+    ok('the order is signal, queue, state, tools, by band', bi.ORDER == ['rollup', '/signal', 'decisions', 'work', 'ledger', 'pipeline', 'pending', 'lens', 'kpis', 'areas', 'kit', 'checks'] and bi.PARTS == ('signal',), str(bi.ORDER))
     sig = bi.b_seats(doc, ck, {'cto/signal': '<p id="top">first</p>'})
     seg = panel(sig, 'cto')
-    pos = [seg.find(x) for x in ('in-panel-head', '<!-- seat-extra:cto/signal -->', 'Not done, blocked first', 'class="in-lens"', 'class="in-kpis"', '<!-- seat-extra:cto -->')]
-    ok('a seat: head, signal slot, work, lens, kpis, then the seat slot', -1 not in pos and pos == sorted(pos), str(pos))
+    pos = [seg.find(x) for x in ('in-panel-head', '<!-- seat-extra:cto/signal -->', 'Not done, blocked first', 'class="in-lens"', 'class="in-kpis"', '<ul class="in-kit">', '<ul class="in-checks">', '<!-- seat-extra:cto -->')]
+    ok('a seat: head, signal slot, work, lens, kpis, kit, checks, then the seat slot', -1 not in pos and pos == sorted(pos), str(pos))
     ok('the signal slot keeps its content and reads back', '<!-- seat-extra:cto/signal --><p id="top">first</p><!-- /seat-extra:cto/signal -->' in sig and bi.slots(sig)['cto/signal'] == '<p id="top">first</p>')
     ok('every seat has an empty signal slot by default', all(f'<!-- seat-extra:{k}/signal --><!-- /seat-extra:{k}/signal -->' in out for k in ('ceo', 'cto', 'publisher')))
     ok('the seat slot is still last', seg.rstrip().endswith('<!-- seat-extra:cto --><!-- /seat-extra:cto --></section>'))
@@ -107,7 +109,7 @@ def main():
        f'<span class="in-rollup-code">CEO</span><span class="in-rollup-title">Chief executive</span><span class="in-pill is-bad">{blocked_all} blocked</span>' in roll
        and '<span class="in-rollup-code">CTO</span><span class="in-rollup-title">Chief technology officer</span><span class="in-pill is-bad">1 blocked</span>' in roll
        and '<span class="in-rollup-code">PUBLISHER</span><span class="in-rollup-title">Publisher</span><span class="in-pill is-ok">clear</span>' in roll, roll)
-    ok('roll-up: the counts line names open, in progress, blocked, and done', re.search(r'<span>\d+ open · \d+ in progress · \d+ blocked · \d+ done in 14 days</span></li>', roll) is not None, roll)
+    ok('roll-up: the counts line names open, in progress, blocked, and done', re.search(r'<span>\d+ open · \d+ in progress · \d+ blocked · \d+ done in 14 days · level \d+</span></li>', roll) is not None, roll)
     ok('roll-up: a tile with a blocked item is marked', '<li class="is-bad"><a href="#seat-cto">' in roll and '<li><a href="#seat-publisher">' in roll)
     ok('roll-up: the heading says how fresh the counts are', re.search(r'<h3>Seats <span class="in-h-meta">one tile per seat · counts as of \d{4}-\d\d-\d\d \d\d:\d\d UTC</span></h3><ul class="in-rollup">', ceo) is not None)
     ok('roll-up: only on the chief executive', out.count('<ul class="in-rollup">') == 1)
@@ -157,8 +159,8 @@ def main():
     ok('ceo reads every area, in the panel not on the tab', 'Direction · reads every area' in panel(out, 'ceo') and 'reads every area' not in card(out, 'ceo'))
     ok('cto tab shows only the code and pill, blocked leading',
        '<span class="in-pill is-bad" aria-hidden="true"><span class="in-pill-long">1 blocked</span><span class="in-pill-short">1</span></span>' in card(out, 'cto'), card(out, 'cto'))
-    ok('cto code and pill are hidden from a screen reader, which reads the title and state once',
-       card(out, 'cto').count('aria-hidden="true"') == 2 and '<span class="mb-sr">Chief technology officer, 1 blocked</span>' in card(out, 'cto'))
+    ok('cto portrait, code and pill are hidden from a screen reader, which reads the title and state once',
+       card(out, 'cto').count('aria-hidden="true"') == 3 and '<span class="mb-sr">Chief technology officer, 1 blocked</span>' in card(out, 'cto'))
     ok('the tab carries no area or count text', 'Delivery' not in card(out, 'cto') and 'done in 14 days' not in card(out, 'cto'))
     ok('a seat with only done items is clear',
        '<span class="in-pill is-ok" aria-hidden="true"><span class="in-pill-long">clear</span><span class="in-pill-short">0</span></span>' in card(out, 'publisher'), card(out, 'publisher'))
@@ -178,7 +180,7 @@ def main():
     ok('short_code only shortens the publisher', bi.short_code({'seat': 'publisher'}) == 'PUB' and bi.short_code({'seat': 'cfo'}) == 'CFO')
     cto = panel(out, 'cto')
     ok('kpis render the four counts', all(f'<dt>{k}</dt>' in cto for k in ('Open', 'In progress', 'Blocked', 'Done in 14 days')))
-    ok('a nonzero blocked count is marked', '<div class="is-bad"><dt>Blocked</dt><dd>1</dd></div>' in cto)
+    ok('a nonzero blocked count is marked', '<div class="is-bad"><dt>Blocked</dt><dd>1<span class="in-meter is-bad"' in cto)
 
     # 3. Items: not done, blocked first, own areas only, linked, escaped
     ok('cto lists its own areas only', 'Pick a pager' in cto and 'Item 41' in cto and 'Item 83' not in cto and 'Item 93' not in cto)
@@ -259,6 +261,35 @@ def main():
     ok('one holder: the name is on the page once', one.count('A. Holder') == 1)
     ok('two holders: each seat line names its holder', '<p class="in-panel-meta">holder A. Holder · Direction · reads every area</p>' in out
        and '<p class="in-panel-meta">holder B. Holder · ' in out)
+
+    # 4c. The game layer (ADR-0058): portraits from one sprite, the level, the bars, the kit, the checks
+    sprite = out[:out.index('<div class="in-sec-head">')]
+    ok('one hidden sprite with a portrait per seat', sprite.count('<svg class="in-sprites"') == 1 and 'aria-hidden="true"' in sprite
+       and re.findall(r'<symbol id="in-face-(\w+)"', sprite) == ['ceo', 'cto', 'publisher'], sprite[:200])
+    ok('the tab, the panel head and the roll-up tile point into the sprite', '<use href="#in-face-cto"/>' in card(out, 'cto')
+       and '<span class="in-portrait is-bad"><svg class="in-face in-face-l"' in cto and ceo.count('<use href="#in-face-') == 1 + 3)
+    ok('every portrait is hidden from a screen reader', all('aria-hidden="true"' in m for m in re.findall(r'<svg class="in-face[^>]*>', out)))
+    ok('every portrait row is 16 pixels, hats included', all(len(r) == 16 for k in list(bi.HATS) + ['nobody'] for r in bi.portrait_rows(k))
+       and all(len(r) == 16 for _, rows in bi.HATS.values() for r in rows.values()))
+    ok('every pixel has a colour', all(c == '.' or c in bi.PIXELS for k in bi.HATS for r in bi.portrait_rows(k) for c in r))
+    ok('a seat with no hat gets the bare face', bi.portrait_rows('nobody') == list(bi.FACE) and bi.hat('nobody') == 'no hat')
+    ok('the hat is named in the head', 'Hat: a hard hat.' in cto and 'Hat: a paper hat.' in ceo)
+    ok('the seats line says the hats are made up', 'Every portrait is the same face; the hats are made up.' in out)
+    lvl = re.search(r'<p class="in-level"><b>Level (\d+)</b>', cto)
+    ok('the level is the done count in the window', lvl and int(lvl.group(1)) == bi.tally(bi.scope(doc['seats'][1], ck))['done'], str(lvl and lvl.group(1)))
+    ok('the roll-up tile carries the level', re.search(r'done in 14 days · level \d+</span></li>', ceo) is not None)
+    widths = [int(w) for w in re.findall(r'<i style="width:(\d+)%"></i>', cto[cto.index('class="in-kpis"'):])]
+    ok('four bars, the largest count full', len(widths) == 4 and max(widths) == 100 and min(widths) >= 0, str(widths))
+    zero = bi.kpis({'open': 0, 'in_progress': 0, 'blocked': 0, 'done': 0})
+    ok('all counts zero: empty bars, no division by zero', zero.count('width:0%') == 4)
+    ok('the kit lists the machinery', '<b>direction</b><span class="in-kit-what">The weekly review.</span>' in cto)
+    ok('the checks list the gates with where each runs', '<code>direction.review-memo</code><span class="in-where">module</span>' in cto)
+    here = copy.deepcopy(doc)
+    here['seats'][1]['gates'][0]['where'] = 'site gate'
+    ok("a check in this site's gate is marked", '<span class="in-where is-here">site gate</span>' in panel(bi.b_seats(here, ck), 'cto'))
+    bare = copy.deepcopy(doc)
+    bare['seats'][1]['machinery'], bare['seats'][1]['gates'] = [], []
+    ok('no machinery and no gates: no kit and no checks block', 'in-kit' not in panel(bi.b_seats(bare, ck), 'cto') and 'in-checks' not in panel(bi.b_seats(bare, ck), 'cto'))
 
     # 5. put_block needs the block exactly once
     for name, page in (('missing', '<main></main>'), ('twice', f'<!-- static:{bi.BLOCK} --><!-- /static:{bi.BLOCK} -->' * 2)):

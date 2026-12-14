@@ -5,6 +5,7 @@ order: 49
 adr: 49
 status: accepted
 created: 2026-10-28
+updated: 2026-12-14
 labels: adr, decision, inside, seats, dashboards
 owner: Stefan Coetzee
 reviewed: 2026-10-28
@@ -23,7 +24,7 @@ Two constraints hold for every pane. A Grafana frame boots the whole Grafana app
 
 ## Decision
 
-**One grammar, four bands, one order.** Every seat dashboard is, from top to bottom: **signal**, the one live picture that answers the seat's first lens question; **queue**, what needs the seat now, the decisions waiting on the chief executive's and then the seat's items that are not done, blocked first; **state**, the lens questions, the four counts, and the chief executive's area tiles; **tools**, the seat's cards and the links to its deep pages. The order is a constant in the generator, `ORDER`, by band, and no seat departs from it. `LAYOUT` and `DEFAULT_ORDER` go.
+**One grammar, four bands, one order.** Every seat dashboard is, from top to bottom: **signal**, the one live picture that answers the seat's first lens question; **queue**, what needs the seat now, the decisions waiting on the chief executive's and then the seat's items that are not done, blocked first; **state**, the lens questions, the four counts, and the chief executive's area tiles; **tools**, the seat's cards and the links to its deep pages. Replaced by [ADR-0058](doc:eng/adr-0058-inside-landing-as-a-game-hub) for the tools band: it opens with the seat's kit and checks, generated from the seats file, before the seat's cards. The order is a constant in the generator, `ORDER`, by band, and no seat departs from it. `LAYOUT` and `DEFAULT_ORDER` go.
 
 **A seat's visual sits in one named slot.** The hand-written card or cards of the signal band go in `<!-- seat-extra:SEAT/signal -->`, the only part slot a seat may fill; the seat's own slot `<!-- seat-extra:SEAT -->` stays the tools band, last. Today the CKO signal slot holds the Second brain card and the search dashboard, the CFO slot the cost dashboards, the CEO slot the three site cards; the CTO's deploy feed, apps, experiments and dashboards stay in its tools slot until its signal is chosen. The build refuses to run when the page holds content in any other part slot, or in a part slot of a seat the seats file does not have, naming the slot, so nothing hand-written is dropped by a rebuild.
 

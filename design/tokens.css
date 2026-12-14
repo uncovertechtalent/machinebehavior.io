@@ -1,7 +1,8 @@
 /* Design tokens of machinebehavior.io: colour, type, spacing. One file; every page loads it.
    One light scheme for every visitor, whatever the system setting (ADR-0042); the top bar stays dark.
-   Two fixed themes, set on <html> by scripts/site_chrome.py: data-mb-theme="intranet" gets the light intranet values (ADR-0034),
-   data-mb-theme="paper" the cream paper values of the research section and the front page (ADR-0047).
+   Three fixed themes, set on <html> by scripts/site_chrome.py: data-mb-theme="intranet" gets the light intranet values (ADR-0034),
+   data-mb-theme="paper" the cream paper values of the research section and the front page (ADR-0047), and
+   data-mb-theme="game" the dark values of the Inside landing page (ADR-0058).
    Every token starts with --mb-. The older page variables (--ink, --line, --card, --amber ...) are mapped onto the
    tokens at the end of this file, so pages written before the design system follow it too.
    Contrast: text tokens reach 4.5:1 on --mb-surface and --mb-surface-raised (WCAG 2.2 AA). */
@@ -139,6 +140,36 @@ body.mb-app { --mb-accent: var(--mb-amber); --mb-focus: var(--mb-amber); }
   --mb-text-dim: #5A5A55;
   --mb-line: #CFCFC4;
   --mb-teal: #1F5F55;
+}
+
+/* Game theme (ADR-0058): the Inside landing page as the hub of a strategy game. Dark on purpose, as an exception to the
+   one light scheme of ADR-0042 for this one page: a warm near-black ground, plum panels with pixel-notched frames, and
+   butter, mint, coral and sky for the accent and the status colours. The fonts stay the site's own. On these surfaces the
+   text tokens reach 11.6:1, 8.4:1 and 5.6:1 at the lowest (the dim text on the hover surface), the status colours 5.9:1
+   or more; dark text on a butter or coral fill reaches 8:1 or more. */
+:root[data-mb-theme="game"] {
+  color-scheme: dark;
+  --mb-surface: #1A1216;
+  --mb-surface-raised: #251A1F;
+  --mb-surface-sunken: #30232A;
+  --mb-surface-hover: #3A2A32;
+  --mb-text: #F5EDE6;
+  --mb-text-soft: #D8CAC1;
+  --mb-text-dim: #B5A49C;
+  --mb-line: #6A4E59;
+  --mb-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  --mb-ok: #6FE3B5;
+  --mb-warn: #F2D47A;
+  --mb-bad: #FF8A75;
+  --mb-info: #8CC8FF;
+  --mb-note: #C9A7FF;
+  --mb-amber: #F2D47A;
+  --mb-teal: #6FE3B5;
+  --mb-rust: #FF8A75;
+  --mb-accent: var(--mb-amber);
+  --mb-focus: var(--mb-amber);
+  --mb-game-frame: #58404A;
+  --mb-game-frame-hi: #8A6A74;
 }
 
 :root, body.mb-app { --mb-accent-tint: color-mix(in srgb, var(--mb-accent) 13%, transparent); }

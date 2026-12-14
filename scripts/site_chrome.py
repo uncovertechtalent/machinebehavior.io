@@ -11,7 +11,8 @@ One function, apply(html, rel), writes the managed blocks of a page:
 
 It also sets the theme attribute on <html>: every page under /inside/ (Inside and Docs) gets data-mb-theme="intranet",
 the light intranet theme of the design system (ADR-0034, ADR-0035); every page under /research/ gets data-mb-theme="paper",
-the paper theme (ADR-0039, ADR-0047), and so does the front page (ADR-0041); every other page loses it.
+the paper theme (ADR-0039, ADR-0047), and so does the front page (ADR-0041); the Inside landing page /inside/ itself
+gets data-mb-theme="game", the dark game theme (ADR-0058); every other page loses it.
 
 Each block sits between <!-- mb:NAME --> and <!-- /mb:NAME -->. A page that has the markers keeps them where they are;
 a page without them gets them at fixed anchors (after <body>, at the top of <div class="sheet"> or <main>, before
@@ -45,7 +46,7 @@ POWERSUIT_JSON = ROOT / 'cto-powersuit' / 'modules.json'  # areas and plugin pag
 SKIP_DIRS = ('.', 'scripts/', 'bench/', 'predictions/', 'node_modules/', 'vendor/', 'fonts/', 'site/', 'design/')
 NOT_FOUND = '404.html'     # not in the tree: bar, crumbs (Home, Not found) and footer only
 THEMED = (('/inside/', 'intranet'), ('/research/', 'paper'))  # URL prefix, data-mb-theme on <html> (ADR-0035, ADR-0039, ADR-0047)
-THEMED_PAGES = {'/': 'paper'}  # exact URLs: the front page (ADR-0041)
+THEMED_PAGES = {'/': 'paper', '/inside/': 'game'}  # exact URLs: the front page (ADR-0041), the Inside landing page (ADR-0058)
 DEPLOY_ONLY = {'conformity/index.html'}  # rewritten by the gate on every run; the deploy job applies the chrome before upload
 
 BLOCK_RE = re.compile(r'<!-- mb:(\w+) -->.*?<!-- /mb:\1 -->', re.S)
