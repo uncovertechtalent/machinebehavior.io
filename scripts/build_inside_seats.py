@@ -321,7 +321,8 @@ def panel(s, ck, titles, extras=None, seats=None, led=None, pipe=None):
     parts = {n: '' for n in ORDER}
     parts['lens'] = (f'<div class="in-lens"><p class="in-label">Lens · the questions for every item in this seat</p>'
                      f'<ol>{"".join(f"<li>{esc(q)}</li>" for q in s["lens"])}</ol></div>')
-    parts['kpis'] = kpis(tally(scope(s, ck)))
+    counts = tally(scope(s, ck))
+    parts['kpis'] = kpis(counts)
     parts['kit'], parts['checks'] = kit(s), checks(s)
     if s['seat'] == CEO:
         waiting = [x for x in live(ck['items']) if x['kind'] == 'decision']
@@ -346,8 +347,7 @@ def panel(s, ck, titles, extras=None, seats=None, led=None, pipe=None):
     body = ''.join(slot(f'{k}{n}', extras) if n.startswith('/') else parts[n] for n in ORDER)
     # The holder is named on a seat line only where the seats differ; with one holder the seats sentence names them once.
     holder = f'holder {esc(s["holder"])} · ' if len({x['holder'] for x in seats or [s]}) > 1 else ''
-    sty = state(tally(scope(s, ck)))[0]
-    level = tally(scope(s, ck))['done']
+    sty, level = state(counts)[0], counts['done']
     return (f'<section class="in-panel" id="seat-{k}" aria-labelledby="seat-{k}-h">'
             f'<div class="in-panel-head"><span class="in-portrait {sty}">{face(s["seat"], "l")}</span>'
             f'<div class="in-panel-id"><p class="in-label in-accent">{esc(code(s))} dashboard</p>'
