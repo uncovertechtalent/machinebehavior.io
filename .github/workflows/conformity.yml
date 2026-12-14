@@ -136,7 +136,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     permissions:
       contents: read    # check out main after the bot commit
       pages: write      # deploy to Pages
@@ -330,6 +330,20 @@ jobs:
 
       - name: Deploy
         id: deployment
+        # The Pages artifact listing can lag the upload, and deploy-pages lists it once and fails on that lag (#252).
+        # One bounded retry absorbs it: this first attempt does not fail the job (continue-on-error), a short wait lets
+        # the listing catch up, and the retry below runs only when this attempt failed and does fail the job if it
+        # fails too, so a persistent fault still stops the deploy.
+        continue-on-error: true
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      - name: Wait before the deploy retry
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - name: Deploy (retry once)
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   indexnow:
