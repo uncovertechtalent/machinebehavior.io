@@ -684,7 +684,7 @@ def main(argv):
     if newer:  # the overview says "latest release"; a newer tag makes that false
         print(f'{WARN}build_powersuit: {release["repo"]} has a newer release than the pin {release["ref"]}: {", ".join(newer)}. '
               f'Move ref and commit in site/powersuit.yml, check the lines, and rebuild.', file=sys.stderr)
-        if check and '--fail-on-newer' in argv:  # scheduled and push runs; a pull request only warns
+        if check and '--fail-on-newer' in argv:  # a pull request passes it and fails; push, manual, and scheduled runs only warn (ADR-0057)
             differs.append('site/powersuit.yml (newer release)')
     total_sk = sum(len(d['skills']) for d in data.values())
     print(f'powersuit {release["ref"]} ({release["commit"][:12]}): {len(seq)} plugin pages, {total_sk} skills; '
