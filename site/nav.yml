@@ -358,6 +358,9 @@ sections:
       - title: Masthead
         url: /inside/masthead/
         about: The seats of the house, who holds each, the machinery that runs its staff work, the gates that apply, a tab per seat with its lens and the cockpit's panels for its areas, and the editorial standards.
+      - title: Processes
+        url: /inside/processes/
+        about: How the house is run, process by process, with the seat that runs each one and the page where its KPIs are read.
       - title: Services
         url: /inside/services/
         auto: services

@@ -31,7 +31,8 @@ signal band holds the seat's one live picture: on the chief executive's dashboar
 tile per seat with its state, linking to its dashboard), then the seat's hand-written visual in the part slot
 <!-- seat-extra:SEAT/signal --> (the Second brain and the search dashboard on CKO, the cost dashboards on CFO, the site
 cards on CEO). The queue band holds what needs the seat: the decisions waiting on CEO, then the seat's items that are
-not done. The state band holds the lens questions, the counts, and the chief executive's area tiles. The tools band is
+not done. The state band holds the lens questions, the counts, the seat's processes with their KPIs and the page each is
+read on (ADR-0059, inside/processes/processes.json through its own loader), and the chief executive's area tiles. The tools band is
 the seat's own slot. The build refuses a part slot other than SEAT/signal that holds content, and a part slot of a seat
 the seats file does not have, so nothing hand-written is dropped by a rebuild.
 
@@ -44,7 +45,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import build_cockpit as bc, build_ledger as bl, build_masthead as bm, build_pipeline as bp  # noqa: E402
+import build_cockpit as bc, build_ledger as bl, build_masthead as bm, build_pipeline as bp, build_processes as pr  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGE_REL = 'inside/index.html'
@@ -55,7 +56,7 @@ CEO = 'ceo'  # the seat that reads every area (ADR-0032)
 # '/signal' is the seat's hand-written visual, the part slot <!-- seat-extra:SEAT/signal -->. The seat's own slot comes
 # last, as the tools band. A block a seat has nothing for renders as nothing.
 BANDS = (('signal', ['rollup', '/signal']), ('queue', ['decisions', 'work', 'ledger', 'pipeline', 'pending']),
-         ('state', ['lens', 'kpis', 'areas']))
+         ('state', ['lens', 'kpis', 'processes', 'areas']))
 ORDER = [n for _, names in BANDS for n in names]
 PARTS = ('signal',)  # the part slots a seat may hold content in
 
@@ -215,7 +216,7 @@ def rollup(seats, ck):
             f'<ul class="in-rollup">{out}</ul>')
 
 
-def panel(s, ck, titles, extras=None, seats=None, led=None, pipe=None):
+def panel(s, ck, titles, extras=None, seats=None, led=None, pipe=None, procs=None):
     k = esc(s['seat'])
     extras, led, pipe = extras or {}, led or bl.empty(), pipe or bp.empty()
     own = [x for x in ck['items'] if x['area'] in s['areas']]
@@ -238,6 +239,7 @@ def panel(s, ck, titles, extras=None, seats=None, led=None, pipe=None):
         parts['work'] = (f'<p class="in-empty">Nothing open in this seat\'s areas ({names}). {plural(done, "item")} done there in '
                  f'the last {bc.WINDOW_DAYS} days.</p>')
     parts['ledger'] = ledger_block(s, led, titles)
+    parts['processes'] = pr.seat_block(s['seat'], procs or pr.empty())
     if s['seat'] == 'publisher':
         parts['pipeline'] = bp.block(pipe)
     if s['seat'] in PENDING:
@@ -253,7 +255,7 @@ def panel(s, ck, titles, extras=None, seats=None, led=None, pipe=None):
             f'{body}{slot(k, extras)}</section>')
 
 
-def b_seats(doc, ck, extras=None, led=None, pipe=None):
+def b_seats(doc, ck, extras=None, led=None, pipe=None, procs=None):
     extras, led, pipe = extras or {}, led or bl.empty(), pipe or bp.empty()
     titles, who = bm.area_titles(), bm.holders(doc)
     if len(who) == 1:
@@ -265,7 +267,7 @@ def b_seats(doc, ck, extras=None, led=None, pipe=None):
             f'<div class="in-sec-head"><h2 id="in-seats-h">Seats</h2><p>{sub}</p></div>'
             f'<ul class="in-seat-tabs" aria-label="Seat dashboards">{"".join(card(s, ck) for s in doc["seats"])}</ul>'
             f'</section>'
-            f'<div class="in-panels">{"".join(panel(s, ck, titles, extras, doc["seats"], led, pipe) for s in doc["seats"])}</div>'
+            f'<div class="in-panels">{"".join(panel(s, ck, titles, extras, doc["seats"], led, pipe, procs) for s in doc["seats"])}</div>'
             f'<p class="in-note">Counts and items: the issues and pull requests with an area label in the public '
             f'<a href="/inside/cockpit/">cockpit</a> data as of {bc.stamp(ck)}; done counts those closed as completed or '
             f'merged in the {bc.WINDOW_DAYS} days to then. Seats, holders, areas, and lens questions: the '
@@ -302,7 +304,7 @@ def slots(text):
     return {m.group(1): m.group(2) for m in re.finditer(r'<!-- seat-extra:(\w+(?:/\w+)?) -->(.*?)<!-- /seat-extra:\1 -->', text, re.S)}
 
 
-def put_block(src, doc, ck, led=None, pipe=None):
+def put_block(src, doc, ck, led=None, pipe=None, procs=None):
     found = slots(block(src))
     keys = {s['seat'] for s in doc['seats']}
     lost = sorted(k for k, v in found.items()
@@ -311,7 +313,7 @@ def put_block(src, doc, ck, led=None, pipe=None):
         raise SystemExit(f'build_inside_seats: {PAGE_REL} holds content in slot {", ".join(lost)}, which the pane grammar '
                          f'(ADR-0049) has no place for; a rebuild would drop it. Move the content to the seat\'s signal slot '
                          f'(SEAT/signal) or its own slot (SEAT)')
-    body = b_seats(doc, ck, found, led, pipe)
+    body = b_seats(doc, ck, found, led, pipe, procs)
     return block_rx().sub(lambda _: f'<!-- static:{BLOCK} -->{body}<!-- /static:{BLOCK} -->', src, count=1)
 
 
@@ -352,8 +354,15 @@ def main(argv=None):
         for line in str(e).splitlines():
             print('  ' + line, file=sys.stderr)
         return 1
+    try:
+        procs = pr.load(pr.DATA)
+    except pr.ContractError as e:
+        print(f'build_inside_seats: {pr.DATA.name} breaks the processes contract (ADR-0059):', file=sys.stderr)
+        for line in str(e).splitlines():
+            print('  ' + line, file=sys.stderr)
+        return 1
     page = PAGE.read_text(encoding='utf-8')
-    new = put_block(page, doc, ck, led, pipe)
+    new = put_block(page, doc, ck, led, pipe, procs)
     summary = (f'{plural(len(doc["seats"]), "seat")}, cockpit data of {ck["generated"]}, ledger of {led["generated"]} '
                f'({plural(len(led["items"]), "record")}), pipeline of {pipe["generated"]} ({plural(len(pipe["pieces"]), "piece")})')
     if argv == ['--check']:
