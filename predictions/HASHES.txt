@@ -32,6 +32,7 @@ Answer-engine probe for the article AEO Is Documentation Discipline (machinebeha
 question set, engine list, scoring rule and date, each frozen and hashed on 2026-12-13 before any answer under it was collected.
 v1 is a void pilot (its search tool returned no citation objects, so the scoring rule could not register a citation; one answer was collected under it);
 v2 changes the search tool and the cost cap (USD 10 to 12) and records that it supersedes v1; questions, scoring rule, model and samples are the same.
+Its field supersedes.file, frozen-2026-12-13.json, is v1's working name: that file is published here as aeo-probe-2026-12-13-v1.txt, with the same sha256.
 aeo-probe-2026-12-13-v1.txt  sha256 a67461537159ef63e7fcf7a4b0e11b8526987d95d0420b6bc09441141f9d5754
 aeo-probe-2026-12-13-v2.txt  sha256 a48e15e033a4cd73b327247caba3a4b50fade8a3368dd4340613576fc95d9241
 Deviation record of 2026-12-15 (ChatGPT asked through the Codex CLI and not in the app; Gemini and Perplexity not run), written and
