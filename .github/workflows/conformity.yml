@@ -74,6 +74,12 @@ jobs:
         # inside/board/ledger.json and inside/publisher/pipeline.json, each checked against its own. No network.
         run: python3 scripts/build_inside_seats.py --check
 
+      - name: Company processes match processes.json
+        # ADR-0059: inside/processes/processes.json holds the processes of the house in the keys and forms of its contract; the
+        # blocks on /inside/processes/ and Mission Control match it, and so does the page's sitemap date. The cuts by seat are
+        # checked with the masthead and the seat tabs above. No network.
+        run: python3 scripts/build_processes.py --check
+
       - name: House ledger matches its contract and the board page
         # ADR-0050: inside/board/ledger.json holds the knowledge vault's bead records with the label public in the keys and
         # forms of its contract (its one kind of free text is a record title, refused when it holds a private pattern), and
@@ -569,6 +575,9 @@ jobs:
 
       - name: Inside landing seat tabs
         run: python3 scripts/test_build_inside_seats.py
+
+      - name: Processes contract and seat blocks
+        run: python3 scripts/test_build_processes.py
 
       - name: Ledger contract and board block
         # ADR-0050: scripts/test_build_ledger.py checks the ledger contract (every key, form, limit, and the refusal of a

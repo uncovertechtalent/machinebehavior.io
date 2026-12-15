@@ -1,0 +1,290 @@
+{
+ "schema": 1,
+ "updated": "2026-12-15",
+ "source": "The public copy of the process register of the house: each process with its start, its end, the seat that runs it, and its KPIs. Edited by hand. A KPI with no record behind it says so and carries no number.",
+ "states": {
+  "in use": "the process runs on the work of the house today",
+  "designed": "the steps are published or built into a module; this page holds no record of a run",
+  "draft": "the steps are being written down"
+ },
+ "processes": [
+  {
+   "key": "get-found",
+   "name": "Get found",
+   "start": "A page, a post, or a talk goes out.",
+   "end": "A reader reaches the page that explains the offer.",
+   "lead": "cmo",
+   "with": [
+    "publisher",
+    "cko"
+   ],
+   "state": "in use",
+   "kpis": [
+    {
+     "name": "Answers that name the house",
+     "what": "Share of a fixed question set for which an AI search engine names or links the house.",
+     "measured": false,
+     "source": {
+      "label": "AIEO measurement",
+      "url": "/aieo/measurement/"
+     }
+    }
+   ]
+  },
+  {
+   "key": "publish-a-piece",
+   "name": "Publish a piece",
+   "start": "A draft is ready for its gate.",
+   "end": "The piece is live at its canonical address and has been checked there.",
+   "lead": "publisher",
+   "with": [
+    "cmo",
+    "cto"
+   ],
+   "state": "in use",
+   "kpis": [
+    {
+     "name": "Pieces at each stage",
+     "what": "Drafts with a public teaser by stage, and the pieces live in the last 30 days.",
+     "measured": true,
+     "source": {
+      "label": "Publishing pipeline",
+      "url": "/inside/#seat-publisher"
+     }
+    },
+    {
+     "name": "Blocking findings on published pages",
+     "what": "Findings of the conformity gate that stop a deploy.",
+     "measured": true,
+     "source": {
+      "label": "Conformity record",
+      "url": "/conformity/"
+     }
+    }
+   ]
+  },
+  {
+   "key": "take-in-a-lead",
+   "name": "Take in a lead",
+   "start": "Someone writes or asks for a call.",
+   "end": "The contact is logged with its source and has an answer.",
+   "lead": "cmo",
+   "with": [
+    "ceo"
+   ],
+   "state": "in use",
+   "kpis": [
+    {
+     "name": "Time to first answer",
+     "what": "Working hours from the first message to the first answer.",
+     "measured": false,
+     "source": null
+    },
+    {
+     "name": "Leads by source",
+     "what": "New contacts by the page, post, or person that brought them.",
+     "measured": false,
+     "source": null
+    }
+   ]
+  },
+  {
+   "key": "qualify-and-scope",
+   "name": "Qualify and scope",
+   "start": "A logged contact has a problem the offer covers.",
+   "end": "A written scope, or a written no.",
+   "lead": "ceo",
+   "with": [
+    "cto"
+   ],
+   "state": "draft",
+   "kpis": [
+    {
+     "name": "Calls that end in a decision",
+     "what": "Share of scoping calls followed by a written scope or a written no.",
+     "measured": false,
+     "source": null
+    }
+   ]
+  },
+  {
+   "key": "agree-the-contract",
+   "name": "Agree the contract",
+   "start": "The client says yes to a scope.",
+   "end": "Both sides have signed, and the start date is set.",
+   "lead": "ceo",
+   "with": [
+    "cfo"
+   ],
+   "state": "draft",
+   "kpis": [
+    {
+     "name": "Days from yes to signature",
+     "what": "Calendar days between the client's yes and the second signature.",
+     "measured": false,
+     "source": null
+    }
+   ]
+  },
+  {
+   "key": "staff-the-engagement",
+   "name": "Staff the engagement",
+   "start": "A contract has a start date.",
+   "end": "A named lead and a named stand-in hold the engagement.",
+   "lead": "chro",
+   "with": [
+    "ceo",
+    "cto"
+   ],
+   "state": "draft",
+   "kpis": [
+    {
+     "name": "Engagements staffed before the start",
+     "what": "Share of engagements with a lead and a stand-in named before the first day.",
+     "measured": false,
+     "source": null
+    }
+   ]
+  },
+  {
+   "key": "deliver-the-quarter",
+   "name": "Deliver the quarter",
+   "start": "The first working day with the client.",
+   "end": "The deliverables of all three months are accepted.",
+   "lead": "cto",
+   "with": [
+    "cfo"
+   ],
+   "state": "designed",
+   "kpis": [
+    {
+     "name": "Monthly deliverables accepted on time",
+     "what": "Share of the month's deliverables the client accepts by the agreed date.",
+     "measured": false,
+     "source": {
+      "label": "Scope by month",
+      "url": "/your-next-cto/"
+     }
+    },
+    {
+     "name": "Availability of the house platform",
+     "what": "The state and the incidents of the platform on which the same practices run.",
+     "measured": true,
+     "source": {
+      "label": "Status page",
+      "url": "/inside/status/"
+     }
+    }
+   ]
+  },
+  {
+   "key": "hand-over-and-leave",
+   "name": "Hand over and leave",
+   "start": "Month three begins.",
+   "end": "The named successor runs the platform from its documentation.",
+   "lead": "chro",
+   "with": [
+    "cto"
+   ],
+   "state": "designed",
+   "kpis": [
+    {
+     "name": "Handover tests passed",
+     "what": "Share of the test plan the successor completes from the documentation alone.",
+     "measured": false,
+     "source": null
+    }
+   ]
+  },
+  {
+   "key": "invoice-and-books",
+   "name": "Invoice and keep the books",
+   "start": "A contract milestone is reached.",
+   "end": "The invoice is paid and booked.",
+   "lead": "cfo",
+   "with": [
+    "ceo"
+   ],
+   "state": "draft",
+   "kpis": [
+    {
+     "name": "Invoices paid on time",
+     "what": "Share of invoices paid within the agreed term.",
+     "measured": false,
+     "source": null
+    }
+   ]
+  },
+  {
+   "key": "buy-from-a-supplier",
+   "name": "Buy from a supplier",
+   "start": "A seat asks for a tool or a service.",
+   "end": "The order is approved, delivered, paid, and filed.",
+   "lead": "cfo",
+   "with": [
+    "ceo"
+   ],
+   "state": "draft",
+   "kpis": [
+    {
+     "name": "Platform spend against budget",
+     "what": "The cloud bill of the month and its forecast against the budget.",
+     "measured": true,
+     "source": {
+      "label": "FinOps dashboard",
+      "url": "/inside/#dashboards/finops"
+     }
+    }
+   ]
+  },
+  {
+   "key": "keep-knowledge-current",
+   "name": "Keep the knowledge current",
+   "start": "A page reaches its review date, or a source changes.",
+   "end": "The page is checked against what it describes and dated again.",
+   "lead": "cko",
+   "with": [
+    "publisher"
+   ],
+   "state": "in use",
+   "kpis": [
+    {
+     "name": "Pages past their review date",
+     "what": "Docs pages whose review date has passed.",
+     "measured": true,
+     "source": {
+      "label": "Docs health",
+      "url": "/inside/docs/health/"
+     }
+    }
+   ]
+  },
+  {
+   "key": "decide-and-review",
+   "name": "Decide and review",
+   "start": "A decision waits, or the week ends.",
+   "end": "The decision is recorded with its owner and its date.",
+   "lead": "ceo",
+   "with": [
+    "cto",
+    "cfo",
+    "chro",
+    "publisher",
+    "cmo",
+    "cko"
+   ],
+   "state": "in use",
+   "kpis": [
+    {
+     "name": "Decisions waiting",
+     "what": "Open decisions across all areas, each with the date it was opened.",
+     "measured": true,
+     "source": {
+      "label": "Chief executive dashboard",
+      "url": "/inside/#seat-ceo"
+     }
+    }
+   ]
+  }
+ ]
+}
