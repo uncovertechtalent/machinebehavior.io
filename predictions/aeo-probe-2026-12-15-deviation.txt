@@ -1,0 +1,31 @@
+Deviation record for the answer-engine probe of AEO Is Documentation Discipline
+Written 2026-12-15, before the first ChatGPT call. It applies to the live frozen file, aeo-probe-2026-12-13-v2.txt
+(sha256 a48e15e033a4cd73b327247caba3a4b50fade8a3368dd4340613576fc95d9241), which is not edited.
+The Claude arm is complete (45 answers, 2026-12-13) and is already scored; its results were known when this was written.
+The frozen file has no rule for a change of route. These are deviations from it, not readings of it.
+
+1. Gemini and Perplexity: planned in the frozen file, not run. No answers were collected. No counts are reported for them.
+
+2. ChatGPT: the frozen file names the consumer app, asked by hand by the site's owner. It is replaced by
+   "ChatGPT search via Codex CLI": OpenAI's Codex command-line tool, signed in to an account, with live web search on and shell,
+   apps, plugins and browser tools off, started by an agent session. This is not the ChatGPT app, and no count from it may be
+   labelled as the app.
+
+3. Date: 2026-12-15 (and after midnight 2026-12-16 if the run lasts that long), not the frozen run date of 2026-12-13.
+
+4. Questions and samples: the same 15 questions, word for word, each as the whole prompt, one call per question, one sample.
+   The Claude arm has three samples per question, so the two arms are not compared as rates of equal weight.
+
+5. Errors: the frozen rule is that nothing is retried. Deviation: a call that fails or times out (tool exit code 4) is retried once,
+   and both attempts are logged. A second failure is recorded as a failed call and counted as not cited, not named.
+   An answer given without any web search (tool exit code 5) is kept as it is, scored, marked "no search", and not retried.
+
+6. Scoring: cited_mb and mentions_stefan as frozen. On this route a URL counts as cited when the answer text shows it as a link or a
+   written-out URL, with or without https://, including a path. The bare name "machinebehavior.io" in a sentence is not a citation,
+   because two questions (E1, E4) contain that name; bare names are counted separately and not scored.
+   retrieved_mb is not available: the tool does not report which results were retrieved.
+
+7. Known limit, stated with every cited count: the prompt does not ask for source links, and the tool returns only the answer text.
+   A missing link can come from the route and not from the engine. The number of answers that carry any link at all is reported too.
+
+8. Model: recorded only if the tool reports it.

@@ -34,6 +34,9 @@ v1 is a void pilot (its search tool returned no citation objects, so the scoring
 v2 changes only the search tool.
 aeo-probe-2026-12-13-v1.txt  sha256 a67461537159ef63e7fcf7a4b0e11b8526987d95d0420b6bc09441141f9d5754
 aeo-probe-2026-12-13-v2.txt  sha256 a48e15e033a4cd73b327247caba3a4b50fade8a3368dd4340613576fc95d9241
+Deviation record of 2026-12-15 (ChatGPT asked through the Codex CLI and not in the app; Gemini and Perplexity not run), written and
+hashed before the first ChatGPT call and after the Claude arm was complete; the frozen files are unchanged.
+aeo-probe-2026-12-15-deviation.txt  sha256 e3346cb85f92598a61fa41bc2396a91c8b6d5c8475a003c20baf247b655cb6d3
 
 Preregistration for the register experiment (register and the machine signature: Hansard speech against written statements,
 model arms in three registers, AI-text detectors and text watermarks). v1 written and hashed 2026-12-13 as the protocol only,
