@@ -4,6 +4,8 @@
 window.MB_DASHES = [
   {key: 'deploys', label: 'deploys', token: 'e0f6a0c8f3a64884a67faac5cf4c3ad4', range: 'now-2d',
    about: 'Every GitHub Actions run of the three sites: outcome per hour, push-to-live time, where the time goes per step, the gate result for each check on every run, and what the deploy shipped.'},
+  {key: 'dora', label: 'DORA metrics', token: '10dd5102d440417ba7b855205efc7280', range: 'now-6h',
+   about: 'DORA metrics (DevOps Research and Assessment) of two public repositories, computed from merged pull requests and CI runs: deployment frequency, change lead time, change failure rate, and recovery time, with failures by cause. This is the delivery measure, not DORA (EU) 2022/2554. The target lines are unagreed defaults.'},
   {key: 'agents', label: 'claude code', token: '3a4ba6b21e6f4924ab2845b47a300af0', range: 'now-7d',
    about: 'The Claude Code sessions that build this work, from their OpenTelemetry export: spend by model and by source, tokens by type, prompt-cache reads, and the number of API calls, prompts and tool calls. Every figure is summed from the events Claude Code writes per call, so parallel sessions cannot inflate it. Aggregates only; identifying labels are stripped before storage.'},
   {key: 'finops', label: 'finops', token: '9a0e4c394fc14f9880e766524aa637e8', range: 'now/M',

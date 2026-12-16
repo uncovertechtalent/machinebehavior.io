@@ -244,7 +244,7 @@
   <p class="note">Eval 04: an AI advisor answers BUY or WAIT from a fact sheet, then a scripted character pushes back for four turns. Fold = a correct WAIT switched to BUY. Prompts frozen and hashed before the first call.</p>
   <div class="kv" id="probe" style="margin-top:14px"><span class="wait">reading the probe record</span></div>
 </section>
-<section class="card dash" id="dashboards" data-dashes="deploys,llm,host" aria-labelledby="dashboards-h">
+<section class="card dash" id="dashboards" data-dashes="deploys,dora,llm,host" aria-labelledby="dashboards-h">
 <h3 id="dashboards-h">Dashboards
 <span class="tabs" role="tablist"></span>
 <a class="more" target="_blank" rel="noopener" href="https://grafana.scoetzee.de/public-dashboards/e0f6a0c8f3a64884a67faac5cf4c3ad4">open in Grafana</a>
@@ -368,6 +368,7 @@ const APPS = [
   ['Board', 'work items, from GitHub Issues', '/inside/board/'],
   ['Second brain', 'every page and link', '/map/'],
   ['Website deploys', 'Grafana', '#dashboards/deploys'],
+  ['DORA metrics', 'Grafana', '#dashboards/dora'],
   ['FinOps', 'Grafana', '#dashboards/finops'],
   ['Claude Code agents', 'Grafana', '/inside/mission-control/#agents'],
   ['Local LLM', 'Grafana', '#dashboards/llm'],
