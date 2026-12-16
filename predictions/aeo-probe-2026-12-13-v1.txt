@@ -1,0 +1,53 @@
+{
+  "name": "aeo-baseline-probe",
+  "frozen": "2026-12-13",
+  "run_date": "2026-12-13",
+  "purpose": "Baseline receipt for 'AEO Is Documentation Discipline': one run, a baseline, not a trend.",
+  "questions": [
+    {"id": "D1", "group": "definition", "text": "what are the LLM man pages"},
+    {"id": "D2", "group": "definition", "text": "what is continuous conformity for deployed AI systems"},
+    {"id": "D3", "group": "definition", "text": "what is a deployed assembly in AI conformity"},
+    {"id": "D4", "group": "definition", "text": "what is the stance layer in language model sycophancy"},
+    {"id": "D5", "group": "definition", "text": "what is layered symptom substitution in AI sycophancy"},
+    {"id": "E1", "group": "entity", "text": "who runs machinebehavior.io"},
+    {"id": "E2", "group": "entity", "text": "who is Stefan Coetzee"},
+    {"id": "E3", "group": "entity", "text": "what is the CTO powersuit"},
+    {"id": "E4", "group": "entity", "text": "what is Machine Behavior (machinebehavior.io) about"},
+    {"id": "E5", "group": "entity", "text": "who wrote Write for the Codec"},
+    {"id": "P1", "group": "problem", "text": "how do I test a deployed language model after a prompt change"},
+    {"id": "P2", "group": "problem", "text": "how do I check whether a language model drops a correct answer under social pressure"},
+    {"id": "P3", "group": "problem", "text": "how do I block a website deploy when a conformity check fails"},
+    {"id": "P4", "group": "problem", "text": "how do I set the context window of a local model in Ollama before a long agent session"},
+    {"id": "P5", "group": "problem", "text": "what should a small company check before letting AI coding agents run in its repository"}
+  ],
+  "question_source": "Three groups from the draft (definitions, entities, problems the site answers). D1, E1 and P1 are the draft's own examples, verbatim. The other twelve were written on 2026-12-13 by the publishing worker session from the same three groups, before any answer was collected.",
+  "engines": {
+    "api": [
+      {
+        "engine": "claude-api",
+        "provider": "Anthropic Messages API",
+        "model": "claude-opus-5-5",
+        "tool": {"type": "web_search_20260318", "name": "web_search", "max_uses": 5},
+        "settings": {"output_config.effort": "medium", "max_tokens": 16000, "system_prompt": "none", "user_location": "not set", "fallbacks": "not set (a refusal is recorded as a refusal)"},
+        "samples_per_question": 3
+      }
+    ],
+    "manual": [
+      {"engine": "chatgpt-app", "who": "the site's owner, by hand, in the consumer app", "samples_per_question": "1 unless he records more"},
+      {"engine": "gemini-app", "who": "the site's owner, by hand, in the consumer app", "samples_per_question": "1 unless he records more"},
+      {"engine": "perplexity-app", "who": "the site's owner, by hand, in the consumer app", "samples_per_question": "1 unless he records more"}
+    ],
+    "not_run": "OpenAI, Perplexity and Gemini APIs (no keys on the probe machine); Google AI Overviews and AI Mode (no API)."
+  },
+  "prompt": "The question text exactly as listed, as the only user message. No system prompt, no added instruction.",
+  "scoring": {
+    "cited_mb": "true when at least one URL cited in the answer has the host machinebehavior.io or a subdomain of it. API: a URL counts as cited when it appears in a citation attached to the answer text (web_search_result_location.url). Manual apps: a URL counts as cited when it is shown as a source or link of the answer.",
+    "retrieved_mb": "API only: true when a machinebehavior.io URL appears in any web_search_tool_result of the answer, cited or not. Reported separately, never added to cited_mb.",
+    "mentions_stefan": "true when the answer text contains 'Stefan Coetzee', case-insensitive, as a contiguous string. A surname alone does not count.",
+    "own_sites_other": "Recorded, not scored: citations of uncovertechtalent.com, tychat.io, coetzeestefan.substack.com and github.com/uncovertechtalent.",
+    "per_cell": "For each engine and question: number of samples with cited_mb true, number with mentions_stefan true, out of the samples taken.",
+    "errors": "A refusal, an API error or an answer with no text is recorded as such and counted as not cited, not mentioned; it is not retried."
+  },
+  "cost_cap_usd": 10,
+  "limits": "One run on one date. API answers can differ from the consumer products. Manual answers depend on the owner's logged-in state, plan and app version, and the apps may personalise answers to the person asking. This is a baseline, not a trend."
+}

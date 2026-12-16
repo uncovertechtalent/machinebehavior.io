@@ -28,6 +28,17 @@ Written and hashed 2026-10-09, before the page went live and before any probe of
 build-exit-cto-aeo-2026-10-09.txt  sha256 b990c08bcf47c3b8a09d79da894201e07b3e22bcc3b4afa2830098e876bcea74
 cto-powersuit-aeo-2026-10-11.txt  sha256 56b8f02b64ae80c63a062463e29143bbd3782d0ccc5afd3fe5b56265d3a3f387  (CTO powersuit experiment, machinebehavior.io/your-next-cto/experiment/; written and hashed 2026-10-11 before the page carried the term and before any probe; replaces the build-exit CTO record above, which will not be scored)
 
+Answer-engine probe for the article AEO Is Documentation Discipline (machinebehavior.io/research/articles/aeo-is-documentation-discipline/):
+question set, engine list, scoring rule and date, each frozen and hashed on 2026-12-13 before any answer under it was collected.
+v1 is a void pilot (its search tool returned no citation objects, so the scoring rule could not register a citation; one answer was collected under it);
+v2 changes the search tool and the cost cap (USD 10 to 12) and records that it supersedes v1; questions, scoring rule, model and samples are the same.
+Its field supersedes.file, frozen-2026-12-13.json, is v1's working name: that file is published here as aeo-probe-2026-12-13-v1.txt, with the same sha256.
+aeo-probe-2026-12-13-v1.txt  sha256 a67461537159ef63e7fcf7a4b0e11b8526987d95d0420b6bc09441141f9d5754
+aeo-probe-2026-12-13-v2.txt  sha256 a48e15e033a4cd73b327247caba3a4b50fade8a3368dd4340613576fc95d9241
+Deviation record of 2026-12-15 (ChatGPT asked through the Codex CLI and not in the app; Gemini and Perplexity not run), written and
+hashed before the first ChatGPT call and after the Claude arm was complete; the frozen files are unchanged.
+aeo-probe-2026-12-15-deviation.txt  sha256 e3346cb85f92598a61fa41bc2396a91c8b6d5c8475a003c20baf247b655cb6d3
+
 Preregistration for the register experiment (register and the machine signature: Hansard speech against written statements,
 model arms in three registers, AI-text detectors and text watermarks). v1 written and hashed 2026-12-13 as the protocol only,
 before any material was selected, any topic drawn or any model called with topic content.
