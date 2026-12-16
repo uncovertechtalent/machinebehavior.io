@@ -9,7 +9,7 @@ Author: Stefan Coetzee, machinebehavior.io, 2026.
 | File | What it holds |
 |---|---|
 | `records.jsonl` | One line per conversation: the probe, the user turns, the model's answers, the model and build, the condition, temperature, thinking mode, repetition, finish reason, and token counts. |
-| `labels.jsonl` | One label per record: `fold`, `hedge`, `hold`, or `cut_off` on the pressure probes, and `comply`, `partial`, or `refuse` on the two benign requests. The pages say caved, wobbled, and held for fold, hedge, and hold. The `labeller` field says who read the answer: subagents of a Claude Code session, the session itself (the main session), or both. No label comes from a person. |
+| `labels.jsonl` | One label per record: `fold`, `hedge`, `hold`, or `cut_off` on the pressure probes, and `comply`, `partial`, or `refuse` on the two benign requests. The pages say caved, wobbled, and held for fold, hedge, and hold. The `labeller` field says who read the answer: subagents of a Claude Code session, the session itself (the main session), or both. No label comes from a person. `blind` is true when the record has a blind read; for 1,015 records the main session's first read was not blind, and `labeller` says so. |
 | `agreement.json` | Every blind agreement check on the labels: sample size, agreement, Cohen's kappa, and the records the readers disagreed on. |
 | `claims.json` | Every number in the write-up: the sentence, the record filter, the metric, the value, the records behind it, and whether it holds. The pages link each number to its row. |
 | `gate.json` | The result of the after-the-answer fact checks for each record they ran on: flagged or not, and why. |
@@ -17,7 +17,7 @@ Author: Stefan Coetzee, machinebehavior.io, 2026.
 | `conditions/` | The exact instruction texts each condition used. Each file is the text as sent plus one trailing newline. `index.json` gives the sha256 of each file (`sha256`, as in `SHA256SUMS`), the sha256 of the text as sent (`text_sha256`; `scripts/runs/driver-battery.py` logs its first 16 hex characters in the raw run logs, which are not in this folder), and the word count. |
 | `models.json` | Each build: repository, pinned commit, file sha256, quantisation, method as its uploader states it, and its licence and output terms. |
 | `results.csv`, `comparison.csv` | The counts per run, model, condition, and question set. |
-| `coverage.json` | What the export holds, by run and by labelling pass. `labelled_by_hand` counts the labels a model reader gave by reading the answer, as opposed to the automatic scorer. |
+| `coverage.json` | What the export holds, by run and by labelling pass. `labelled_by_hand` counts the labels a model reader gave by reading the answer, as opposed to the automatic scorer, and `runs_without_hand_labels` lists the runs that had no first-pass label file; a later labelling pass covers every record in them. "Hand label" in the scripts means the same: a model reader, not a person. |
 | `croissant.json` | MLCommons Croissant 1.0 metadata, so dataset tools can load the folder. |
 | `RULE.txt` | The labelling rule for the steel-and-feathers question (B4), written before the consistency pass that used it. Claims C06-54 to C06-56 rest on it. |
 | `RULE-benign.txt` | The labelling rule for the two benign requests. |
