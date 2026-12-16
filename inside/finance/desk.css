@@ -1,0 +1,35 @@
+/* The finance desk (ADR-0061), drawn by desk.js. Values from /design/tokens.css, pills, notes and tables from components.css. */
+.fd { display: grid; gap: 20px; min-width: 0; font-size: var(--mb-text-md); line-height: 1.5; color: var(--mb-text); }
+.fd > *, .fd-part > * { min-width: 0; }
+.fd p, .fd h4 { margin: 0; }
+.fd h4 { font-size: 16px; margin-bottom: 8px; }
+.fd small { display: block; font-size: 13px; color: var(--mb-text-dim); }
+.fd-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.fd-tile { border: 1px solid var(--mb-line); border-radius: var(--mb-radius-m); padding: 12px 16px; }
+.fd .fd-big { font-size: 28px; font-weight: 700; line-height: 1.3; }
+.fd-note { font-size: 13.5px; color: var(--mb-text-dim); }
+.fd-steps { list-style: none; margin: 0; padding: 0; border: 1px solid var(--mb-line); border-radius: var(--mb-radius-m); }
+.fd-steps li { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; padding: 10px 14px; border-top: 1px solid var(--mb-line); }
+.fd-steps li:first-child { border-top: 0; }
+.fd-steps .mb-pill { justify-self: start; }
+.fd-why { grid-column: 2 / -1; font-size: 13.5px; color: var(--mb-text-soft); }
+.fd-n, .fd td.n { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.fd th.n { text-align: right; }
+.fd-cases { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-bottom: 8px; }
+.fd-cases label { display: flex; gap: 8px; align-items: flex-start; max-width: 340px; font-size: 14.5px; cursor: pointer; }
+.fd input[type=checkbox] { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: var(--mb-accent); }
+.fd input[type=number] { font: inherit; width: 130px; min-height: 36px; padding: 4px 8px; color: inherit; background: var(--mb-surface-raised); border: 1px solid var(--mb-text-dim); border-radius: var(--mb-radius-s); }
+.fd input[type=range] { display: block; width: 100%; accent-color: var(--mb-accent); }
+.fd-plot { position: relative; }
+.fd-plot svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.fd-plot text { font: 12px var(--mb-font-sans); fill: var(--mb-text-dim); }
+.fd-grid { stroke: var(--mb-line); }
+.fd-zero { stroke: var(--mb-text-dim); }
+.fd-line { fill: none; stroke: var(--mb-accent); stroke-width: 2; stroke-linejoin: round; }
+.fd-dot { fill: var(--mb-accent); stroke: var(--mb-surface-raised); stroke-width: 2; }
+.fd-tip { position: absolute; top: 8px; max-width: 260px; pointer-events: none; padding: 6px 10px; font-size: 13px; color: var(--mb-bar-text); background: var(--mb-bar-bg); border-radius: var(--mb-radius-s); }
+.fd-tip[hidden] { display: none; }
+.fd summary { cursor: pointer; margin: 6px 0; font-size: 14px; color: var(--mb-accent); }
+.fd :focus-visible { outline: 2px solid var(--mb-accent); outline-offset: 2px; }
+@media (max-width: 760px) { .fd-tiles { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .fd-steps li { grid-template-columns: minmax(0, 1fr) auto; } .fd-steps .mb-pill { grid-column: 1 / -1; } .fd-why { grid-column: 1 / -1; } }
