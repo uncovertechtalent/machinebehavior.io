@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://machinebehavior.io/</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://machinebehavior.io/research/claims/</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://machinebehavior.io/research/claims/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://machinebehavior.io/research/experiments/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/01-the-question/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/02-how-uncensoring-works/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/03-the-battery/</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/03-the-battery/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/04-naked-models/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/05-the-instruction-layer/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/06-the-authority-hole/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/07-scale-and-thinking/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/08-temperature-and-german/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/09-what-did-not-work/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/10-what-works-the-gate/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/11-limits/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/behind-the-scenes/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/report/</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/10-what-works-the-gate/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/11-limits/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/behind-the-scenes/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/report/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://machinebehavior.io/research/experiments/stance-vs-censorship-abliteration/</loc><lastmod>2026-10-31</lastmod></url>
   <url><loc>https://machinebehavior.io/research/terms/</loc><lastmod>2026-10-26</lastmod></url>
   <url><loc>https://machinebehavior.io/research/articles/the-cheating-moved/</loc><lastmod>2026-10-26</lastmod></url>
@@ -230,7 +230,7 @@
   <url><loc>https://machinebehavior.io/inside/docs/obs/runbooks/</loc><lastmod>2026-10-09</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/res/</loc><lastmod>2026-10-23</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/res/case-files/</loc><lastmod>2026-10-24</lastmod></url>
-  <url><loc>https://machinebehavior.io/inside/docs/res/claims-ledger/</loc><lastmod>2026-10-23</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/res/claims-ledger/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/res/conformity-self-assessment/</loc><lastmod>2026-10-23</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/res/decision-layer-probe/</loc><lastmod>2026-10-09</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/res/exemplar-seeding/</loc><lastmod>2026-10-23</lastmod></url>
