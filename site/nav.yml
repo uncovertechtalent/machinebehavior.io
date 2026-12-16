@@ -270,7 +270,7 @@ sections:
                 published: 2026-12-13
               - title: AEO Is Documentation Discipline
                 url: /research/articles/aeo-is-documentation-discipline/
-                published: 2026-12-13
+                published: 2026-12-16
       - group: Red team
         include: red-team  # the red-team section's overview and pages; its pages show this sidebar
       - group: Registers
