@@ -3,6 +3,8 @@ summary: Every substantive claim of the programme with its status, receipts and 
 order: 20
 labels: claims, falsification, ledger
 owner: Stefan Coetzee
+created: 2026-10-09
+updated: 2026-12-16
 reviewed: 2026-10-09
 review_by: 2027-01-07
 type: reference
