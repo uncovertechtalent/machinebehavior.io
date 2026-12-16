@@ -3,6 +3,7 @@ summary: The seven Grafana dashboards shared at grafana.scoetzee.de, what their 
 order: 40
 labels: grafana, dashboards, public
 owner: Stefan Coetzee
+created: 2026-10-09
 reviewed: 2026-10-09
 review_by: 2027-01-07
 type: reference

@@ -1,9 +1,10 @@
 title: Monitor symptoms, page on user pain
-summary: Monitoring should say what is broken for users before it says why, and a page should reach a person only when they must act. Here burn-rate and degraded-search alerts read what users get, six dashboards are public, and no alert is delivered.
+summary: Monitoring should say what is broken for users before it says why, and a page should reach a person only when they must act. Here burn-rate and degraded-search alerts read what users get, seven dashboards are public, and no alert is delivered.
 parent: principles-in-practice
 order: 70
 labels: principle, sre, monitoring, alerting, observability
 owner: Stefan Coetzee
+created: 2026-10-09
 reviewed: 2026-10-09
 review_by: 2027-01-07
 type: explanation
@@ -20,7 +21,7 @@ Source: [Symptoms over Causes for Alerting](doc:sre/symptoms-over-causes-for-ale
 
 - **Symptom alerts where an SLI exists.** The three Local LLM burn-rate alerts read the error ratio and the slow-first-token ratio that callers get. `SearXNGDegradedSearches` fires when the search script returned a degraded result 3 or more times in 15 minutes, and `SearXNGSlowSearches` when search latency p95 stays above 8 s ([Alerts and SLOs](doc:obs/alerts-and-slos)).
 - **Most cause alerts are tickets.** Tunnel, proxy, engine and cost-exporter failures are tickets. Three cause alerts carry severity page: `OllamaDown`, `OllamaExporterDown` and `SearXNGDown`. The proposed routing would silence the SLO burns behind a down Ollama, so one cause raises one alert ([On-call and escalation](doc:obs/on-call)).
-- **White-box telemetry.** The [observability stack](/inside/services/observability-stack/) runs Prometheus, Loki, Tempo and Grafana, fed by exporters for the model server and the deploy pipeline ([Architecture](doc:obs/architecture)), the search instance ([Alerts and SLOs](doc:obs/alerts-and-slos)) and AWS cost ([Budgets and alerts](doc:fin/budgets-and-alerts)). Five dashboards are public ([Public dashboards](doc:obs/public-dashboards)), among them [Website deploys](https://grafana.scoetzee.de/public-dashboards/e0f6a0c8f3a64884a67faac5cf4c3ad4).
+- **White-box telemetry.** The [observability stack](/inside/services/observability-stack/) runs Prometheus, Loki, Tempo and Grafana, fed by exporters for the model server and the deploy pipeline ([Architecture](doc:obs/architecture)), the search instance ([Alerts and SLOs](doc:obs/alerts-and-slos)) and AWS cost ([Budgets and alerts](doc:fin/budgets-and-alerts)). Seven dashboards are public ([Public dashboards](doc:obs/public-dashboards)), among them [Website deploys](https://grafana.scoetzee.de/public-dashboards/e0f6a0c8f3a64884a67faac5cf4c3ad4).
 - **Absence is not zero.** The SearXNG exporter pushes from a laptop, so a sleeping laptop leaves a gap in the series. The SearXNG rules read pushed values or failure ratios with a minimum number of calls, and none reads `up` or `absent()`.
 - **A meter that was wrong.** Claude Code's cost counters reset each time a parallel session exported a lower total, and Prometheus summed the resets into USD 1.97M for a week of USD 1,003. The spend alert was in firing state 73% of the time on a false signal. Spend is now summed from per-request events ([incident record](/inside/status/#2026-10-09-phantom-spend-counters), [Counter resets from parallel sessions](doc:obs/runbook-counter-resets-parallel-sessions)).
 - **The reader's view.** The [status page](/inside/status/) shows each service from the published records, with open and past incidents.
