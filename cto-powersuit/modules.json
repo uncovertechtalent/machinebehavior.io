@@ -311,7 +311,7 @@
    "software": {
     "name": "compliance (CTO powersuit plugin)",
     "alternate_name": "compliance@cto-powersuit",
-    "description": "A control map to ISO 27001, TISAX, NIS2, the GDPR, DORA, the AI Act, SOC 2, NIST CSF 2.0, ISO 42001, and ISO 22301 by clause and article number, with rows for agent-run testing, an AI Act triage, a legal baseline for a website, a competence register for security roles with a map of the CISSP domains, and a gate check that reports personal data in text files by kind and line, never by value. The ISO 42001 and ISO 22301 numbers come from public listings and are not yet checked against the standards.",
+    "description": "A control map to ISO 27001, TISAX, NIS2, the GDPR, the EU's DORA regulation, the AI Act, SOC 2, NIST CSF 2.0, ISO 42001, and ISO 22301 by number, with rows for agent-run testing, an AI Act triage, a legal baseline for a website, a competence register for security roles with a map of the CISSP domains, and a gate check that reports personal data in text files by kind and line, never by value. The ISO 42001 and ISO 22301 numbers come from public listings and are not yet checked against the standards.",
     "repository": "https://github.com/uncovertechtalent/cto-powersuit",
     "license": "https://github.com/uncovertechtalent/cto-powersuit/blob/v0.8.1/LICENSE",
     "version": "0.7.0",
