@@ -46,7 +46,7 @@ Pillars 02 (Scalability) and 07 (Performance) are reliability extended into capa
 The principle shows up structurally across the corpus:
 
 - **`[probed]` / `[user]` / `[vault]` / `[unknown]` tagging** in [[work-kb/infrastructure/home-network-topology|home-network-topology]] — every claim in the atom carries its verification source inline. The `[unknown]` tag is the structural escape valve: when verification is absent, the absence is named, not hidden. This is the discipline written into a runbook.
-- **Receipts Standard** (`~/.claude/projects/-Users-stefancoetzee/memory/feedback_receipts_standard.md`, memory not vault) — the LLM-substrate application. "Probe before assert. Receipts not vibes. Memory is a hint, not a fact. Unverified gets labelled unverified." Same three properties: truth + verified (in this session) + working.
+- **Receipts Standard** (a note in the agent's memory, not in the vault) — the LLM-substrate application. "Probe before assert. Receipts not vibes. Memory is a hint, not a fact. Unverified gets labelled unverified." Same three properties: truth + verified (in this session) + working.
 - **Three-Layer Position Model** ([[pillars/developmental-position/Three-Layer Position Model|substrate / apparent / assigned]]) — the people-substrate application. Most human-system observation lives on the apparent layer, never reaches substrate. The discipline of distinguishing the three IS the truth + verified work applied to human substrate.
 - **Interview probing technique** ([[diving-deep-follow-up-questions|Module 06]]'s peel-the-onion sequence) — the structured probe that takes a candidate's rehearsed apparent-claim and either verifies it against substrate or names the verification gap.
 

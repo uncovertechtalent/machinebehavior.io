@@ -45,6 +45,7 @@ REDACT = [
     ('e-mail', re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[a-z]{2,}'), '[e-mail]'),
     ('employer', re.compile(r'makersite', re.I), '[employer]'),
     ('home path', re.compile(r'/Users/[a-z]+'), '~'),
+    ('home path as a folder name', re.compile(r'-Users-[a-z]+'), '[project]'),  # ~/.claude/projects/-Users-<name>/
     ('private host', re.compile(r'\b(?!grafana\.)[a-z0-9-]+\.scoetzee\.de\b', re.I), '[host]'),
     ('public IPv4', re.compile(r'\b(?!(?:0|127|10|100\.64|169\.254|192\.0\.2|198\.51\.100|203\.0\.113)\.)(?:\d{1,3}\.){3}\d{1,3}\b'), '[IP]'),
     ('key path', re.compile(r'~/\.ssh/[\w.-]+'), '[key path]'),
