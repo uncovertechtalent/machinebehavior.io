@@ -39,7 +39,7 @@
 <main id="main">
 <!-- mb:crumbs --><nav class="mb-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/inside/docs/">Docs</a></li><li><a href="/inside/docs/eng/">Engineering</a></li><li><a href="/inside/docs/eng/decision-log/">Decision records</a></li><li><a href="/inside/docs/eng/adr-0061-finance-desk-sample-in-public/" aria-current="page">ADR-0061: The CFO seat gets a finance desk that shows a sample company in public</a></li></ol></nav><!-- /mb:crumbs -->
 <h1>ADR-0061: The CFO seat gets a finance desk that shows a sample company in public</h1>
-<div class="byline"><span class="adr-st accepted">accepted</span><span>owner Stefan Coetzee</span><span>created 2026-12-16</span><span>updated 2026-12-16</span><span>reviewed 2026-12-16</span><span>review by 2027-03-16</span><span>2 min read</span><span class="type">explanation</span></div>
+<div class="byline"><span class="adr-st accepted">accepted</span><span>owner Stefan Coetzee</span><span>created 2026-12-16</span><span>updated 2026-12-16</span><span>reviewed 2026-12-16</span><span>review by 2027-03-16</span><span>3 min read</span><span class="type">explanation</span></div>
 
 <article class="doc">
 <h2 id="context">Context</h2>
@@ -48,13 +48,13 @@
 <h2 id="decision">Decision</h2>
 <p><strong>One desk, one file.</strong> <code>inside/finance/desk.js</code> draws the desk from one JSON file: three answers, the steps that wait for a person, a 26-week line with cases to tick, the dated payments, the monthly costs, and what is not known yet. Every amount has a source, and an estimate says so. The script sends no request except for its file, and what a reader types into the cash field stays in the page.</p>
 <p><strong>The public file is a sample.</strong> <code>inside/finance/sample.json</code> holds an invented software company of 12 people, and the desk says so in its first line. The cost dashboard stays beneath it with the real cloud bill.</p>
-<p><strong>A real file stays out.</strong> A company that uses the desk keeps its figures where its other restricted records are. <code>python3 scripts/build_finance.py --page FIGURES.json OUT.html</code> checks that file and writes one self-contained page. The command refuses a path inside this repository, for the file and for the page, and prints no name and no amount.</p>
+<p><strong>A real file stays out.</strong> A company that uses the desk keeps its figures where its other restricted records are. <code>python3 scripts/build_finance.py --page FIGURES.json OUT.html</code> checks that file and writes one self-contained page. The command refuses a path inside any checkout of this repository, for the file and for the page, and prints no name and no amount. A private repository is a fine place for both.</p>
 <p><strong>The check that keeps it so.</strong> <code>scripts/build_finance.py --check</code> refuses the public file unless it says sample, carries the sample company's name and note, and names a sample source on every amount. It also refuses any other file in <code>inside/finance/</code> and any text with a private pattern. <code>scripts/build_inside_seats.py</code> runs the same check, so both the Conformity checks job and the deploy job stop on it.</p>
 <p><strong>Place in the pane grammar.</strong> The desk opens the signal band of the seat, and the cost dashboard follows it. The band still holds one Grafana frame. The desk needs a script; without one the page links the figures file.</p>
 <h2 id="consequences">Consequences</h2>
 <p>A reader sees the whole desk and can try it, and no company's money is on the page. The same script and the same contract can move into the powersuit's finops module, where a client fills in its own file; that is a separate change in that repository.</p>
 <p>The check proves that a file is labelled as a sample. It cannot prove that the numbers are invented, so a person still reads every change to the sample. The sample's dates are fixed, and the desk states the date they belong to.</p>
-<p>The desk counts money in and out on its date. It does no bookkeeping, no tax return, and no forecast of sales, and it handles euros only.</p>
+<p>The desk counts money in and out on its date. A payment whose date has passed stays in the file until it is settled, and counts on the next day. It does no bookkeeping, no tax return, and no forecast of sales, and it handles euros only.</p>
 <p>Checks: <code>scripts/test_build_finance.py</code> holds the contract and the refusals, and <code>scripts/test_finance_desk.mjs</code> holds the sums.</p>
 </article>
 

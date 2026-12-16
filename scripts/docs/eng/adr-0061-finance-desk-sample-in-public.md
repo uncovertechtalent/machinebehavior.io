@@ -23,7 +23,7 @@ Inside is a public demo of an intranet ([ADR-0016](doc:eng/adr-0016-demo-banner-
 
 **The public file is a sample.** `inside/finance/sample.json` holds an invented software company of 12 people, and the desk says so in its first line. The cost dashboard stays beneath it with the real cloud bill.
 
-**A real file stays out.** A company that uses the desk keeps its figures where its other restricted records are. `python3 scripts/build_finance.py --page FIGURES.json OUT.html` checks that file and writes one self-contained page. The command refuses a path inside this repository, for the file and for the page, and prints no name and no amount.
+**A real file stays out.** A company that uses the desk keeps its figures where its other restricted records are. `python3 scripts/build_finance.py --page FIGURES.json OUT.html` checks that file and writes one self-contained page. The command refuses a path inside any checkout of this repository, for the file and for the page, and prints no name and no amount. A private repository is a fine place for both.
 
 **The check that keeps it so.** `scripts/build_finance.py --check` refuses the public file unless it says sample, carries the sample company's name and note, and names a sample source on every amount. It also refuses any other file in `inside/finance/` and any text with a private pattern. `scripts/build_inside_seats.py` runs the same check, so both the Conformity checks job and the deploy job stop on it.
 
@@ -35,6 +35,6 @@ A reader sees the whole desk and can try it, and no company's money is on the pa
 
 The check proves that a file is labelled as a sample. It cannot prove that the numbers are invented, so a person still reads every change to the sample. The sample's dates are fixed, and the desk states the date they belong to.
 
-The desk counts money in and out on its date. It does no bookkeeping, no tax return, and no forecast of sales, and it handles euros only.
+The desk counts money in and out on its date. A payment whose date has passed stays in the file until it is settled, and counts on the next day. It does no bookkeeping, no tax return, and no forecast of sales, and it handles euros only.
 
 Checks: `scripts/test_build_finance.py` holds the contract and the refusals, and `scripts/test_finance_desk.mjs` holds the sums.

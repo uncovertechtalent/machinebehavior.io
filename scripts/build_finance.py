@@ -62,8 +62,8 @@ def _text(v, where, errs):
         errs.append(f'{where}: not one line of text with at most {MAX_TEXT} characters')
 
 
-def _num(v, where, errs, low=-MAX_EUR, zero=False):
-    if isinstance(v, bool) or not isinstance(v, (int, float)) or not low <= v <= MAX_EUR or (v == 0 and not zero):
+def _num(v, where, errs, low=-MAX_EUR, zero=False, high=MAX_EUR):
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not low <= v <= high or (v == 0 and not zero):
         errs.append(f'{where}: not an amount')
 
 
@@ -73,6 +73,12 @@ def _date(v, where, errs):
             raise ValueError
     except ValueError:
         errs.append(f'{where}: not a date like 2026-12-16')
+
+
+def _later(v, as_of, where, errs):
+    """A case lies ahead. A dated payment may be overdue (the desk counts it on the next day); a case may not."""
+    if isinstance(v, str) and isinstance(as_of, str) and v <= as_of:
+        errs.append(f'{where}: not after as_of')
 
 
 def _rows(doc, key, spec, errs):
@@ -144,13 +150,15 @@ def check(doc):
             if _keys(o, ({'date', 'eur'}, set()), f'{w}.once[{j}]', errs):
                 _date(o['date'], f'{w}.once[{j}].date', errs)
                 _num(o['eur'], f'{w}.once[{j}].eur', errs)
+                _later(o['date'], doc['as_of'], f'{w}.once[{j}].date', errs)
         if 'monthly' in x and _keys(x['monthly'], ({'from', 'eur'}, {'until'}), f'{w}.monthly', errs):
             _num(x['monthly']['eur'], f'{w}.monthly.eur', errs)
             for k in ('from', 'until'):
                 if k in x['monthly']:
                     _date(x['monthly'][k], f'{w}.monthly.{k}', errs)
+                    _later(x['monthly'][k], doc['as_of'], f'{w}.monthly.{k}', errs)
         if 'receipts' in x:
-            _num(x['receipts'], f'{w}.receipts', errs, low=0, zero=True)
+            _num(x['receipts'], f'{w}.receipts', errs, low=0, zero=True, high=2)  # a share: 0.8 is 20% less
         if 'lost' in x and not (isinstance(x['lost'], str) and MONTH_RX.fullmatch(x['lost'])):
             errs.append(f'{w}.lost: not a month like 2027-02')
     g = doc['engagement']
@@ -221,7 +229,9 @@ def page(doc):
 
 
 def inside_repo(p):
-    return ROOT in Path(p).expanduser().resolve().parents
+    """True in any checkout of this repository, a worktree or a second clone included. It looks for the desk itself and not
+    for .git, because a private repository is a good home for a private file."""
+    return any(d == ROOT or (d / 'inside/finance/desk.js').exists() for d in Path(p).expanduser().resolve().parents)
 
 
 def main(argv=None):

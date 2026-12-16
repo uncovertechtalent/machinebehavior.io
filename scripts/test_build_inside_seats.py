@@ -311,6 +311,20 @@ def main():
             ok('--check fails on a ledger file outside the contract, naming the pattern', rc == 1 and 'ledger contract' in buf.getvalue() and 'private IPv4' in buf.getvalue(), buf.getvalue().strip())
         finally:
             bi.bl.DATA = saved_l
+        fin = tmp / 'inside/finance'
+        fin.mkdir(parents=True, exist_ok=True)
+        real = json.loads((bi.ROOT / 'inside/finance/sample.json').read_text(encoding='utf-8'))
+        real['sample'] = False
+        (fin / 'sample.json').write_text(json.dumps(real), encoding='utf-8')
+        saved_f, bi.bf.DATA = bi.bf.DATA, fin / 'sample.json'
+        saved_seats, bi.bm.DATA = bi.bm.DATA, bi.ROOT / 'inside/masthead/seats.json'
+        try:
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+                rcs = bi.main(['--check']), bi.main([])
+            ok('the check and the build both stop on finance figures that are not a sample (ADR-0061)', rcs == (1, 1) and 'not a sample' in buf.getvalue(), buf.getvalue().strip())
+        finally:
+            bi.bf.DATA, bi.bm.DATA = saved_f, saved_seats
         bad = json.loads(bi.bm.DATA.read_text(encoding='utf-8'))
         bad['seats'][0]['areas'] = ['sales']
         bi.bm.DATA.write_text(json.dumps(bad), encoding='utf-8')

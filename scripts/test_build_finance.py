@@ -49,6 +49,7 @@ def run(*argv):
 def main():
     ok('the committed sample passes', not bf.check_public(SAMPLE), bf.check_public(SAMPLE))
     ok('--check passes on the committed folder', run('--check')[0] == 0)
+    ok('an overdue payment is allowed', not errs(put(['entries', 0, 'date'], '2026-11-01')))
     ok('no balance is allowed', not errs(put(['cash', 'balance'], None)))
     for name, path, value, says in (
             ('a schema it does not know', ['schema'], 2, 'schema'),
@@ -62,6 +63,8 @@ def main():
             ('an estimate that is false', ['entries', 0, 'estimate'], False, 'entries[0].estimate'),
             ('a lost month that is no month', ['whatif', 1, 'lost'], '2027-13', 'whatif[1].lost'),
             ('a case key used twice', ['whatif', 1, 'key'], 'down', 'whatif[1].key'),
+            ('a share of income that is no share', ['whatif', 0, 'receipts'], 80, 'whatif[0].receipts'),
+            ('a case that starts in the past', ['whatif', 2, 'monthly', 'from'], '2026-12-16', 'whatif[2].monthly.from'),
             ('a wrong end date', ['monthly', 1, 'until'], 'soon', 'monthly[1].until'),
             ('rows that are no list', ['entries'], {}, 'entries: not a list')):
         found = errs(put(path, value))
@@ -102,6 +105,13 @@ def main():
         rc, said = run('--page', str(tmp / 'mine.json'), str(inside))
         ok('--page never writes into this repository', rc == 1 and not inside.exists(), said)
         ok('--page never reads from this repository', run('--page', str(bf.DATA), str(out))[0] == 1)
+        clone = tmp / 'clone'
+        (clone / 'inside/finance').mkdir(parents=True)
+        (clone / 'inside/finance/desk.js').write_text('', encoding='utf-8')
+        rc, said = run('--page', str(tmp / 'mine.json'), str(clone / 'mine.html'))
+        ok('--page never writes into another checkout of this repository', rc == 1 and not (clone / 'mine.html').exists(), said)
+        (tmp / '.git').mkdir()
+        ok('--page may write into a private repository', run('--page', str(tmp / 'mine.json'), str(out))[0] == 0)
         mine['monthly'][0]['eur'] = 'a lot'
         (tmp / 'mine.json').write_text(json.dumps(mine), encoding='utf-8')
         out.unlink(missing_ok=True)

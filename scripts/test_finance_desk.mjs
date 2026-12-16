@@ -38,6 +38,18 @@ test('money in and out on one day is one point, and a day that ends above zero i
   assert.equal(compute(x, 10).weeks, Infinity);
 });
 
+test('an overdue payment still counts, on the next day', () => {
+  const x = doc({ entries: [{ date: '2026-11-01', eur: -100, who: 'a' }, { date: '2026-12-16', eur: -5, who: 'b' }] });
+  assert.equal(compute(x, 50).need, 105);
+  assert.equal(compute(x, 50).weeks, 0);
+  assert.equal(points(x, 200, new Set()).at(-1).v, 95);
+});
+
+test('a monthly line that has ended is not a cost of today', () => {
+  const x = doc({ monthly: [{ eur: -10, who: 'a', until: '2026-12-01' }, { eur: -3, who: 'b' }] });
+  assert.equal(compute(x, null).out, 3);
+});
+
 test('a monthly line stops at its last date', () => {
   const x = doc({ monthly: [{ eur: -10, who: 'a', until: '2027-02-01' }] });
   assert.equal(flows(x, 365).length, 2);

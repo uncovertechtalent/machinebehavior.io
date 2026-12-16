@@ -21,11 +21,12 @@ export function monthly(from, to, dom = 1) {
   }
 }
 
-/** All money in and out after the file's date, for so many days, with the chosen cases applied, in date order. */
+/** All money in and out after the file's date, for so many days, with the chosen cases applied, in date order. A dated
+ *  payment whose day has passed is still listed because it is not settled, so it counts on the next day. */
 export function flows(doc, days, on = new Set()) {
   const a = at(doc.as_of), z = a + days * DAY, cases = doc.whatif.filter(w => on.has(w.key)), out = [];
   const share = cases.reduce((p, w) => p * (w.receipts ?? 1), 1), lost = cases.map(w => w.lost).filter(Boolean);
-  for (const e of doc.entries) out.push({ t: at(e.date), eur: e.eur, who: e.who });
+  for (const e of doc.entries) out.push({ t: Math.max(at(e.date), a + DAY), eur: e.eur, who: e.who });
   const repeat = (m, who, from, dom) => {
     for (const t of monthly(from, Math.min(z, m.until ? at(m.until) : z), dom)) {
       const receipt = m.eur > 0;
@@ -44,7 +45,8 @@ export function flows(doc, days, on = new Set()) {
 /** The three answers. cash is the balance on the file's date, or null when nobody has entered one. */
 export function compute(doc, cash, on = new Set()) {
   const need = flows(doc, NEAR_DAYS).reduce((s, f) => s - Math.min(0, f.eur), 0);
-  const out = doc.monthly.reduce((s, m) => s - Math.min(0, m.eur), 0), in_ = doc.monthly.reduce((s, m) => s + Math.max(0, m.eur), 0);
+  const running = doc.monthly.filter(m => !m.until || at(m.until) > at(doc.as_of));
+  const out = running.reduce((s, m) => s - Math.min(0, m.eur), 0), in_ = running.reduce((s, m) => s + Math.max(0, m.eur), 0);
   let weeks = null;
   if (cash != null) {
     let left = cash; weeks = left < 0 ? 0 : Infinity;
@@ -139,7 +141,7 @@ export function mount(root, doc) {
     const c = compute(doc, cash, on);
     tiles.replaceChildren(
       tile('What cash is needed, and when?', money(c.need), `To pay by ${day(c.by)}, monthly costs included`),
-      tile('What does each month cost?', money(c.out), c.in ? `Against ${money(c.in)} coming in each month` : 'Nothing comes in each month yet'),
+      tile('What does each month cost?', money(c.out), c.in ? `Today, against ${money(c.in)} coming in each month` : 'Today. Nothing comes in each month yet'),
       tile('How long does the cash last?', c.weeks == null ? 'Not known' : c.weeks === Infinity ? 'Over 3 years' : `${c.weeks} weeks`,
         c.weeks == null ? 'The balance is missing. Enter it below' : on.size ? 'With the cases ticked below' : 'If nothing else changes'));
     const r = drawLine(plot, doc, cash, on);
