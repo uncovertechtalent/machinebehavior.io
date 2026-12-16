@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""site_chrome.theme_for picks the data-mb-theme of a page by URL prefix: /inside/ gets intranet (ADR-0035), /research/
-gets paper (ADR-0039, ADR-0047), every other page none. A prefix keeps its trailing slash, so /researchers/ is not themed.
-On paper pages, number_exhibits writes "Table N" into captions and exhibit references, and read_minutes gives the
+"""site_chrome.theme_for picks the data-mb-theme of a page by URL prefix: /inside/ gets intranet (ADR-0035) except the
+landing page /inside/ itself, which gets game (ADR-0058), /research/ gets paper (ADR-0039, ADR-0047), every other page
+none. A prefix keeps its trailing slash, so /researchers/ is not themed. On paper pages, number_exhibits writes "Table N" into captions and exhibit references, and read_minutes gives the
 reading time (ADR-0040). Stdlib only. Run from the repo root: python3 scripts/test_site_chrome_theme.py"""
 import sys
 import unittest
@@ -18,6 +18,11 @@ class ThemeFor(unittest.TestCase):
 
     def test_inside_gets_intranet(self):
         self.assertEqual(site_chrome.theme_for('/inside/docs/eng/'), 'intranet')
+        self.assertEqual(site_chrome.theme_for('/inside/board/'), 'intranet')
+
+    def test_inside_landing_gets_game(self):
+        # the landing page alone (ADR-0058); its sub-pages keep the intranet theme
+        self.assertEqual(site_chrome.theme_for('/inside/'), 'game')
 
     def test_front_page_gets_paper(self):
         self.assertEqual(site_chrome.theme_for('/'), 'paper')

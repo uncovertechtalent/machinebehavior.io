@@ -15,5 +15,7 @@ window.MB_DASHES = [
   {key: 'host', label: 'host', token: '81c9dfd269cc430abaf6a6ce7b64c4d6', range: 'now-24h',
    about: 'The box that runs all of this: CPU, memory, ZFS, disks, network, GPU and sensors.'},
 ];
-// theme=light: both pages use the light intranet theme (ADR-0035), so the frames match them.
-window.MB_DASH_URL = d => `https://grafana.scoetzee.de/public-dashboards/${d.token}?from=${d.range}&to=now&theme=light`;
+// The frame matches the page around it: Grafana's dark theme on a page in the dark game theme (the landing page, ADR-0058),
+// its light theme on the intranet pages (ADR-0035).
+window.MB_DASH_URL = d => `https://grafana.scoetzee.de/public-dashboards/${d.token}?from=${d.range}&to=now&theme=${
+  document.documentElement.getAttribute('data-mb-theme') === 'game' ? 'dark' : 'light'}`;

@@ -391,6 +391,11 @@
 "p": "/inside/docs/eng/decision-log/"
 },
 {
+"u": "/inside/docs/eng/adr-0058-inside-landing-as-a-game-hub/",
+"t": "ADR-0058: The Inside landing page gets a dark game theme, and every seat a character sheet",
+"p": "/inside/docs/eng/decision-log/"
+},
+{
 "u": "/inside/docs/eng/changelog/",
 "t": "Changelog",
 "p": "/inside/docs/eng/"
