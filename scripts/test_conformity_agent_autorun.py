@@ -44,7 +44,7 @@ class AgentAutorun(unittest.TestCase):
         self.plant(self.repo)
         r = run.check_compliance(CID)
         self.assertEqual(r["result"], "warn")
-        self.assertIn(".claude/settings.json:1", r["evidence"][0])
+        self.assertTrue(r["evidence"][0].startswith(".claude/settings.json "), r["evidence"])
 
     def test_a_personal_settings_file_counts_once_git_tracks_it(self):
         (self.repo / ".claude/settings.local.json").write_text(json.dumps(HOOK))

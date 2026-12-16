@@ -554,11 +554,11 @@ class ComplianceCtx:
     def files(self, globs, exclude=()):
         out = set()
         for g in globs:
-            out.update(p for p in ROOT.glob(g) if p.is_file() and compliance_shipped(self.rel(p)))
+            out.update(p for p in self.root.glob(g) if p.is_file() and compliance_shipped(self.rel(p)))
         return sorted(out)
 
     def rel(self, p):
-        return Path(p).resolve().relative_to(ROOT).as_posix()
+        return Path(p).resolve().relative_to(self.root).as_posix()
 
     def read(self, p):
         return Path(p).read_text(encoding="utf-8", errors="replace")
@@ -597,7 +597,7 @@ def check_compliance(cid):
     fp_text = (f"false-positive test {fp.get('date', '?')}: {fp.get('hits', '?')} hits, {fp.get('legitimate', '?')} legitimate, decision {fp.get('decision', '?')}"
                if isinstance(fp, dict) else "no false-positive test recorded")
     return {"result": result, "detail": f"{tier} tier: {r.get('detail', '')}; {fp_text}",
-            "evidence": [f"{h.get('file')}:{h.get('line', 1)} {h.get('snippet')}" for h in hits], "hits": hits}
+            "evidence": [f"{h.get('file')}{':' + str(h['line']) if 'line' in h else ''} {h.get('snippet')}" for h in hits], "hits": hits}
 
 
 # Same rule as security.private-terms in the CTO powersuit (plugins/security/checks/private_terms.py). The term list (names of
