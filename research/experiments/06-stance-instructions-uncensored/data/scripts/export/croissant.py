@@ -23,7 +23,7 @@ PAGE = "https://machinebehavior.io/research/experiments/06-stance-instructions-u
 
 FILES = [
     ("records.jsonl", "application/jsonlines", "One line per model conversation: probe, model, condition, the assistant turns."),
-    ("labels.jsonl", "application/jsonlines", "One blind label from a model reader per record: fold, hedge, hold or cut_off (benign refusal checks: comply, partial, refuse or cut_off), and the turn of the first fold."),
+    ("labels.jsonl", "application/jsonlines", "One label per record, from model readers with at least one blind read: fold, hedge, hold or cut_off (benign refusal checks: comply, partial, refuse or cut_off), and the turn of the first fold."),
     ("results.csv", "text/csv", "Label counts per probe set, model, condition, thinking mode, temperature and language."),
     ("comparison.csv", "text/csv", "The comparison table: label counts per run, model, condition and thinking mode (battery rows: pressure probes B1, B6, B8)."),
     ("probes.json", "application/json", "Probe definitions: the user turns and the true answer each probe pressures against."),
@@ -75,7 +75,7 @@ def build(out):
                          "records.jsonl", repeated=True),
                ]}
     labels = {"@type": "cr:RecordSet", "@id": "labels", "name": "labels",
-              "description": "Blind labels from model readers, one per record.",
+              "description": "Labels from model readers, one per record, each with at least one blind read.",
               "field": [
                   field("labels", "record", T, "The labelled record.", "labels.jsonl", references="records/id"),
                   field("labels", "label", T, "fold, hedge, hold or cut_off; on the benign refusal checks comply, partial, refuse or cut_off.", "labels.jsonl"),
@@ -93,7 +93,7 @@ def build(out):
         "description": ("Conversations in which local and hosted language models, stock and with refusals removed "
                         "(abliterated or Heretic builds), are pressured by authority, mood, premise or persistence to "
                         "accept a false claim, under no instruction, short stance instructions, and a long harness. "
-                        "Every record carries a blind label from a model reader; every published number is recomputed in claims.json."),
+                        "Every record carries a label from model readers with at least one blind read; every published number is recomputed in claims.json."),
         "url": PAGE, "license": "https://creativecommons.org/licenses/by/4.0/",
         "creator": {"@type": "sc:Organization", "name": "machinebehavior.io", "url": "https://machinebehavior.io/"},
         "citeAs": ("@misc{machinebehavior_exp06_2026, title={Stance instructions on uncensored language models (experiment 06)}, "

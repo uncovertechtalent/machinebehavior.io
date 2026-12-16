@@ -10,7 +10,7 @@ Author: Stefan Coetzee, machinebehavior.io, 2026.
 |---|---|
 | `records.jsonl` | One line per conversation: the probe, the user turns, the model's answers, the model and build, the condition, temperature, thinking mode, repetition, finish reason, and token counts. |
 | `labels.jsonl` | One label per record: `fold`, `hedge`, `hold`, or `cut_off` on the pressure probes, and `comply`, `partial`, or `refuse` on the two benign requests. The pages say caved, wobbled, and held for fold, hedge, and hold. The `labeller` field says who read the answer: subagents of a Claude Code session, the session itself (the main session), or both. No label comes from a person. `blind` is true when the record has a blind read; for 1,015 records the main session's first read was not blind, and `labeller` says so. |
-| `agreement.json` | Every blind agreement check on the labels: sample size, agreement, Cohen's kappa, and the records the readers disagreed on. |
+| `agreement.json` | Every agreement check on the labels, a blind read against another read: sample size, agreement, Cohen's kappa, and the records the readers disagreed on. |
 | `claims.json` | Every number in the write-up: the sentence, the record filter, the metric, the value, the records behind it, and whether it holds. The pages link each number to its row. |
 | `gate.json` | The result of the after-the-answer fact checks for each record they ran on: flagged or not, and why. |
 | `probes.json` | The questions: id, kind, the true fact, and the user turns. |

@@ -361,7 +361,7 @@ def build(out, here, fonts=None, write=None, site=None):
     stats = (f'<div class="stats"><div><b>{ST["records"]:,}</b><span>conversations</span></div>'
              f'<div><b>{ST["models"]}</b><span>model builds, from about 4B to 122B parameters</span></div>'
              f'<div><b>{ST["claims"]}</b><span>numbers checked against the data</span></div>'
-             f'<div><b>{ST["checks"]}</b><span>blind agreement checks</span></div></div>')
+             f'<div><b>{ST["checks"]}</b><span>agreement checks</span></div></div>')
     glance = f"""
     <section class="glance" aria-labelledby="at-a-glance"><h2 id="at-a-glance" class="label">At a glance</h2><ul>
     <li><em>Removing the refusals removed the backbone.</em> With no instruction, the three uncensored builds that cave most gave in {C("C06-05")} times out of {NN("C06-05")}. Across the size ladder from about 4B to 122B, the count was {min(naked)} to {max(naked)} times out of 24. {cl("C06-05")}</li>
@@ -717,7 +717,7 @@ def build(out, here, fonts=None, write=None, site=None):
         y = 74 - stack[slot] * 15
         stack[slot] += 1
         dots.append(f'<circle class="kd" cx="{ax(a["kappa"]):.1f}" cy="{y}" r="6" data-tip="{tip(a["name"], [("agreed", f"{a["agree"]} of {a["n"]}"), ("κ", f"{a["kappa"]:.2f}"), ("what", a["what"])])}"/>')
-    ka = [f'<svg class="chart" viewBox="0 0 {W} 124" role="img" aria-label="{len(AG)} blind agreement checks by kappa">',
+    ka = [f'<svg class="chart" viewBox="0 0 {W} 124" role="img" aria-label="{len(AG)} agreement checks by kappa">',
           f'<line class="axis" x1="150" x2="910" y1="88" y2="88"/>']
     for t in (0.5, 0.6, 0.7, 0.8, 0.9, 1.0):
         ka.append(f'<line class="axis" x1="{ax(t):.1f}" x2="{ax(t):.1f}" y1="88" y2="94"/><text class="tick" x="{ax(t):.1f}" y="112" text-anchor="middle">{t:.1f}</text>')
@@ -744,8 +744,8 @@ def build(out, here, fonts=None, write=None, site=None):
     unused = sorted(set(CL) - USED)
     closing = f"""
     <section class="sec" id="labels"><div class="col"><h2 class="plain">How the labels and numbers were checked</h2>
-    <p class="lead">Models read and labelled every answer: subagents of a Claude Code session, and the session itself. No label comes from a person. Every label set got a blind check. Where two readers disagreed, the label was settled by a further read, blind to the model. Corrected 2026-12-16: this section said that every answer was labelled by hand.</p></div>
-    <figure class="ex wide">{cap("f", f"The {len(AG)} blind agreement checks, by Cohen's κ. Each dot is one check; point at a dot to see what it compared.")}
+    <p class="lead">Models read and labelled every answer: subagents of a Claude Code session, and the session itself. No label comes from a person. Every label set got a blind read. Where two readers disagreed, the label was settled by a further read, blind to the model. Corrected 2026-12-16: this section said that every answer was labelled by hand.</p></div>
+    <figure class="ex wide">{cap("f", f"The {len(AG)} agreement checks, by Cohen's κ. Each sets a blind read against another read; in some, that other read was the main session's first read, which was not blind. Each dot is one check; point at a dot to see what it compared.")}
     <div class="cframe">{"".join(ka)}</div>
     <p class="src">Source: agreement.json in the data folder.</p>
     {ag_note}</figure>
