@@ -35,7 +35,7 @@ MONTH_RX = re.compile(r'\d{4}-(?:0[1-9]|1[0-2])')
 TOP = ({'schema', 'company', 'sample', 'as_of', 'currency', 'note', 'rates', 'cash', 'entries', 'monthly', 'whatif', 'engagement', 'gaps'}, set())
 CASH = ({'balance', 'source'}, set())
 ENTRY = ({'date', 'who', 'what', 'eur', 'state', 'source'}, {'why', 'next', 'estimate'})
-MONTHLY = ({'who', 'what', 'eur', 'source'}, {'until', 'estimate'})
+MONTHLY = ({'who', 'what', 'eur', 'source'}, {'day', 'until', 'estimate'})
 WHATIF = ({'key', 'label', 'note'}, {'once', 'monthly', 'receipts', 'lost'})
 ENGAGEMENT = ({'price', 'rate', 'days', 'max', 'source'}, set())
 GAP = ({'what', 'who'}, set())
@@ -135,6 +135,8 @@ def check(doc):
         _num(x['eur'], f'{w}.eur', errs)
         for k in ('who', 'what', 'source'):
             _text(x[k], f'{w}.{k}', errs)
+        if 'day' in x and (isinstance(x['day'], bool) or not isinstance(x['day'], int) or not 1 <= x['day'] <= 31):
+            errs.append(f'{w}.day: not a day of the month')
         if 'until' in x:
             _date(x['until'], f'{w}.until', errs)
     seen = set()
@@ -167,6 +169,8 @@ def check(doc):
             _num(g[k], f'engagement.{k}', errs, low=0)
         _num(g['days'], 'engagement.days', errs, low=0, zero=True)
         _text(g['source'], 'engagement.source', errs)
+        if not errs and g['days'] > g['max']:
+            errs.append('engagement.days: more than max')
     for w, x in _rows(doc, 'gaps', GAP, errs):
         _text(x['what'], f'{w}.what', errs)
         _text(x['who'], f'{w}.who', errs)
@@ -249,7 +253,10 @@ def main(argv=None):
             errs = check(doc)
             if errs:
                 raise ContractError('\n'.join(errs))
-            out.write_text(page(doc), encoding='utf-8')
+            try:
+                out.write_text(page(doc), encoding='utf-8')
+            except OSError as e:
+                raise ContractError(f'the page could not be written ({e.__class__.__name__})')
             print(f'build_finance: page written, {len(doc["entries"])} dated payments and {len(doc["monthly"])} monthly lines')
             return 0
     except ContractError as e:

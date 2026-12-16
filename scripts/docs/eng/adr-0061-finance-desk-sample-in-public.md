@@ -35,6 +35,6 @@ A reader sees the whole desk and can try it, and no company's money is on the pa
 
 The check proves that a file is labelled as a sample. It cannot prove that the numbers are invented, so a person still reads every change to the sample. The sample's dates are fixed, and the desk states the date they belong to.
 
-The desk counts money in and out on its date. A payment whose date has passed stays in the file until it is settled, and counts on the next day. Money owed to the company that is late or on hold does not count until it arrives, so the line errs on the careful side. It does no bookkeeping, no tax return, and no forecast of sales, and it handles euros only.
+The desk counts money in and out on its date. A payment whose date has passed stays in the file until it is settled, and counts on the next day. Money owed to the company that is late or on hold does not count until it arrives, so the line errs on the careful side. A monthly line counts on the first of the month unless it names its day. It does no bookkeeping, no tax return, and no forecast of sales, and it handles euros only.
 
 Checks: `scripts/test_build_finance.py` holds the contract and the refusals, and `scripts/test_finance_desk.mjs` holds the sums.

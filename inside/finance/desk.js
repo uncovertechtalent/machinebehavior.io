@@ -36,7 +36,7 @@ export function flows(doc, days, on = new Set()) {
       out.push({ t, eur: m.eur * (receipt ? share : 1), who });
     }
   };
-  for (const m of doc.monthly) repeat(m, m.who, a, 1);
+  for (const m of doc.monthly) repeat(m, m.who, a, m.day || 1);
   for (const w of cases) {
     for (const o of w.once || []) out.push({ t: at(o.date), eur: o.eur, who: w.label });
     if (w.monthly) repeat(w.monthly, w.label, at(w.monthly.from) - DAY, new Date(at(w.monthly.from)).getUTCDate());
@@ -169,8 +169,8 @@ export function mount(root, doc) {
       plot, h('details', {}, h('summary', {}, 'The line as a table'), rows)),
     part('Payments with a date', table('Payments with a date', ['Date', 'Who and what', 'State', { n: 'Amount' }, 'Source'],
       doc.entries.map(e => [day(at(e.date)) + about(e), two(e.who, e.what), pill(e.state), money(e.eur, true), e.source]))),
-    part('Every month', table('Every month', ['Who and what', { n: 'A month' }, 'Source'],
-      doc.monthly.map(m => [two(m.who, m.what + (m.until ? `, until ${day(at(m.until))}` : '')), money(m.eur, true) + about(m), m.source]))),
+    part('Every month', h('p', { class: 'fd-note' }, 'Counted on the first of the month, unless a line names its day.'), table('Every month', ['Who and what', { n: 'A month' }, 'Source'],
+      doc.monthly.map(m => [two(m.who, m.what + (m.day ? `, on day ${m.day}` : '') + (m.until ? `, until ${day(at(m.until))}` : '')), money(m.eur, true) + about(m), m.source]))),
     doc.engagement ? engagement(doc.engagement, id, part) : '',
     doc.gaps.length ? part('Not known yet', table('Not known yet', ['What is missing', 'Who supplies it'], doc.gaps.map(g => [g.what, g.who]))) : '');
   draw();

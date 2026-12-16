@@ -53,6 +53,7 @@ def main():
     ok('a file without the cash part is allowed', not errs(put(['cash'], None)) and not errs(put(['cash'], None), public=True))
     deal = {'price': 1000, 'rate': 100, 'days': 5, 'max': 12, 'source': 'Price list'}
     ok('an engagement is allowed', not errs(put(['engagement'], deal)))
+    ok('refuses more partner days than the slider has', any('engagement.days' in e for e in errs(put(['engagement'], {**deal, 'days': 13}))))
     ok('refuses an engagement without a source', any('engagement: source' in e for e in errs(put(['engagement'], {k: v for k, v in deal.items() if k != 'source'}))))
     ok('the public file needs a sample source on an engagement', any('engagement.source' in e for e in errs(put(['engagement'], deal), public=True)))
     ok('exchange rates are one line of text', not errs(put(['rates'], 'ECB, 15 December 2026')) and any('rates' in e for e in errs(put(['rates'], 1.07))))
@@ -71,6 +72,7 @@ def main():
             ('a case key used twice', ['whatif', 1, 'key'], 'down', 'whatif[1].key'),
             ('a share of income that is no share', ['whatif', 0, 'receipts'], 80, 'whatif[0].receipts'),
             ('a case that starts in the past', ['whatif', 2, 'monthly', 'from'], '2026-12-16', 'whatif[2].monthly.from'),
+            ('a day that no month has', ['monthly', 1, 'day'], 32, 'monthly[1].day'),
             ('a wrong end date', ['monthly', 1, 'until'], 'soon', 'monthly[1].until'),
             ('rows that are no list', ['entries'], {}, 'entries: not a list')):
         found = errs(put(path, value))
@@ -110,6 +112,8 @@ def main():
         inside = bf.ROOT / 'inside' / 'finance' / 'mine.html'
         rc, said = run('--page', str(tmp / 'mine.json'), str(inside))
         ok('--page never writes into this repository', rc == 1 and not inside.exists(), said)
+        inside.unlink(missing_ok=True)  # a broken guard must not leave a file behind
+        ok('--page names a folder it cannot write to', run('--page', str(tmp / 'mine.json'), str(tmp / 'none' / 'x.html'))[0] == 1)
         ok('--page never reads from this repository', run('--page', str(bf.DATA), str(out))[0] == 1)
         clone = tmp / 'clone'
         (clone / 'inside/finance').mkdir(parents=True)

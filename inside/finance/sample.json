@@ -15,7 +15,7 @@
  ],
  "monthly": [
   {"who": "Customers", "what": "Subscriptions", "eur": 31000, "source": "Sample: billing export"},
-  {"who": "Team", "what": "Salaries and social costs", "eur": -38000, "source": "Sample: payroll"},
+  {"who": "Team", "what": "Salaries and social costs", "eur": -38000, "day": 25, "source": "Sample: payroll"},
   {"who": "Cloud provider", "what": "Hosting beyond the commitment", "eur": -4700, "source": "Sample: cost export"},
   {"who": "Software", "what": "14 subscriptions", "eur": -2900, "source": "Sample: tool audit"},
   {"who": "Office", "what": "Rent", "eur": -2400, "source": "Sample: lease"}

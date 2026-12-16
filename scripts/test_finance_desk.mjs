@@ -15,11 +15,11 @@ test('the first of each month, after the start and up to the end', () => {
 
 test('the sample: 45 days, monthly cost, and weeks of cash', () => {
   const c = compute(sample, sample.cash.balance);
-  assert.equal(c.need, 9000 + 7500 + 48000);
+  assert.equal(c.need, 9000 + 7500 + 2 * 38000 + 10000);  // two paydays, one first of the month
   assert.equal(c.out, 48000);
   assert.equal(c.in, 31000);
-  assert.equal(c.weeks, 45);  // the late invoice is not counted
-  for (const key of ['down', 'lost', 'hire']) assert.ok(compute(sample, 210000, new Set([key])).weeks < 45, key);
+  assert.equal(c.weeks, 40);  // the late invoice is not counted
+  for (const key of ['down', 'lost', 'hire']) assert.ok(compute(sample, 210000, new Set([key])).weeks < 40, key);
 });
 
 test('no balance gives no number of weeks, and the line starts at zero', () => {
@@ -58,6 +58,11 @@ test('what an engagement leaves', () => {
 test('a monthly line that has ended is not a cost of today', () => {
   const x = doc({ monthly: [{ eur: -10, who: 'a', until: '2026-12-01' }, { eur: -3, who: 'b' }] });
   assert.equal(compute(x, null).out, 3);
+});
+
+test('a monthly line may name its day', () => {
+  const x = doc({ monthly: [{ eur: -10, who: 'a', day: 25 }, { eur: -1, who: 'b' }] });
+  assert.equal(compute(x, null).need, 21);
 });
 
 test('a monthly line stops at its last date', () => {
