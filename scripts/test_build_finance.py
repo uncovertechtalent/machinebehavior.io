@@ -62,7 +62,8 @@ def main():
     sample_facts()
     ok('the committed sample passes', not bf.check_public(SAMPLE), bf.check_public(SAMPLE))
     ok('--check passes on the committed folder', run('--check')[0] == 0)
-    ok('an overdue payment is allowed', not errs(put(['entries', 0, 'date'], '2026-11-01')))
+    audit = next(i for i, e in enumerate(SAMPLE['entries']) if e['who'] == 'Security auditor')  # a bill, not money owed to us
+    ok('an overdue payment is allowed', SAMPLE['entries'][audit]['eur'] < 0 and not errs(put(['entries', audit, 'date'], '2026-11-01')))
     ok('a file without the cash part is allowed', not errs(put(['cash'], None)) and not errs(put(['cash'], None), public=True))
     deal = {'price': 1000, 'rate': 100, 'days': 5, 'max': 12, 'source': 'Price list'}
     ok('an engagement is allowed', not errs(put(['engagement'], deal)))
