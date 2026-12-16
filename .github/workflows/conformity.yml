@@ -580,6 +580,13 @@ jobs:
         # live piece's address and window) and the publisher's block, and --check on the committed file.
         run: python3 scripts/test_build_pipeline.py
 
+      - name: Finance desk figures contract and sums
+        # ADR-0061: scripts/test_build_finance.py checks the figures contract, that the public file is plainly a sample, and
+        # that a private page never lands in this repository; scripts/test_finance_desk.mjs checks the sums of the desk.
+        run: |
+          python3 scripts/test_build_finance.py
+          node --test scripts/test_finance_desk.mjs
+
       - name: Full text for language models (twins, llms-full.txt, passage index)
         # The unit cases, then a build of every page of this checkout in memory, so a page the HTML pass cannot read
         # fails here on the pull request instead of in the deploy job.
