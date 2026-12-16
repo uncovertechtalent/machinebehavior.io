@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Tests for scripts/build_finance.py (ADR-0061): the figures contract (every key, form, and limit), the rules that keep a
 real company's figures off the site (sample true, the sample company, the sample note, a sample source on every amount, no
-private pattern, no stray file in the public folder), the private page (self-contained, figures escaped, never written to
+private pattern, no stray file in the public folder), the facts of the sample company, the private page (self-contained, figures escaped, never written to
 or read from this repository), and --check on the committed file. Stdlib only.
 
     python3 scripts/test_build_finance.py
 
 Exits 1 when a case fails.
 """
-import contextlib, copy, io, json, shutil, sys, tempfile
+import contextlib, copy, datetime, io, json, re, shutil, sys, tempfile
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -46,7 +46,20 @@ def run(*argv):
     return rc, buf.getvalue()
 
 
+def sample_facts():
+    """The figures file and ADR-0061 name the same number of people, and "30 days late" fits the date the invoice was due."""
+    count = re.compile(r'software company of (\d+) people')
+    record = (Path(__file__).resolve().parent / 'docs/eng/adr-0061-finance-desk-sample-in-public.md').read_text(encoding='utf-8')
+    said = [count.findall(SAMPLE['note']), count.findall(record)]
+    ok('the file and the record name the same number of people', len(said[0]) == 1 and said[0] == said[1], said)
+    late = [e for e in SAMPLE['entries'] if e['state'] == 'late']
+    as_of = datetime.date.fromisoformat(SAMPLE['as_of'])
+    gaps = [(e['who'], (as_of - datetime.date.fromisoformat(e['date'])).days, e['what']) for e in late]
+    ok('the days late fit the due date', late and all(f'{days} days late' in what for _, days, what in gaps), gaps)
+
+
 def main():
+    sample_facts()
     ok('the committed sample passes', not bf.check_public(SAMPLE), bf.check_public(SAMPLE))
     ok('--check passes on the committed folder', run('--check')[0] == 0)
     ok('an overdue payment is allowed', not errs(put(['entries', 0, 'date'], '2026-11-01')))
