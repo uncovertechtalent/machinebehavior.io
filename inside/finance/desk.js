@@ -46,7 +46,7 @@ export function flows(doc, days, on = new Set()) {
 
 /** The three answers. cash is the balance on the file's date, or null when nobody has entered one. */
 export function compute(doc, cash, on = new Set()) {
-  const need = flows(doc, NEAR_DAYS).reduce((s, f) => s - Math.min(0, f.eur), 0);
+  const need = flows(doc, NEAR_DAYS, on).reduce((s, f) => s - Math.min(0, f.eur), 0);
   const running = doc.monthly.filter(m => !m.until || at(m.until) > at(doc.as_of));
   const out = running.reduce((s, m) => s - Math.min(0, m.eur), 0), in_ = running.reduce((s, m) => s + Math.max(0, m.eur), 0);
   let weeks = null;
@@ -148,7 +148,7 @@ export function mount(root, doc) {
   const draw = () => {
     const c = compute(doc, cash, on);
     tiles.replaceChildren(...[
-      tile('What cash is needed, and when?', money(c.need), `To pay by ${day(c.by)}, monthly costs included`),
+      tile('What cash is needed, and when?', money(c.need), `To pay by ${day(c.by)}, monthly costs included${on.size ? ', with the cases ticked below' : ''}`),
       tile('What does each month cost?', money(c.out), c.in ? `Today, against ${money(c.in)} coming in each month` : 'Today. Nothing comes in each month yet'),
       doc.cash && tile('How long does the cash last?', c.weeks == null ? 'Not known' : c.weeks === Infinity ? 'Over 3 years' : `${c.weeks} weeks`,
         c.weeks == null ? 'The balance is missing. Enter it below' : on.size ? 'With the cases ticked below' : 'If nothing else changes')].filter(Boolean));

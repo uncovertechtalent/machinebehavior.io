@@ -60,6 +60,12 @@ test('a monthly line that has ended is not a cost of today', () => {
   assert.equal(compute(x, null).out, 3);
 });
 
+test('a ticked case moves the cash needed', () => {
+  const x = doc({ whatif: [{ key: 'fine', label: 'f', once: [{ date: '2027-01-05', eur: -7 }] }] });
+  assert.equal(compute(x, null).need, 0);
+  assert.equal(compute(x, null, new Set(['fine'])).need, 7);
+});
+
 test('a monthly line may name its day', () => {
   const x = doc({ monthly: [{ eur: -10, who: 'a', day: 25 }, { eur: -1, who: 'b' }] });
   assert.equal(compute(x, null).need, 21);

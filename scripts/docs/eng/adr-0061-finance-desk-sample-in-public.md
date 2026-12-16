@@ -23,11 +23,11 @@ Inside is a public demo of an intranet ([ADR-0016](doc:eng/adr-0016-demo-banner-
 
 **The public file is a sample.** `inside/finance/sample.json` holds an invented software company of 12 people, and the desk says so in its first line. The cost dashboard stays beneath it with the real cloud bill.
 
-**A real file stays out.** A company that uses the desk keeps its figures where its other restricted records are. `python3 scripts/build_finance.py --page FIGURES.json OUT.html` checks that file and writes one self-contained page. The command refuses a path inside any checkout of this repository, for the file and for the page, and prints no name and no amount. A private repository is a fine place for both. A file whose cash part is null draws no balance, no field for one, and no answer on how long the cash lasts, so a company can give some readers the payments without the cash.
+**A real file stays out.** A company that uses the desk keeps its figures where its other restricted records are. `python3 scripts/build_finance.py --page FIGURES.json OUT.html` checks that file and writes one self-contained page. The command refuses a path inside any checkout of this repository, for the file and for the page, and prints no name and no amount. A private repository is a fine place for both. A file whose cash part is null draws no balance, no field for one, and no answer on how long the cash lasts, so a company can give some readers the payments without the cash. Such a copy also leaves its cases and its engagement empty.
 
 **The check that keeps it so.** `scripts/build_finance.py --check` refuses the public file unless it says sample, carries the sample company's name and note, and names a sample source wherever the contract asks for one. It also refuses any other file in `inside/finance/` and any text with a private pattern. `scripts/build_inside_seats.py` runs the same check, so both the Conformity checks job and the deploy job stop on it.
 
-**Place in the pane grammar.** The desk opens the signal band of the seat, and the cost dashboard follows it. The band still holds one Grafana frame. The desk needs a script; without one the page links the figures file.
+**Place in the pane grammar.** The desk opens the signal band of the seat, and the cost dashboard follows it. The band still holds one Grafana frame. This widens one rule of that record: besides the frame, a signal band may hold a widget of this site that the browser draws from a committed file, and not only numbers written at deploy. The desk needs a script; without one the page links the figures file.
 
 ## Consequences
 
