@@ -17,6 +17,9 @@ main.wrap.mh { max-width: 1100px; }
 .mh-areas { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
 .mh-areas li a { display: inline-block; font: var(--mb-text-xs)/1.4 var(--mb-font-mono); padding: 2px 8px; border: 1px solid var(--mb-line); border-radius: 6px; color: var(--mb-text-soft); text-decoration: none; }
 .mh-areas li a:hover { border-color: var(--mb-accent); color: var(--mb-text); }
+.mh-functions { margin: 0 0 14px; }
+.mh-functions h4 { margin: 0 0 6px; font: 400 var(--mb-text-2xs)/1.4 var(--mb-font-mono); letter-spacing: 2px; text-transform: uppercase; color: var(--mb-text-dim); }
+.mh-split { display: block; margin-top: 2px; color: var(--mb-text-dim); }
 .mh-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; }
 .mh-cols h4 { margin: 0 0 6px; font: 400 var(--mb-text-2xs)/1.4 var(--mb-font-mono); letter-spacing: 2px; text-transform: uppercase; color: var(--mb-text-dim); }
 .mh-list { margin: 0; padding: 0; list-style: none; }
@@ -43,15 +46,15 @@ main.wrap.mh { max-width: 1100px; }
 .mh-tabs > .mh-panel { display: none; }
 #mh-tab-seats:checked ~ #mh-panel-seats, #mh-tab-ceo:checked ~ #mh-panel-ceo, #mh-tab-cto:checked ~ #mh-panel-cto,
 #mh-tab-cfo:checked ~ #mh-panel-cfo, #mh-tab-chro:checked ~ #mh-panel-chro, #mh-tab-publisher:checked ~ #mh-panel-publisher,
-#mh-tab-cko:checked ~ #mh-panel-cko { display: block; }
+#mh-tab-cmo:checked ~ #mh-panel-cmo, #mh-tab-cko:checked ~ #mh-panel-cko { display: block; }
 #mh-tab-seats:checked ~ .mh-tablist label[for="mh-tab-seats"], #mh-tab-ceo:checked ~ .mh-tablist label[for="mh-tab-ceo"],
 #mh-tab-cto:checked ~ .mh-tablist label[for="mh-tab-cto"], #mh-tab-cfo:checked ~ .mh-tablist label[for="mh-tab-cfo"],
 #mh-tab-chro:checked ~ .mh-tablist label[for="mh-tab-chro"], #mh-tab-publisher:checked ~ .mh-tablist label[for="mh-tab-publisher"],
-#mh-tab-cko:checked ~ .mh-tablist label[for="mh-tab-cko"] { color: var(--mb-text); border-color: var(--mb-accent); background: var(--mb-surface-hover); }
+#mh-tab-cmo:checked ~ .mh-tablist label[for="mh-tab-cmo"], #mh-tab-cko:checked ~ .mh-tablist label[for="mh-tab-cko"] { color: var(--mb-text); border-color: var(--mb-accent); background: var(--mb-surface-hover); }
 #mh-tab-seats:focus-visible ~ .mh-tablist label[for="mh-tab-seats"], #mh-tab-ceo:focus-visible ~ .mh-tablist label[for="mh-tab-ceo"],
 #mh-tab-cto:focus-visible ~ .mh-tablist label[for="mh-tab-cto"], #mh-tab-cfo:focus-visible ~ .mh-tablist label[for="mh-tab-cfo"],
 #mh-tab-chro:focus-visible ~ .mh-tablist label[for="mh-tab-chro"], #mh-tab-publisher:focus-visible ~ .mh-tablist label[for="mh-tab-publisher"],
-#mh-tab-cko:focus-visible ~ .mh-tablist label[for="mh-tab-cko"] { outline: 2px solid var(--mb-accent); outline-offset: 2px; }
+#mh-tab-cmo:focus-visible ~ .mh-tablist label[for="mh-tab-cmo"], #mh-tab-cko:focus-visible ~ .mh-tablist label[for="mh-tab-cko"] { outline: 2px solid var(--mb-accent); outline-offset: 2px; }
 .mh-panel > h3 { margin: 0 0 8px; font-size: var(--mb-text-lg); line-height: 1.2; }
 .mh-panel .ck-kpis { margin-top: 12px; }
 .mh-panel .ck-panel { margin: 14px 0; }
