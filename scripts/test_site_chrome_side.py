@@ -85,7 +85,7 @@ class ResearchSidebar(unittest.TestCase):
     def test_newest_first_where_asked_written_order_elsewhere(self):
         h = self.side(CASE12)
         self.assertEqual(sub(h, 'All case files'), ['/research/case-files/running-conjobs-for-ai/', CASE12])
-        self.assertEqual(sub(h, 'All articles'), ['/research/articles/ai-generated-nuclei-templates-clean-targets/', '/research/articles/ai-act-for-engineering-orgs/', '/research/articles/aeo-is-documentation-discipline/', '/research/articles/logistics-of-state-nato-sustainment-doctrine/', '/research/articles/harness-ran-the-experiment/'])
+        self.assertEqual(sub(h, 'All articles'), ['/research/articles/aeo-is-documentation-discipline/', '/research/articles/ai-generated-nuclei-templates-clean-targets/', '/research/articles/ai-act-for-engineering-orgs/', '/research/articles/logistics-of-state-nato-sustainment-doctrine/', '/research/articles/harness-ran-the-experiment/'])
         self.assertEqual(sub(h, 'All registers'), ['/research/claims/', '/research/objections/', '/research/evidence/', '/research/slips/'])
 
     def test_five_newest_and_the_current_page_when_older(self):
@@ -185,7 +185,7 @@ class ResearchSidebar(unittest.TestCase):
         src = (site_chrome.ROOT / 'research' / 'articles' / 'index.html').read_text(encoding='utf-8')
         rows = toc_lines(src)
         urls = [u for u, _, _ in rows]
-        self.assertEqual(urls[:14], ['/research/articles/ai-generated-nuclei-templates-clean-targets/', '/research/articles/ai-act-for-engineering-orgs/', '/research/articles/aeo-is-documentation-discipline/', '/research/articles/logistics-of-state-nato-sustainment-doctrine/', '/research/articles/harness-ran-the-experiment/', '/research/articles/big-four-ai-citations-who-checked/', '/research/articles/who-should-your-next-caio-be/', '/research/articles/local-model-context-window-setup/', '/research/articles/six-business-worries-one-gate-run/', '/research/articles/mckinsey-ai-os-needs-to-hold/', '/research/articles/chaos-engineering-for-behaviour/',
+        self.assertEqual(urls[:14], ['/research/articles/aeo-is-documentation-discipline/', '/research/articles/ai-generated-nuclei-templates-clean-targets/', '/research/articles/ai-act-for-engineering-orgs/', '/research/articles/logistics-of-state-nato-sustainment-doctrine/', '/research/articles/harness-ran-the-experiment/', '/research/articles/big-four-ai-citations-who-checked/', '/research/articles/who-should-your-next-caio-be/', '/research/articles/local-model-context-window-setup/', '/research/articles/six-business-worries-one-gate-run/', '/research/articles/mckinsey-ai-os-needs-to-hold/', '/research/articles/chaos-engineering-for-behaviour/',
                                     'https://coetzeestefan.substack.com/p/knowledge-infrastructure-for-llms',
                                     'https://coetzeestefan.substack.com/p/the-stance-layer-is-still-toil',
                                     '/research/articles/the-cheating-moved/'])  # same day: this site's page first
@@ -198,7 +198,7 @@ class ResearchSidebar(unittest.TestCase):
         self.assertIn('mb-entries-note', src)
 
     def test_pieces_elsewhere_stay_out_of_the_sidebar_and_join_the_research_index(self):
-        self.assertEqual(sub(self.side(CASE12), 'All articles'), ['/research/articles/ai-generated-nuclei-templates-clean-targets/', '/research/articles/ai-act-for-engineering-orgs/', '/research/articles/aeo-is-documentation-discipline/', '/research/articles/logistics-of-state-nato-sustainment-doctrine/', '/research/articles/harness-ran-the-experiment/'])
+        self.assertEqual(sub(self.side(CASE12), 'All articles'), ['/research/articles/aeo-is-documentation-discipline/', '/research/articles/ai-generated-nuclei-templates-clean-targets/', '/research/articles/ai-act-for-engineering-orgs/', '/research/articles/logistics-of-state-nato-sustainment-doctrine/', '/research/articles/harness-ran-the-experiment/'])
         urls = [n.url for _, _, nodes in build_hubs.research_groups(self.t) for n in nodes]
         self.assertFalse([u for u in urls if u.startswith('https://')])  # pages only; the index adds the pieces itself
         src = (site_chrome.ROOT / 'research' / 'index.html').read_text(encoding='utf-8')
