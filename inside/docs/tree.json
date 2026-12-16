@@ -391,6 +391,11 @@
 "p": "/inside/docs/eng/decision-log/"
 },
 {
+"u": "/inside/docs/eng/adr-0060-functions-fold-under-seats/",
+"t": "ADR-0060: Functions fold under the existing seats until a split is needed",
+"p": "/inside/docs/eng/decision-log/"
+},
+{
 "u": "/inside/docs/eng/adr-0061-finance-desk-sample-in-public/",
 "t": "ADR-0061: The CFO seat gets a finance desk that shows a sample company in public",
 "p": "/inside/docs/eng/decision-log/"

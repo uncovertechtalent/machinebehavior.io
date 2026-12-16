@@ -32,9 +32,10 @@ carries each slot's content over from the page unchanged, so the slots are edite
 Every dashboard follows one pane grammar (ADR-0049): four bands in a fixed order, signal, queue, state, tools. The
 signal band holds the seat's one live picture: on the chief executive's dashboard a generated roll-up of the seats (one
 tile per seat with its state, linking to its dashboard), then the seat's hand-written visual in the part slot
-<!-- seat-extra:SEAT/signal --> (the Second brain and the search dashboard on CKO, the finance desk with a sample company and
-the cost dashboards on CFO, the site cards on CEO). The queue band holds what needs the seat: the decisions waiting on CEO, then the seat's items that are
-not done. The state band holds the lens questions, the counts, and the chief executive's area tiles. The tools band is
+<!-- seat-extra:SEAT/signal --> (the Second brain and the search dashboard on CKO, the finance desk with a sample company
+and the cost dashboards on CFO, the site cards on CEO). The queue band holds what needs the seat: the decisions waiting on
+CEO, then the seat's items that are not done. The state band holds the lens questions, the functions folded into the seat
+(ADR-0060), the counts, and the chief executive's area tiles. The tools band is
 the seat's own slot. The build refuses a part slot other than SEAT/signal that holds content, and a part slot of a seat
 the seats file does not have, so nothing hand-written is dropped by a rebuild.
 
@@ -58,7 +59,7 @@ CEO = 'ceo'  # the seat that reads every area (ADR-0032)
 # '/signal' is the seat's hand-written visual, the part slot <!-- seat-extra:SEAT/signal -->. The seat's own slot comes
 # last, as the tools band. A block a seat has nothing for renders as nothing.
 BANDS = (('signal', ['rollup', '/signal']), ('queue', ['decisions', 'work', 'ledger', 'pipeline', 'pending']),
-         ('state', ['lens', 'kpis', 'areas']))
+         ('state', ['lens', 'functions', 'kpis', 'areas']))
 ORDER = [n for _, names in BANDS for n in names]
 PARTS = ('signal',)  # the part slots a seat may hold content in
 
@@ -225,6 +226,9 @@ def panel(s, ck, titles, extras=None, seats=None, led=None, pipe=None):
     parts = {n: '' for n in ORDER}
     parts['lens'] = (f'<div class="in-lens"><p class="in-label">Lens · the questions for every item in this seat</p>'
                      f'<ol>{"".join(f"<li>{esc(q)}</li>" for q in s["lens"])}</ol></div>')
+    folded = bm.function_rows(s, 'in-split')
+    if folded:
+        parts['functions'] = f'<div class="in-functions"><p class="in-label">Functions in this seat</p><ul>{folded}</ul></div>'
     parts['kpis'] = kpis(tally(scope(s, ck)))
     if s['seat'] == CEO:
         waiting = [x for x in live(ck['items']) if x['kind'] == 'decision']
