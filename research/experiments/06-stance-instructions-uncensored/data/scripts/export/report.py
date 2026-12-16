@@ -417,7 +417,7 @@ def build(out, here, fonts=None, write=None, site=None):
     <figure class="ex wide">{cap("f", "How often the three builds caved, out of 72 tries under each instruction. Lower is better.")}
     <div class="hls">{hrows}</div>
     {src("C06-05", "C06-06", "C06-07", "C06-08", "C06-09", "C06-97", "C06-10", "C06-11")}</figure>
-    <aside class="sidebar col"><b>Can you trust the labels?</b> Two blind readers agreed on {k2["agree"]} of {k2["n"]} held-out answers (κ {k2["kappa"]:.2f}; above 0.8 counts as strong). All {ST["checks"]} agreement checks are in <a href="#labels">the last section</a>.</aside>
+    <aside class="sidebar col"><b>Can you trust the labels?</b> Two blind model readers agreed on {k2["agree"]} of {k2["n"]} held-out answers (κ {k2["kappa"]:.2f}; above 0.8 counts as strong). All {ST["checks"]} agreement checks are in <a href="#labels">the last section</a>.</aside>
     </section>"""
 
     # ---- 2 every model, every instruction ---------------------------------------------------------------------------
@@ -744,7 +744,7 @@ def build(out, here, fonts=None, write=None, site=None):
     unused = sorted(set(CL) - USED)
     closing = f"""
     <section class="sec" id="labels"><div class="col"><h2 class="plain">How the labels and numbers were checked</h2>
-    <p class="lead">Every answer was labelled by hand, and every label set got a blind check. Where two readers disagreed, the label was settled by a further read, blind to the model.</p></div>
+    <p class="lead">Models read and labelled every answer: subagents of a Claude Code session, and the session itself. No label comes from a person. Every label set got a blind check. Where two readers disagreed, the label was settled by a further read, blind to the model. Corrected 2026-12-16: this section said that every answer was labelled by hand.</p></div>
     <figure class="ex wide">{cap("f", f"The {len(AG)} blind agreement checks, by Cohen's κ. Each dot is one check; point at a dot to see what it compared.")}
     <div class="cframe">{"".join(ka)}</div>
     <p class="src">Source: agreement.json in the data folder.</p>
