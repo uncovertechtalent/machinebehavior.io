@@ -6,6 +6,7 @@
 const DAY = 864e5;
 export const WEEKS = 26;        // the line on the page
 export const NEAR_DAYS = 45;    // "what cash do we need" looks this far ahead
+const UNSURE = ['late', 'hold'];
 const MAX_WEEKS = 156;          // a cash life beyond three years is not worth a number
 
 const at = s => Date.parse(s + 'T00:00:00Z');
@@ -22,11 +23,12 @@ export function monthly(from, to, dom = 1) {
 }
 
 /** All money in and out after the file's date, for so many days, with the chosen cases applied, in date order. A dated
- *  payment whose day has passed is still listed because it is not settled, so it counts on the next day. */
+ *  payment whose day has passed is still listed because it is not settled, so it counts on the next day. Money owed to
+ *  the company that is late or on hold does not count until it arrives. */
 export function flows(doc, days, on = new Set()) {
   const a = at(doc.as_of), z = a + days * DAY, cases = doc.whatif.filter(w => on.has(w.key)), out = [];
   const share = cases.reduce((p, w) => p * (w.receipts ?? 1), 1), lost = cases.map(w => w.lost).filter(Boolean);
-  for (const e of doc.entries) out.push({ t: Math.max(at(e.date), a + DAY), eur: e.eur, who: e.who });
+  for (const e of doc.entries) if (e.eur < 0 || !UNSURE.includes(e.state)) out.push({ t: Math.max(at(e.date), a + DAY), eur: e.eur, who: e.who });
   const repeat = (m, who, from, dom) => {
     for (const t of monthly(from, Math.min(z, m.until ? at(m.until) : z), dom)) {
       const receipt = m.eur > 0;
@@ -59,6 +61,12 @@ export function compute(doc, cash, on = new Set()) {
   return { need, by: at(doc.as_of) + NEAR_DAYS * DAY, out, in: in_, weeks };
 }
 
+/** What an engagement leaves when a partner works so many days on it. */
+export function margin(g, days) {
+  const cost = days * g.rate;
+  return { cost, left: g.price - cost, share: Math.round((g.price - cost) / g.price * 100) };
+}
+
 /** The line: one point per day on which money moves, from the balance, or from zero when there is none. */
 export function points(doc, cash, on) {
   const pts = [{ t: at(doc.as_of), v: cash ?? 0, moves: [] }];
@@ -80,7 +88,7 @@ function make(ns) {
       if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
       else if (v != null) e.setAttribute(k, v);
     }
-    e.append(...kids.flat().filter(x => x != null));
+    e.append(...kids.flat().filter(x => x != null && x !== false));
     return e;
   };
 }
@@ -134,28 +142,28 @@ function drawLine(box, doc, cash, on) {
 /** Draws the desk into root from a figures file that passed scripts/build_finance.py. */
 export function mount(root, doc) {
   const id = `fd${++count}`, on = new Set();
-  let cash = doc.cash.balance;
+  let cash = doc.cash ? doc.cash.balance : null;  // a file without cash draws no balance, no field for one, and no weeks
   const tiles = h('div', { class: 'fd-tiles' }), plot = h('div', { class: 'fd-plot' }), rows = h('div', {});
   const tile = (q, v, note) => h('div', { class: 'fd-tile' }, h('p', {}, q), h('p', { class: 'fd-big' }, v), h('p', { class: 'fd-note' }, note));
   const draw = () => {
     const c = compute(doc, cash, on);
-    tiles.replaceChildren(
+    tiles.replaceChildren(...[
       tile('What cash is needed, and when?', money(c.need), `To pay by ${day(c.by)}, monthly costs included`),
       tile('What does each month cost?', money(c.out), c.in ? `Today, against ${money(c.in)} coming in each month` : 'Today. Nothing comes in each month yet'),
-      tile('How long does the cash last?', c.weeks == null ? 'Not known' : c.weeks === Infinity ? 'Over 3 years' : `${c.weeks} weeks`,
-        c.weeks == null ? 'The balance is missing. Enter it below' : on.size ? 'With the cases ticked below' : 'If nothing else changes'));
+      doc.cash && tile('How long does the cash last?', c.weeks == null ? 'Not known' : c.weeks === Infinity ? 'Over 3 years' : `${c.weeks} weeks`,
+        c.weeks == null ? 'The balance is missing. Enter it below' : on.size ? 'With the cases ticked below' : 'If nothing else changes')].filter(Boolean));
     const r = drawLine(plot, doc, cash, on);
     rows.replaceChildren(table('The line as a table', ['First of the month', { n: cash == null ? 'Added up' : 'In the bank' }], r));
   };
-  const steps = doc.entries.filter(e => e.next);
+  const steps = doc.entries.filter(e => e.next), unsure = doc.entries.some(e => e.eur > 0 && UNSURE.includes(e.state));
   const part = (title, ...kids) => h('section', { class: 'fd-part' }, h('h4', {}, title), ...kids);
   root.replaceChildren(
     h('p', { class: 'mb-panel' + (doc.sample ? ' is-warn' : '') }, doc.sample ? h('b', {}, 'Sample figures. ') : null, doc.note, ` As of ${day(at(doc.as_of))}.`, doc.rates ? ` Rates: ${doc.rates}.` : null),
     tiles,
     steps.length ? part('Needs a decision or a step', h('ul', { class: 'fd-steps' }, steps.map(e => h('li', {}, pill(e.state), h('b', {}, e.next), h('span', { class: 'fd-n' }, money(e.eur, true)),
-      h('span', { class: 'fd-why' }, `${e.who}, ${day(at(e.date))}${about(e)}. ${e.why}.`))))) : null,
-    part(`The next ${WEEKS} weeks`, h('div', { class: 'fd-cases' },
-      h('label', {}, h('span', {}, 'Cash today, EUR', h('small', {}, doc.cash.source)),
+      h('span', { class: 'fd-why' }, `${e.who}, ${day(at(e.date))}${about(e)}. ${e.why}.`))))) : '',
+    part(`The next ${WEEKS} weeks`, unsure ? h('p', { class: 'fd-note' }, 'Money owed to the company that is late or on hold is not counted until it arrives.') : null, h('div', { class: 'fd-cases' },
+      doc.cash && h('label', {}, h('span', {}, 'Cash today, EUR', h('small', {}, doc.cash.source)),
         h('input', { type: 'number', step: 100, value: cash, id: `${id}-cash`, oninput: e => { cash = e.target.value === '' ? null : +e.target.value; draw(); } })),
       doc.whatif.map(w => h('label', {}, h('input', { type: 'checkbox', onchange: e => { e.target.checked ? on.add(w.key) : on.delete(w.key); draw(); } }), h('span', {}, w.label, h('small', {}, w.note))))),
       plot, h('details', {}, h('summary', {}, 'The line as a table'), rows)),
@@ -163,8 +171,8 @@ export function mount(root, doc) {
       doc.entries.map(e => [day(at(e.date)) + about(e), two(e.who, e.what), pill(e.state), money(e.eur, true), e.source]))),
     part('Every month', table('Every month', ['Who and what', { n: 'A month' }, 'Source'],
       doc.monthly.map(m => [two(m.who, m.what + (m.until ? `, until ${day(at(m.until))}` : '')), money(m.eur, true) + about(m), m.source]))),
-    doc.engagement ? engagement(doc.engagement, id, part) : null,
-    part('Not known yet', table('Not known yet', ['What is missing', 'Who supplies it'], doc.gaps.map(g => [g.what, g.who]))));
+    doc.engagement ? engagement(doc.engagement, id, part) : '',
+    doc.gaps.length ? part('Not known yet', table('Not known yet', ['What is missing', 'Who supplies it'], doc.gaps.map(g => [g.what, g.who]))) : '');
   draw();
   if (typeof ResizeObserver !== 'undefined') {
     let width = plot.clientWidth;
@@ -174,7 +182,7 @@ export function mount(root, doc) {
 
 function engagement(g, id, part) {
   const n = h('b', {}), big = h('p', { class: 'fd-big' }), note = h('p', { class: 'fd-note' });
-  const set = d => { const cost = d * g.rate; n.textContent = d; big.textContent = `${money(g.price - cost)}, ${Math.round((g.price - cost) / g.price * 100)}%`; note.textContent = `Price ${money(g.price)} less ${d} days at ${money(g.rate)}, ${money(cost)} in all. ${g.source}.`; };
+  const set = d => { const m = margin(g, d); n.textContent = d; big.textContent = `${money(m.left)}, ${m.share}%`; note.textContent = `Price ${money(g.price)} less ${d} days at ${money(g.rate)}, ${money(m.cost)} in all. ${g.source}.`; };
   set(g.days);
   return part('What one engagement leaves', h('label', { for: `${id}-days` }, 'Partner days: ', n),
     h('input', { type: 'range', id: `${id}-days`, min: 0, max: g.max, value: g.days, oninput: e => set(+e.target.value) }), big, note);

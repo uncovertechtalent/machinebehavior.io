@@ -50,6 +50,12 @@ def main():
     ok('the committed sample passes', not bf.check_public(SAMPLE), bf.check_public(SAMPLE))
     ok('--check passes on the committed folder', run('--check')[0] == 0)
     ok('an overdue payment is allowed', not errs(put(['entries', 0, 'date'], '2026-11-01')))
+    ok('a file without the cash part is allowed', not errs(put(['cash'], None)) and not errs(put(['cash'], None), public=True))
+    deal = {'price': 1000, 'rate': 100, 'days': 5, 'max': 12, 'source': 'Price list'}
+    ok('an engagement is allowed', not errs(put(['engagement'], deal)))
+    ok('refuses an engagement without a source', any('engagement: source' in e for e in errs(put(['engagement'], {k: v for k, v in deal.items() if k != 'source'}))))
+    ok('the public file needs a sample source on an engagement', any('engagement.source' in e for e in errs(put(['engagement'], deal), public=True)))
+    ok('exchange rates are one line of text', not errs(put(['rates'], 'ECB, 15 December 2026')) and any('rates' in e for e in errs(put(['rates'], 1.07))))
     ok('no balance is allowed', not errs(put(['cash', 'balance'], None)))
     for name, path, value, says in (
             ('a schema it does not know', ['schema'], 2, 'schema'),

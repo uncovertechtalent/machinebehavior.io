@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { compute, flows, monthly, points } from '../inside/finance/desk.js';
+import { compute, flows, margin, monthly, points } from '../inside/finance/desk.js';
 
 const sample = JSON.parse(readFileSync(new URL('../inside/finance/sample.json', import.meta.url)));
 const d = s => Date.parse(s + 'T00:00:00Z');
@@ -18,8 +18,8 @@ test('the sample: 45 days, monthly cost, and weeks of cash', () => {
   assert.equal(c.need, 9000 + 7500 + 48000);
   assert.equal(c.out, 48000);
   assert.equal(c.in, 31000);
-  assert.equal(c.weeks, 50);
-  for (const key of ['down', 'lost', 'hire']) assert.ok(compute(sample, 210000, new Set([key])).weeks < 50, key);
+  assert.equal(c.weeks, 45);  // the late invoice is not counted
+  for (const key of ['down', 'lost', 'hire']) assert.ok(compute(sample, 210000, new Set([key])).weeks < 45, key);
 });
 
 test('no balance gives no number of weeks, and the line starts at zero', () => {
@@ -43,6 +43,16 @@ test('an overdue payment still counts, on the next day', () => {
   assert.equal(compute(x, 50).need, 105);
   assert.equal(compute(x, 50).weeks, 0);
   assert.equal(points(x, 200, new Set()).at(-1).v, 95);
+});
+
+test('money owed that is late or on hold does not count, a bill in the same state does', () => {
+  const x = doc({ entries: [{ date: '2026-12-20', eur: 500, state: 'late' }, { date: '2026-12-20', eur: 70, state: 'due' }, { date: '2026-12-21', eur: -100, state: 'hold' }] });
+  assert.deepEqual(flows(x, 30).map(f => f.eur), [70, -100]);
+});
+
+test('what an engagement leaves', () => {
+  assert.deepEqual(margin({ price: 1000, rate: 100 }, 4), { cost: 400, left: 600, share: 60 });
+  assert.equal(margin({ price: 1000, rate: 100 }, 12).left, -200);
 });
 
 test('a monthly line that has ended is not a cost of today', () => {

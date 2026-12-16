@@ -118,7 +118,7 @@ def check(doc):
     _date(doc['as_of'], 'as_of', errs)
     if doc['rates'] is not None:
         _text(doc['rates'], 'rates', errs)
-    if _keys(doc['cash'], CASH, 'cash', errs):
+    if doc['cash'] is not None and _keys(doc['cash'], CASH, 'cash', errs):  # null: a copy for readers who do not see the cash
         if doc['cash']['balance'] is not None:
             _num(doc['cash']['balance'], 'cash.balance', errs, zero=True)
         _text(doc['cash']['source'], 'cash.source', errs)
@@ -183,7 +183,7 @@ def check_public(doc):
         return errs
     if doc['sample'] is not True or doc['company'] != SAMPLE_COMPANY or not doc['note'].startswith(SAMPLE_NOTE):
         errs.append(f'not a sample: the public file needs sample true, the company {SAMPLE_COMPANY!r}, and a note that starts with {SAMPLE_NOTE!r}')
-    sourced = [('cash', doc['cash'])] + [(f'{k}[{i}]', x) for k in ('entries', 'monthly') for i, x in enumerate(doc[k])]
+    sourced = ([('cash', doc['cash'])] if doc['cash'] else []) + [(f'{k}[{i}]', x) for k in ('entries', 'monthly') for i, x in enumerate(doc[k])]
     if doc['engagement']:
         sourced.append(('engagement', doc['engagement']))
     for where, x in sourced:
