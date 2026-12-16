@@ -32,7 +32,7 @@ On 2026-12-16 Stefan Coetzee decided: with one person every function is one job,
 
 **One role is never folded.** A formal data protection officer may have other duties only if they cause no conflict of interests ([GDPR Article 38(6)](https://eur-lex.europa.eu/eli/reg/2016/679/oj)). A person who decides how personal data is used would be checking their own decisions. The privacy function under the chief executive is the daily work and does not carry that title. If the law or a client requires the role, it goes to someone outside these seats.
 
-**Where it shows.** The masthead lists a seat's functions above its machinery. The seat's dashboard on [Inside](/inside/) lists them in the state band, between the lens questions and the counts, which adds one block to the pane grammar of [ADR-0049](doc:eng/adr-0049-seat-pane-grammar). No seat, area, request form, or tab is added: a request about a function goes through the form of its seat.
+**Where it shows.** The masthead lists a seat's functions above its machinery. The seat's dashboard on [Inside](/inside/) lists them in the state band, between the lens questions and the counts. This replaces the content of the state band in [ADR-0049](doc:eng/adr-0049-seat-pane-grammar); the rest of ADR-0049 stands. No seat, area, request form, or tab is added: a request about a function goes through the form of its seat.
 
 ## Consequences
 

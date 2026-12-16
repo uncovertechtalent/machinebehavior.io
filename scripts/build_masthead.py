@@ -206,10 +206,10 @@ def check(doc):
         _functions(s['functions'], f'{w}.functions', errs)
         _rows(s['machinery'], 'name', f'{w}.machinery', errs)
         _rows(s['gates'], 'check', f'{w}.gates', errs, wheres=set(wheres))
-    names = [f['name'] for s in seats if isinstance(s, dict) and isinstance(s.get('functions'), list)
+    names = [f['name'].casefold() for s in seats if isinstance(s, dict) and isinstance(s.get('functions'), list)
              for f in s['functions'] if isinstance(f, dict) and isinstance(f.get('name'), str)]
     if len(set(names)) != len(names):
-        errs.append('seats: a function is folded into two seats')
+        errs.append('seats: a function is listed twice')
     if len(set(keys)) != len(keys):
         errs.append('seats: a seat is listed twice')
     elif keys != [k for k in SEATS if k in keys]:

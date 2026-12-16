@@ -63,7 +63,7 @@ FAILS = {
     'function without a split condition': (lambda d: d['seats'][0].__setitem__('functions', [{'name': 'Privacy', 'what': 'w'}]), 'functions[0]: missing keys: split'),
     'function with an empty split condition': (lambda d: d['seats'][0].__setitem__('functions', [{**fn_row('Privacy'), 'split': ' '}]), 'functions[0].split: not a non-empty string'),
     'function with markup': (lambda d: d['seats'][0].__setitem__('functions', [{**fn_row('Privacy'), 'what': 'a <b>'}]), 'functions[0].what: angle brackets'),
-    'one function in two seats': (lambda d: [x.__setitem__('functions', [fn_row('Privacy')]) for x in d['seats']], 'a function is folded into two seats'),
+    'one function in two seats': (lambda d: [x.__setitem__('functions', [fn_row(n)]) for x, n in zip(d['seats'], ('Privacy', 'privacy'))], 'a function is listed twice'),
     'seat key missing': (lambda d: d['seats'][0].pop('gates'), 'seats[0]: missing keys: gates'),
     'unknown seat': (lambda d: d['seats'][0].__setitem__('seat', 'coo'), "seats[0].seat: 'coo' is not a seat"),
     'seat as a list': (lambda d: d['seats'][0].__setitem__('seat', ['ceo']), 'seats[0].seat:'),

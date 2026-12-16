@@ -93,6 +93,11 @@ def main():
     seg = panel(sig, 'cto')
     pos = [seg.find(x) for x in ('in-panel-head', '<!-- seat-extra:cto/signal -->', 'Not done, blocked first', 'class="in-lens"', 'class="in-kpis"', '<!-- seat-extra:cto -->')]
     ok('a seat: head, signal slot, work, lens, kpis, then the seat slot', -1 not in pos and pos == sorted(pos), str(pos))
+    with_fn = copy.deepcopy(doc)
+    with_fn['seats'][1]['functions'] = [tm.fn_row('Privacy')]
+    seg = panel(bi.b_seats(with_fn, ck), 'cto')
+    pos = [seg.find(x) for x in ('class="in-lens"', 'class="in-functions"', 'class="in-kpis"')]
+    ok('a folded function sits between the lens and the counts', -1 not in pos and pos == sorted(pos), str(pos))
     ok('the signal slot keeps its content and reads back', '<!-- seat-extra:cto/signal --><p id="top">first</p><!-- /seat-extra:cto/signal -->' in sig and bi.slots(sig)['cto/signal'] == '<p id="top">first</p>')
     ok('every seat has an empty signal slot by default', all(f'<!-- seat-extra:{k}/signal --><!-- /seat-extra:{k}/signal -->' in out for k in ('ceo', 'cto', 'publisher')))
     ok('the seat slot is still last', seg.rstrip().endswith('<!-- seat-extra:cto --><!-- /seat-extra:cto --></section>'))
