@@ -530,11 +530,15 @@ def check_actions_owners():
             "evidence": [f"{h['file']}:{h['line']} {h['snippet']}" for h in hits], "hits": hits}
 
 
-# Compliance checks from the CTO powersuit (plugins/compliance/checks/), vendored unchanged into compliance/ next to this
-# file; the source commit is in the site config key "compliance". They follow the powersuit gate's rule contract, so
+# Checks from the CTO powersuit (plugins/compliance/checks/ and plugins/ai-ops/checks/), vendored unchanged into compliance/
+# next to this file; the source commits are in the site config key "compliance". They follow the powersuit gate's rule contract, so
 # ComplianceCtx gives them the parts of that contract they read. Off unless the site config names a tier: "warn" logs a
 # hit and blocks nothing, "block" fails the run and needs a recorded false-positive test. No requirement row lists them.
-COMPLIANCE = {"compliance.security-txt": "security_txt.py", "compliance.no-third-party": "no_third_party.py"}
+COMPLIANCE = {"compliance.security-txt": "security_txt.py", "compliance.no-third-party": "no_third_party.py",
+              "ai-ops.agent-autorun": "agent_autorun.py"}
+# These read the repository (--git-dir, default the current directory) like actions.pinned, never --root: a build output
+# holds no agent or editor settings.
+COMPLIANCE_ON_REPO = ("ai-ops.agent-autorun",)
 
 
 def compliance_shipped(relpath):
@@ -544,8 +548,8 @@ def compliance_shipped(relpath):
 
 
 class ComplianceCtx:
-    def __init__(self, options):
-        self.root, self.options, self.now, self.today = ROOT, options, NOW, NOW.date()
+    def __init__(self, options, root=None):
+        self.root, self.options, self.now, self.today = root or ROOT, options, NOW, NOW.date()
 
     def files(self, globs, exclude=()):
         out = set()
@@ -558,6 +562,12 @@ class ComplianceCtx:
 
     def read(self, p):
         return Path(p).read_text(encoding="utf-8", errors="replace")
+
+    def excluded(self, relpath):
+        return any(("/" + x) in ("/" + relpath) for x in (".git/", "node_modules/"))
+
+    def git(self, *args):
+        return git(*args)
 
 
 def check_compliance(cid):
@@ -578,7 +588,8 @@ def check_compliance(cid):
         spec = importlib.util.spec_from_file_location(cid.replace(".", "_").replace("-", "_"), path)
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        r = mod.check(ComplianceCtx({**mod.DEFAULTS, **conf.get("options", {})}))
+        root = Path(ARGS.git_dir or ".").resolve() if cid in COMPLIANCE_ON_REPO else ROOT
+        r = mod.check(ComplianceCtx({**mod.DEFAULTS, **conf.get("options", {})}, root))
     except Exception as e:  # a broken check shows on the page; on warn it never stops the deploy
         return {"result": "fail" if tier == "block" else "warn", "detail": f"{tier} tier: {cid} raised {type(e).__name__}: {e}", "evidence": [], "hits": []}
     hits = r.get("hits") or []

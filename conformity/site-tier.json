@@ -168,7 +168,8 @@
   "source": "github.com/uncovertechtalent/cto-powersuit, plugins/compliance/checks/ at c8e0cd9bae546f7f070b0bdf32d0d6f5cd6224bb, vendored unchanged to .github/actions/conformity/compliance/ (sha256 in the run record, components.compliance_checks)",
   "sha256": {
    "security_txt.py": "706137d1393f702fe7b2d9044556551ad0908bd7ef49c6798c20bdab4801aea3",
-   "no_third_party.py": "c4185783036c64e6f8fced013e7901dce65db8be322ef7356345c2378cbc34b7"
+   "no_third_party.py": "c4185783036c64e6f8fced013e7901dce65db8be322ef7356345c2378cbc34b7",
+   "agent_autorun.py": "996a2edab6faa9c30d7bc8701e01d55fc4e3a1063f4fccaf4349c890b024959a"
   },
   "decided": "Stefan, 2026-10-21: both rules on warn, with the false-positive records (#12)",
   "compliance.security-txt": {
@@ -201,6 +202,20 @@
     "legitimate": 0,
     "examples": "an independent grep found 497 absolute URLs on resource tags, all <link rel=canonical>, which load nothing; 3 loads planted in copies of live pages gave 3 hits, a 4th inside <pre> was skipped as specified",
     "decision": "warn; ready for block"
+   }
+  },
+  "ai-ops.agent-autorun": {
+   "tier": "warn",
+   "source": "github.com/uncovertechtalent/cto-powersuit, plugins/ai-ops/checks/agent_autorun.py at 2e825cb40bdb37627b82ae7530fb57d5210f3f1b, vendored unchanged",
+   "decided": "Stefan, 2026-12-16: warn first (#365)",
+   "options": {},
+   "false_positive_test": {
+    "date": "2026-12-16",
+    "corpus": "main of 6 public repositories of this account: this site (df5080f), tychat.io (1eaa301), agent-observability (e072dc7), vault-kit (7116497), vestige-kit (dc36b9c), and the CTO powersuit (2e825cb)",
+    "hits": 13,
+    "legitimate": 0,
+    "examples": "0 hits in the first 5 repositories. 13 in the CTO powersuit, all real entries: 12 in the fixtures of its own checks and the server of its vault plugin. A planted session hook, folder-open task, Cursor rule and 1.2 MB script in a copy of this repository gave 4 hits",
+    "decision": "warn; ready for block after some weeks without a wrong hit"
    }
   }
  }
