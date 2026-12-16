@@ -136,7 +136,7 @@ Stefan Coetzee: site reliability engineer (30 years), founder of r/Leathercraft 
 
 ## Inside docs
 
-The documentation tree at https://machinebehavior.io/inside/docs/ (430 pages). Search index: https://machinebehavior.io/inside/docs/search.json (docs only; the site-wide index is https://machinebehavior.io/inside/search.json). Pages from the knowledge vault (SRE Handbook, Standards and Compliance) are labelled as not reviewed against their sources. Owner, review date and type per page, and the pages past review: https://machinebehavior.io/inside/docs/health/.
+The documentation tree at https://machinebehavior.io/inside/docs/ (431 pages). Search index: https://machinebehavior.io/inside/docs/search.json (docs only; the site-wide index is https://machinebehavior.io/inside/search.json). Pages from the knowledge vault (SRE Handbook, Standards and Compliance) are labelled as not reviewed against their sources. Owner, review date and type per page, and the pages past review: https://machinebehavior.io/inside/docs/health/.
 
 ### Engineering
 
@@ -200,6 +200,7 @@ The documentation tree at https://machinebehavior.io/inside/docs/ (430 pages). S
 - [ADR-0055: Every page states the licence of its text](https://machinebehavior.io/inside/docs/eng/adr-0055-every-page-states-the-licence-of-its-text/)
 - [ADR-0056: A deploy never rolls the map back](https://machinebehavior.io/inside/docs/eng/adr-0056-deploy-never-rolls-the-map-back/)
 - [ADR-0057: A powersuit release warns on a push to main and fails on a pull request](https://machinebehavior.io/inside/docs/eng/adr-0057-powersuit-release-warns-on-main/)
+- [ADR-0061: The CFO seat gets a finance desk that shows a sample company in public](https://machinebehavior.io/inside/docs/eng/adr-0061-finance-desk-sample-in-public/)
 - [Agents in this repository](https://machinebehavior.io/inside/docs/eng/agents/)
 - [Ticket board](https://machinebehavior.io/inside/docs/eng/board/)
 - [Changelog](https://machinebehavior.io/inside/docs/eng/changelog/)

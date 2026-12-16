@@ -19,6 +19,7 @@
 <meta name="twitter:image" content="https://machinebehavior.io/inside/og.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛋️</text></svg>">
 <link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/inside/finance/desk.css">
 <style>
   /* colours from /design/tokens.css (--bg, --card, --amber ... map onto the tokens) */
   * { box-sizing: border-box; }
@@ -253,7 +254,9 @@
   <p class="note">Ask this seat for a decision or an action. The text is public.</p>
   <ul class="plain"><li><a href="https://github.com/uncovertechtalent/machinebehavior.io/issues/new?template=request-cto.yml">Open a request</a><span class="mono">GitHub</span></li></ul>
 </section>
-<!-- /seat-extra:cto --></section><section class="in-panel" id="seat-cfo" aria-labelledby="seat-cfo-h"><div class="in-panel-head"><div><p class="in-label in-accent">CFO dashboard</p><h2 id="seat-cfo-h">Chief financial officer</h2></div><p class="in-panel-meta">Money</p></div><!-- seat-extra:cfo/signal --><section class="card dash" id="dash-cfo" data-dashes="finops" aria-labelledby="dash-cfo-h">
+<!-- /seat-extra:cto --></section><section class="in-panel" id="seat-cfo" aria-labelledby="seat-cfo-h"><div class="in-panel-head"><div><p class="in-label in-accent">CFO dashboard</p><h2 id="seat-cfo-h">Chief financial officer</h2></div><p class="in-panel-meta">Money</p></div><!-- seat-extra:cfo/signal --><h3 id="cfo-desk-h">Cash, payments, and monthly cost <span class="in-h-meta">sample company · <a href="/inside/finance/sample.json">sample.json</a></span></h3>
+<div class="fd" data-finance-desk="/inside/finance/sample.json" role="group" aria-labelledby="cfo-desk-h"><p class="note">The desk is drawn by a script. Without one, read the same figures in the linked file.</p></div>
+<section class="card dash" id="dash-cfo" data-dashes="finops" aria-labelledby="dash-cfo-h">
 <h3 id="dash-cfo-h">Cost dashboards
 <span class="tabs" role="tablist"></span>
 <a class="more" target="_blank" rel="noopener" href="https://grafana.scoetzee.de/public-dashboards/9a0e4c394fc14f9880e766524aa637e8">open in Grafana</a>
@@ -340,6 +343,7 @@
 </main>
 <script src="/inside/dashboards.js"></script>
 <script type="module" src="/inside/seat-tabs.js"></script>
+<script type="module" src="/inside/finance/desk.js"></script>
 <script>
 const SITES = [
   {key: 'mb', host: 'machinebehavior.io', repo: 'uncovertechtalent/machinebehavior.io', color: 'var(--mb-data-amber)'},

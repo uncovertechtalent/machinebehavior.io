@@ -22,6 +22,9 @@ publisher's queue band in place of the placeholder it held from ADR-0034. A pane
 yet is a labelled placeholder with no number; the chief marketing officer's reach signals are the one pending today
 (ADR-0053).
 
+The finance desk on the CFO seat draws itself from inside/finance/sample.json in the browser (ADR-0061). The build only
+checks that file, through scripts/build_finance.py, and refuses to run when it is not plainly a sample.
+
 Each dashboard ends with a hand-written slot, <!-- seat-extra:SEAT --> ... <!-- /seat-extra:SEAT -->: the cards and tools
 that belong to the seat (deploy feed, apps, front page and the like). The build writes everything else in the block and
 carries each slot's content over from the page unchanged, so the slots are edited by hand in inside/index.html.
@@ -29,8 +32,8 @@ carries each slot's content over from the page unchanged, so the slots are edite
 Every dashboard follows one pane grammar (ADR-0049): four bands in a fixed order, signal, queue, state, tools. The
 signal band holds the seat's one live picture: on the chief executive's dashboard a generated roll-up of the seats (one
 tile per seat with its state, linking to its dashboard), then the seat's hand-written visual in the part slot
-<!-- seat-extra:SEAT/signal --> (the Second brain and the search dashboard on CKO, the cost dashboards on CFO, the site
-cards on CEO). The queue band holds what needs the seat: the decisions waiting on CEO, then the seat's items that are
+<!-- seat-extra:SEAT/signal --> (the Second brain and the search dashboard on CKO, the finance desk with a sample company and
+the cost dashboards on CFO, the site cards on CEO). The queue band holds what needs the seat: the decisions waiting on CEO, then the seat's items that are
 not done. The state band holds the lens questions, the counts, and the chief executive's area tiles. The tools band is
 the seat's own slot. The build refuses a part slot other than SEAT/signal that holds content, and a part slot of a seat
 the seats file does not have, so nothing hand-written is dropped by a rebuild.
@@ -44,7 +47,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import build_cockpit as bc, build_ledger as bl, build_masthead as bm, build_pipeline as bp  # noqa: E402
+import build_cockpit as bc, build_finance as bf, build_ledger as bl, build_masthead as bm, build_pipeline as bp  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGE_REL = 'inside/index.html'
@@ -349,6 +352,13 @@ def main(argv=None):
         pipe = bp.load(bp.DATA)
     except bp.ContractError as e:
         print(f'build_inside_seats: {bp.DATA.name} breaks the pipeline contract (ADR-0050):', file=sys.stderr)
+        for line in str(e).splitlines():
+            print('  ' + line, file=sys.stderr)
+        return 1
+    try:
+        bf.load()
+    except bf.ContractError as e:
+        print('build_inside_seats: inside/finance/ breaks the figures contract (ADR-0061):', file=sys.stderr)
         for line in str(e).splitlines():
             print('  ' + line, file=sys.stderr)
         return 1

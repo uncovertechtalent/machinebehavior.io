@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Tests for scripts/build_finance.py (ADR-0061): the figures contract (every key, form, and limit), the rules that keep a
+real company's figures off the site (sample true, the sample company, the sample note, a sample source on every amount, no
+private pattern, no stray file in the public folder), the private page (self-contained, figures escaped, never written to
+or read from this repository), and --check on the committed file. Stdlib only.
+
+    python3 scripts/test_build_finance.py
+
+Exits 1 when a case fails.
+"""
+import contextlib, copy, io, json, shutil, sys, tempfile
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_finance as bf  # noqa: E402
+
+SAMPLE = json.loads(bf.DATA.read_text(encoding='utf-8'))
+failures = []
+
+
+def ok(name, cond, extra=''):
+    print(('ok   ' if cond else 'FAIL ') + name + (f': {extra}' if extra and not cond else ''))
+    if not cond:
+        failures.append(name)
+
+
+def errs(mut, public=False):
+    d = copy.deepcopy(SAMPLE)
+    mut(d)
+    return (bf.check_public if public else bf.check)(d)
+
+
+def put(path, value):
+    def go(d):
+        for k in path[:-1]:
+            d = d[k]
+        d[path[-1]] = value
+    return go
+
+
+def run(*argv):
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+        rc = bf.main(list(argv))
+    return rc, buf.getvalue()
+
+
+def main():
+    ok('the committed sample passes', not bf.check_public(SAMPLE), bf.check_public(SAMPLE))
+    ok('--check passes on the committed folder', run('--check')[0] == 0)
+    ok('no balance is allowed', not errs(put(['cash', 'balance'], None)))
+    for name, path, value, says in (
+            ('a schema it does not know', ['schema'], 2, 'schema'),
+            ('a wrong date', ['entries', 0, 'date'], '2027-02-30', 'entries[0].date'),
+            ('an amount as text', ['entries', 0, 'eur'], '9000', 'entries[0].eur'),
+            ('an amount that is true', ['monthly', 0, 'eur'], True, 'monthly[0].eur'),
+            ('an amount that is not a number', ['monthly', 0, 'eur'], float('nan'), 'monthly[0].eur'),
+            ('an unknown state', ['entries', 0, 'state'], 'paid', 'entries[0].state'),
+            ('an unknown key', ['entries', 0, 'iban'], 'x', 'iban is not part'),
+            ('a two-line text', ['entries', 0, 'what'], 'a\nb', 'entries[0].what'),
+            ('an estimate that is false', ['entries', 0, 'estimate'], False, 'entries[0].estimate'),
+            ('a lost month that is no month', ['whatif', 1, 'lost'], '2027-13', 'whatif[1].lost'),
+            ('a case key used twice', ['whatif', 1, 'key'], 'down', 'whatif[1].key'),
+            ('a wrong end date', ['monthly', 1, 'until'], 'soon', 'monthly[1].until'),
+            ('rows that are no list', ['entries'], {}, 'entries: not a list')):
+        found = errs(put(path, value))
+        ok(f'refuses {name}', any(says in e for e in found), found)
+    ok('refuses a missing source', any('source is missing' in e for e in errs(lambda d: d['monthly'][0].pop('source'))))
+    ok('refuses a step without its reason', any('why and next' in e for e in errs(lambda d: d['entries'][0].pop('why'))))
+    ok('refuses a case that changes nothing', any('changes nothing' in e for e in errs(lambda d: d['whatif'][0].pop('receipts'))))
+
+    for name, path, value in (('sample false', ['sample'], False), ('another company', ['company'], 'Real Ltd'), ('another note', ['note'], 'Our figures.')):
+        ok(f'a private file may have {name}', not errs(put(path, value)))
+        ok(f'the public file may not have {name}', any('not a sample' in e for e in errs(put(path, value), public=True)))
+    ok('the public file names a sample source on every amount', any('monthly[1].source' in e for e in errs(put(['monthly', 1, 'source'], 'Payroll'), public=True)))
+    ok('the public file holds no private pattern', any('e-mail' in e for e in errs(put(['gaps', 0, 'who'], 'someone@example.org'), public=True)))
+
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        for f in bf.ALLOWED:
+            shutil.copy(bf.DIR / f, tmp / f)
+        (tmp / 'figures.json').write_text('{}', encoding='utf-8')
+        try:
+            bf.load(tmp / 'sample.json')
+            stray = ''
+        except bf.ContractError as e:
+            stray = str(e)
+        ok('a stray file in the public folder is refused by name', 'figures.json' in stray, stray)
+
+        mine = copy.deepcopy(SAMPLE)
+        mine.update(company='Real </script> Ltd', sample=False)
+        (tmp / 'mine.json').write_text(json.dumps(mine), encoding='utf-8')
+        out = tmp / 'mine.html'
+        rc, said = run('--page', str(tmp / 'mine.json'), str(out))
+        html = out.read_text(encoding='utf-8') if out.exists() else ''
+        ok('--page writes a page', rc == 0 and 'data-finance-desk="#figures"' in html, said)
+        ok('the page names no other file to load', ' src=' not in html and '<link' not in html and 'noindex' in html)
+        ok('the page escapes the figures', html.count('</script>') == 2 and 'Real &lt;/script>' in html)
+        ok('--page does not print a name or an amount', 'Real' not in said and '210000' not in said, said)
+        inside = bf.ROOT / 'inside' / 'finance' / 'mine.html'
+        rc, said = run('--page', str(tmp / 'mine.json'), str(inside))
+        ok('--page never writes into this repository', rc == 1 and not inside.exists(), said)
+        ok('--page never reads from this repository', run('--page', str(bf.DATA), str(out))[0] == 1)
+        mine['monthly'][0]['eur'] = 'a lot'
+        (tmp / 'mine.json').write_text(json.dumps(mine), encoding='utf-8')
+        out.unlink(missing_ok=True)
+        ok('--page writes nothing from a broken file', run('--page', str(tmp / 'mine.json'), str(out))[0] == 1 and not out.exists())
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    print(f'{len(failures)} failures')
+    return 1 if failures else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
