@@ -7,8 +7,8 @@
                                                  sitemap date of the page differs from the file's `updated` date
 
 seats.json is the public copy of the seats file of the house: one entry per seat with its key, title, holder, areas,
-bundle, lens questions, the machinery that runs its staff work, and the gates that apply, each gate with where it
-runs. The house name sits in its one field `house`; every mention of the name in the generated blocks comes from
+bundle, lens questions, the functions folded into it with the condition that splits each one off (ADR-0060), the
+machinery that runs its staff work, and the gates that apply, each gate with where it runs. The house name sits in its one field `house`; every mention of the name in the generated blocks comes from
 there, so a rename is one edit.
 
 The page has one tab per seat next to the static seats tab. A seat's tab is its dashboard: the lens questions, then
@@ -44,7 +44,7 @@ SCHEMA = 1
 SEATS = ['ceo', 'cto', 'cfo', 'chro', 'publisher', 'cmo', 'cko']  # masthead order
 AREAS = build_cockpit.AREA_KEYS  # the cockpit's eight, in its order; the titles come from the powersuit pages (ADR-0031)
 TOP_KEYS = {'schema', 'updated', 'house', 'source', 'where', 'seats'}
-SEAT_KEYS = {'seat', 'title', 'holder', 'areas', 'bundle', 'lens', 'machinery', 'gates'}
+SEAT_KEYS = {'seat', 'title', 'holder', 'areas', 'bundle', 'lens', 'functions', 'machinery', 'gates'}
 NAME_RX = re.compile(r'[A-Za-z0-9][A-Za-z0-9 .,&/:()-]{0,79}')   # titles, holders, machinery and gate names, where keys
 HOUSE_RX = re.compile(r'[A-Za-z0-9][A-Za-z0-9 .-]{0,59}')
 SLUG_RX = re.compile(r'[a-z][a-z0-9-]{0,39}')
@@ -52,6 +52,7 @@ DATE_RX = re.compile(r'\d{4}-\d{2}-\d{2}')
 MAX_WHAT = 400
 MAX_LENS = 160
 MAX_LIST = 20
+MAX_FUNCTIONS = 6
 MIN_LENS, MAX_LENS_ROWS = 2, 6
 MAX_WHERE = 8
 MAX_BYTES = 64 * 1024
@@ -139,6 +140,19 @@ def _lens(v, where, errs):
         _text(q, None, f'{where}[{i}]', errs, MAX_LENS)
 
 
+def _functions(v, where, errs):
+    """The functions folded into a seat (ADR-0060): a list, empty when there is none, of {name, what, split} objects."""
+    if not isinstance(v, list) or len(v) > MAX_FUNCTIONS:
+        errs.append(f'{where}: not a list of at most {MAX_FUNCTIONS} functions')
+        return
+    for i, row in enumerate(v):
+        w = f'{where}[{i}]'
+        if _keys(row, {'name', 'what', 'split'}, w, errs):
+            _text(row['name'], NAME_RX, f'{w}.name', errs)
+            _text(row['what'], None, f'{w}.what', errs, MAX_WHAT)
+            _text(row['split'], None, f'{w}.split', errs, MAX_LENS)
+
+
 def _date(v, where, errs):
     if not (isinstance(v, str) and DATE_RX.fullmatch(v)):
         errs.append(f'{where}: not a date YYYY-MM-DD')
@@ -189,8 +203,13 @@ def check(doc):
         if s['bundle'] is not None and not (isinstance(s['bundle'], str) and SLUG_RX.fullmatch(s['bundle'])):
             errs.append(f'{w}.bundle: null or a slug')
         _lens(s['lens'], f'{w}.lens', errs)
+        _functions(s['functions'], f'{w}.functions', errs)
         _rows(s['machinery'], 'name', f'{w}.machinery', errs)
         _rows(s['gates'], 'check', f'{w}.gates', errs, wheres=set(wheres))
+    names = [f['name'] for s in seats if isinstance(s, dict) and isinstance(s.get('functions'), list)
+             for f in s['functions'] if isinstance(f, dict) and isinstance(f.get('name'), str)]
+    if len(set(names)) != len(names):
+        errs.append('seats: a function is folded into two seats')
     if len(set(keys)) != len(keys):
         errs.append('seats: a seat is listed twice')
     elif keys != [k for k in SEATS if k in keys]:
@@ -246,6 +265,7 @@ def b_lede(doc):
             f'<a href="/inside/cockpit/">cockpit</a>, its staff work runs on the open modules of the '
             f'<a href="/cto-powersuit/">CTO powersuit</a>, and the gates listed under the seat say where each one runs. '
             f'The seats together are the C-suit: one suit per seat, the whole suit for a company. '
+            f'A function with no seat of its own sits under an existing seat, with the condition that splits it off. '
             f'The seats are a data file, <a href="/inside/masthead/seats.json">seats.json</a>; a seat that moves to another '
             f'person is one changed line in it. Each seat also has a tab: its lens questions, then the cockpit\'s panels for '
             f'its areas.')
@@ -266,6 +286,12 @@ def named_seats(doc):
     return len(holders(doc)) > 1
 
 
+def function_rows(s, css):
+    """The functions folded into a seat, one row each with what splits it off; '' when the seat has none (ADR-0060)."""
+    return ''.join(f'<li><b>{esc(f["name"])}</b> {esc(f["what"])} <span class="{css}">Becomes its own seat when: {esc(f["split"])}</span></li>'
+                   for f in s['functions'])
+
+
 def b_seats(doc):
     titles = area_titles()
     named = named_seats(doc)
@@ -275,6 +301,8 @@ def b_seats(doc):
         gates = ''.join(f'<li><code>{esc(r["check"])}</code> <span class="mh-where-chip">{esc(r["where"])}</span> {esc(r["what"])}</li>'
                         for r in s['gates'])
         bundle = esc(s['bundle']) if s['bundle'] else 'none yet'
+        rows = function_rows(s, 'mh-split')
+        functions = f'<div class="mh-functions"><h4>Functions in this seat</h4><ul class="mh-list">{rows}</ul></div>' if rows else ''
         holder_line = (f'<p class="mh-holder">Holder: <b>{esc(s["holder"])}</b> · bundle: <span class="mono">{bundle}</span></p>' if named
                        else f'<p class="mh-holder">Bundle: <span class="mono">{bundle}</span></p>')
         out.append(
@@ -283,6 +311,7 @@ def b_seats(doc):
             f'<h3 id="mh-{esc(s["seat"])}">{esc(s["title"])}</h3>'
             f'{holder_line}'
             f'<ul class="mh-areas" aria-label="Areas">{area_chips(s["areas"], titles)}</ul></div>'
+            f'{functions}'
             f'<div class="mh-cols"><div><h4>Machinery</h4><ul class="mh-list">{machinery}</ul></div>'
             f'<div><h4>Gates</h4><ul class="mh-list">{gates}</ul></div></div>'
             f'</section>')
