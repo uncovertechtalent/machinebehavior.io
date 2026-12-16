@@ -36,6 +36,8 @@ This dashboard has no template variables, and the exporter keeps private reposit
 
 ## DORA metrics (DevOps Research and Assessment)
 
+Default range 6 hours; every panel reads the latest values, so the range does not change what they show.
+
 The four keys of software delivery for two public repositories, [cto-powersuit](https://github.com/uncovertechtalent/cto-powersuit) and [machinebehavior.io](https://github.com/uncovertechtalent/machinebehavior.io). This is the DevOps delivery measure, not DORA (EU) 2022/2554. A deploy is a merge to main. A change failure is a failed CI run on main for a merge commit, shown by cause: change, infra, pin drift, or unclassified. Each repository shows deployment frequency, change lead time, the change failure rate over all failures and over change-caused ones, recovery time, idle red time, and 13 weeks of each. The values cover 30 days and are read from GitHub once a day. The target lines are placeholders nobody has agreed, and no performance band is claimed. The calculations are the [CTO powersuit's](https://github.com/uncovertechtalent/cto-powersuit/tree/main/plugins/sdlc/skills/dora-metrics), unchanged. The public cut (`dora-metrics-public`) has no variables and no time picker; the internal dashboard adds one line per failed run and the state of the feed.
 
 ## Claude Code agents
