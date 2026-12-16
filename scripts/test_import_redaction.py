@@ -52,10 +52,12 @@ class Guard(unittest.TestCase):
         tree = ast.parse(SCRIPT.read_text(encoding="utf-8"))
         node = next(n.value for n in tree.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "REDACT")
         rules = eval(compile(ast.Expression(node), str(SCRIPT), "eval"), {"re": re})  # the list literal of the script itself
-        for text in ("/Users/somebody/notes/x.md", "~/.claude/projects/-Users-somebody/memory/x.md"):
+        for text, want in (("see /Users/somebody/notes/x.md", "see ~/notes/x.md"),
+                           ("(`~/.claude/projects/-Users-somebody/memory/x.md`, memory)", "(`[private path]`, memory)"),
+                           ("/Users/somebody/.claude/projects/-Users-somebody/x.md", "[private path]")):
             for _, rx, to in rules:
                 text = rx.sub(to, text)
-            self.assertNotIn("somebody", text)
+            self.assertEqual(text, want)
 
 
 if __name__ == "__main__":

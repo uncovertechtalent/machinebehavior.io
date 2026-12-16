@@ -84,7 +84,7 @@ SRE work intersects with compliance frameworks and regulatory regimes. See [08-s
 - [Video Summaries](../short-form-video-transcriber/summaries/Tags.md) -- tagged reference material
 ## People as SRE substrate
 
-Same discipline applies to the human substrate the system runs on. Home network = office network = work network — one physical surface, all of it under the same operating frame. The psychology / developmental-position / competency corpora are the people-substrate layer of this SRE practice. The Receipts Standard (a note in the agent's memory) is the LLM-substrate application of the same principles: probe before assert, snapshot before change, receipts not vibes.
+Same discipline applies to the human substrate the system runs on. Home network = office network = work network — one physical surface, all of it under the same operating frame. The psychology / developmental-position / competency corpora are the people-substrate layer of this SRE practice. The Receipts Standard (`[private path]`) is the LLM-substrate application of the same principles: probe before assert, snapshot before change, receipts not vibes.
 
 - Bridge essay: [[interview-training-psychology-parallels|Interview Training as Applied Clinical Psychology]] -- hiring/interviewing as the substrate-observability tooling; 11 explicit parallels between clinical-craft and interview-craft
 - Psychology cluster: [[pillars/psychology/Psychology Cluster|Psychology MOC]] -- substrate atoms (ownership-psychology axis, real-emotional-maturity, nervous-system-regulation, narcissism, fawning, hyper-independence, caretaker-syndrome, learned-helplessness, locus-of-control, amygdala-as-smoke-detector)

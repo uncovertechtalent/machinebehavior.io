@@ -3,7 +3,9 @@
 Written by scripts/import_vault_docs.py. One line per note that was changed on the way in.
 
 - `SRE/Home.md`: 1 x employer redacted
+- `SRE/Home.md`: 1 x agent project path redacted
 - `SRE/manifesto/SRE as Truth Verified Working.md`: 1 x LAN shorthand redacted
+- `SRE/manifesto/SRE as Truth Verified Working.md`: 1 x agent project path redacted
 - `SRE/patterns/Apple Silicon vs Desktop GPU for Inference.md`: 4 x LAN shorthand redacted
 - `SRE/patterns/BM25 Hybrid Retrieval for Graph-RAG.md`: 1 x placeholder word written out
 - `SRE/pillars/01-reliability/README.md`: 1 section(s) dropped, home-lab detail (7 lines)
