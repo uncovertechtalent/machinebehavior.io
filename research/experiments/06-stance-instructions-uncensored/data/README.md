@@ -36,7 +36,7 @@ python3 scripts/export/report.py . --write /tmp/exp06-report.html    # rebuilds 
 
 ## What is not here
 
-- The raw run folders and the hand-label source files. The exporter read them and wrote this folder.
+- The raw run folders and the readers' label files. The exporter read them and wrote this folder.
 - The shell wrappers that only set hosts and paths. In the published scripts, private host names and paths are replaced by `<runs>` and `<export>`, and the exporter's private-pattern list holds one pattern that never matches. The runners need a model server of your own to run again.
 
 ## Licences
