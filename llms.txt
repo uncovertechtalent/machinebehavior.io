@@ -118,6 +118,7 @@ This programme is the evidence for why instructions to a model drift. TYChat is 
 - [r/ModelBehavior](https://www.reddit.com/r/ModelBehavior/): the case-file registry
 - [r/PsAIchology](https://www.reddit.com/r/PsAIchology/): psychology-first case files
 - [r/MachineBehavior](https://www.reddit.com/r/MachineBehavior/): harness engineering
+- [r/ctopowersuit](https://www.reddit.com/r/ctopowersuit/): questions, setups, and missing functions for the CTO powersuit
 - [vestige-kit](https://github.com/uncovertechtalent/vestige-kit): the output filter, packaged, with a calibration procedure
 - [vault-kit](https://github.com/uncovertechtalent/vault-kit): the knowledge-graph scaffold the agents work from
 
