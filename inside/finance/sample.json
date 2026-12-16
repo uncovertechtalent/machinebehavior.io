@@ -4,13 +4,13 @@
  "sample": true,
  "as_of": "2026-12-16",
  "currency": "EUR",
- "note": "Invented figures for a software company of 12 people. They show what this seat reads; none of them is ours.",
+ "note": "Invented figures for a software company of 6 people. They show what this seat reads; none of them is ours.",
  "rates": null,
  "cash": {"balance": 210000, "source": "Sample: bank export"},
  "entries": [
+  {"date": "2026-11-16", "who": "Customer A", "what": "Invoice, 30 days late", "eur": 14000, "state": "late", "why": "Two reminders had no answer", "next": "The chief executive calls the customer", "source": "Sample: open invoices"},
   {"date": "2026-12-28", "who": "Security auditor", "what": "Yearly audit", "eur": -9000, "state": "hold", "why": "Nobody has signed off the report", "next": "The technology seat confirms the report", "source": "Sample: invoice"},
   {"date": "2027-01-11", "who": "Tax office", "what": "VAT for December", "eur": -7500, "state": "due", "source": "Sample: VAT return"},
-  {"date": "2027-01-20", "who": "Customer A", "what": "Invoice, 30 days late", "eur": 14000, "state": "late", "why": "Two reminders had no answer", "next": "The chief executive calls the customer", "source": "Sample: open invoices"},
   {"date": "2027-02-15", "who": "Cloud provider", "what": "Commitment for the year", "eur": -18000, "state": "due", "source": "Sample: contract"}
  ],
  "monthly": [
