@@ -522,6 +522,7 @@ jobs:
     # scripts/test_conformity_law.py checks the law_asks data and that the law_asks key adds only the table and its CSS, so a requirements file without it renders the rest of the page unchanged (#142).
     # scripts/test_build_redirects.py checks the redirect-stub writer (ADR-0038): the stub shape, the refusal to mask an un-moved page, the missing-target error, --check, and an empty list.
     # scripts/test_conformity_redirect_skip.py checks that the gate skips a stub only when its path is a `from` in site/redirects.yml and the file is stub-shaped; a rogue sentinel at an unlisted path is still scanned (ADR-0038).
+    # scripts/test_conformity_agent_autorun.py checks that the gate runs the check for planted agent and editor settings on the repository, in the tier the site config names, and only the recorded copy (#365).
     # scripts/test_import_redaction.py checks that scripts/import_vault_docs.py refuses to run without VAULT_PRIVATE_USER, and that VAULT_PRIVATE_USER=- clears the guard, so the private user name is never published by a silent miss (ADR-0009).
     # scripts/test_site_chrome_theme.py checks the theme by URL, the table numbers and references, and the reading time of paper pages (ADR-0039, ADR-0040, ADR-0041, ADR-0047).
     # scripts/test_site_chrome_side.py checks the licence line, head link and JSON-LD licence of every page (ADR-0055), and the section sidebar on the real site/nav.yml: the accordion groups, the open group, the red-team pages on the research sidebar, sidebar-only links, the page count, and no Topics block (ADR-0044); each group's All link, newest-first order, the five-page cap, the date and one-index rules, the breadcrumbs and the generated index pages (ADR-0045); and the research index and the group indexes as contents lists (ADR-0048).
@@ -551,6 +552,9 @@ jobs:
 
       - name: Gate skips only listed redirect stubs (ADR-0038)
         run: python3 scripts/test_conformity_redirect_skip.py
+
+      - name: Gate check for planted agent and editor settings (#365)
+        run: python3 scripts/test_conformity_agent_autorun.py
 
       - name: Powersuit page generator
         run: python3 scripts/test_build_powersuit.py

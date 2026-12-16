@@ -6,7 +6,7 @@ owner: Stefan Coetzee
 reviewed: 2026-10-09
 review_by: 2027-01-07
 created: 2026-10-09
-updated: 2026-10-25
+updated: 2026-12-16
 type: reference
 ---
 The conformity gate is a set of mechanical checks run by `.github/actions/conformity/run.py` against every published page. A blocking failure stops the deploy; the previous build stays live. Results are rendered at [/conformity/](/conformity/) (self-assessment, not a certification) and stored in `conformity/latest.json`. The requirements under test come from the working draft published at [/conformity/standard/](/conformity/standard/) ([ADR-0019](doc:eng/adr-0019-definition-published-before-committee)).
@@ -38,6 +38,7 @@ The term list stays on the owner's machine, outside every repository, so this ch
 
 - `praise-opener` rule hits.
 - A page missing from `llms.txt`.
+- The checks from the CTO powersuit: `compliance.security-txt`, `compliance.no-third-party`, and `ai-ops.agent-autorun`, which reports every command that agent or editor settings in the repository start on their own and that `.agent-autorun-allow` does not list ([#365](https://github.com/uncovertechtalent/machinebehavior.io/issues/365)).
 - Freshness: pages whose newest date is older than 90 days, or with no date.
 
 ## Exemptions from the rule scan

@@ -47,6 +47,16 @@ Two checks from the CTO powersuit's `compliance` module run in every site's gate
 
 The deploy job stages the site into `$RUNNER_TEMP/site` before the upload, so `.well-known` ships and no other dot path does: `upload-pages-artifact` leaves out every dot path unless `include-hidden-files` is set.
 
+## Agent and editor settings (warn tier)
+
+Opening a repository in a coding agent or an editor can run code from the repository's own files. The check `ai-ops.agent-autorun` from the CTO powersuit reports every command that such settings start on their own: hooks, MCP servers, credential helpers, plugins, tasks that run when the folder opens, and Cursor rules that run a script. It also reports download-and-run lines in `CLAUDE.md` and `AGENTS.md`, large scripts in agent, editor and `.github` folders, and the published markers of the AI Hulud campaign. An entry passes when `.agent-autorun-allow` at the repository root lists it with a fingerprint and a reason. List what is missing with:
+
+```bash
+python3 .github/actions/conformity/compliance/agent_autorun.py .
+```
+
+The file sits unchanged next to the compliance checks and uses the same config key `compliance`, the same sha256 record and the same tiers. Like `actions.pinned` it reads the repository named by `--git-dir` (default: the current directory), never `--root`, because a build output holds no such settings. This site runs it on `warn` since 2026-12-16 (#365), with the false-positive record in `site-tier.json`; a consumer gets `n/a` until it names a tier. What it does not see is listed in the [module's README](https://github.com/uncovertechtalent/cto-powersuit/blob/main/plugins/ai-ops/README.md#ai-opsagent-autorun).
+
 ## Private terms (dry run only)
 
 Names of prospective employers or clients, internal shorthand, family names in business copy, and private hosts and addresses stay out of this repository and its pages. The term list is private and stays on the owner's machine, outside every repository, so the check `private.terms` runs only in a dry run:
