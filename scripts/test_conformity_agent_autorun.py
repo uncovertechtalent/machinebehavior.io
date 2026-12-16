@@ -5,6 +5,7 @@ block tier, and not run when the vendored file differs from its recorded sha256.
 Run from the repo root: python3 scripts/test_conformity_agent_autorun.py"""
 import importlib.util
 import json
+import subprocess
 import tempfile
 import types
 import unittest
@@ -45,6 +46,18 @@ class AgentAutorun(unittest.TestCase):
         self.assertEqual(r["result"], "warn")
         self.assertIn(".claude/settings.json:1", r["evidence"][0])
 
+    def test_a_personal_settings_file_counts_once_git_tracks_it(self):
+        (self.repo / ".claude/settings.local.json").write_text(json.dumps(HOOK))
+        subprocess.run(["git", "init", "-q", str(self.repo)], check=True)
+        self.assertEqual(run.check_compliance(CID)["result"], "pass")
+        subprocess.run(["git", "-C", str(self.repo), "add", "-f", ".claude/settings.local.json"], check=True)
+        self.assertEqual(run.check_compliance(CID)["result"], "warn")
+
+    def test_installed_packages_are_left_out(self):
+        (self.repo / "node_modules/x/.claude").mkdir(parents=True)
+        self.plant(self.repo / "node_modules/x")
+        self.assertEqual(run.check_compliance(CID)["result"], "pass")
+
     def test_the_build_output_is_not_read(self):
         self.plant(self.build)
         self.assertEqual(run.check_compliance(CID)["result"], "pass")
@@ -63,8 +76,11 @@ class AgentAutorun(unittest.TestCase):
         self.assertEqual(run.check_compliance(CID)["result"], "n/a")
 
     def test_a_changed_copy_is_not_run(self):
+        self.tier("warn", source="the powersuit at 2e825cb")
         run.SITE["compliance"]["sha256"] = {"agent_autorun.py": "0" * 64}
-        self.assertIn("not run", run.check_compliance(CID)["detail"])
+        detail = run.check_compliance(CID)["detail"]
+        self.assertIn("not run", detail)
+        self.assertIn("the powersuit at 2e825cb", detail)
 
     def test_this_site_records_the_copy_it_ships(self):
         conf = json.loads((REPO / "conformity/site-tier.json").read_text())["compliance"]

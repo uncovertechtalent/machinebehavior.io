@@ -583,7 +583,7 @@ def check_compliance(cid):
     path = HERE / "compliance" / COMPLIANCE[cid]
     want = SITE.get("compliance", {}).get("sha256", {}).get(COMPLIANCE[cid])
     if want and path.exists() and sha256(path) != want:
-        return {"result": "fail" if tier == "block" else "warn", "detail": f"{tier} tier: compliance/{COMPLIANCE[cid]} differs from the sha256 recorded in the site config (vendored unchanged from the commit in compliance.source); not run", "evidence": [], "hits": []}
+        return {"result": "fail" if tier == "block" else "warn", "detail": f"{tier} tier: compliance/{COMPLIANCE[cid]} differs from the sha256 recorded in the site config (vendored unchanged from {conf.get('source') or 'the commit in compliance.source'}); not run", "evidence": [], "hits": []}
     try:
         spec = importlib.util.spec_from_file_location(cid.replace(".", "_").replace("-", "_"), path)
         mod = importlib.util.module_from_spec(spec)

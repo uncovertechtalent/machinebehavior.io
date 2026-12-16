@@ -38,6 +38,7 @@ The term list stays on the owner's machine, outside every repository, so this ch
 
 - `praise-opener` rule hits.
 - A page missing from `llms.txt`.
+- The checks from the CTO powersuit: `compliance.security-txt`, `compliance.no-third-party`, and `ai-ops.agent-autorun`, which reports every command that agent or editor settings in the repository start on their own and that `.agent-autorun-allow` does not list ([#365](https://github.com/uncovertechtalent/machinebehavior.io/issues/365)).
 - Freshness: pages whose newest date is older than 90 days, or with no date.
 
 ## Exemptions from the rule scan
