@@ -4,6 +4,7 @@ order: 40
 labels: grafana, dashboards, public
 owner: Stefan Coetzee
 created: 2026-10-09
+updated: 2026-12-16
 reviewed: 2026-10-09
 review_by: 2027-01-07
 type: reference

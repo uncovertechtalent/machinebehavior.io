@@ -2,7 +2,7 @@ title: Inside portal
 summary: Inside is one static page that reads live data in the browser: site status, the deploy feed, the latest work, experiments and the Grafana dashboards.
 order: 60
 created: 2026-10-14
-updated: 2026-10-28
+updated: 2026-12-16
 labels: inside, portal, frontend
 owner: Stefan Coetzee
 reviewed: 2026-10-09
