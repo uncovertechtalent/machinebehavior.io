@@ -26,7 +26,7 @@ The live operations view sits on its own page, [Mission Control](/inside/mission
 | Deploy feed | `/inside/deploys.json`, written by the deploy job from the GitHub Actions API for the two public repositories | A snapshot as of the last deploy of machinebehavior.io; the visitor's browser sends no request to GitHub |
 | Front page (latest, most linked) | `/map/graph.json` | Cross-posts of one piece are merged; site order mb, UTT, TYChat, Substack |
 | Experiments | Eval 04 figures in the page, plus `/conformity/probes/latest.json` for the weekly probe | |
-| Dashboards | Grafana public dashboards in an iframe | Loaded when the section scrolls into view; `#dashboards/<key>` opens a tab (deploys, finops, llm, host, search); the agents dashboard has its tab on [Mission Control](/inside/mission-control/) |
+| Dashboards | Grafana public dashboards in an iframe | Loaded when the section scrolls into view; `#dashboards/<key>` opens a tab (deploys, dora, finops, llm, host, search); the agents dashboard has its tab on [Mission Control](/inside/mission-control/) |
 | Second brain (CKO seat) | `/map/` in an iframe | Loaded when the card scrolls into view; the frame ignores the pointer until the reader clicks "Click to explore"; a click on a node of this site inside the frame opens that page in the top window |
 | Docs | [Inside docs](/inside/docs/) | The documentation tree; see [Docs tree](doc:eng/docs-tree) |
 | Board | [Board](/inside/board/), from `/inside/board/issues.json` written by the deploy job | Work items from GitHub Issues; see [Ticket board](doc:eng/board) |

@@ -1,5 +1,5 @@
 title: Public dashboards
-summary: The six Grafana dashboards shared at grafana.scoetzee.de, what their panels show, and how each public cut differs from the internal dashboard.
+summary: The seven Grafana dashboards shared at grafana.scoetzee.de, what their panels show, and how each public cut differs from the internal dashboard.
 order: 40
 labels: grafana, dashboards, public
 owner: Stefan Coetzee
@@ -7,18 +7,19 @@ reviewed: 2026-10-09
 review_by: 2027-01-07
 type: reference
 ---
-Six dashboards are public at https://grafana.scoetzee.de and framed on [Inside](/inside/#dashboards). Grafana public dashboards do not resolve template variables, so every public dashboard is built without them in [grafana/build.py](https://github.com/uncovertechtalent/agent-observability/blob/main/grafana/build.py).
+Seven dashboards are public at https://grafana.scoetzee.de and framed on [Inside](/inside/#dashboards). Grafana public dashboards do not resolve template variables, so every public dashboard is built without them in [grafana/build.py](https://github.com/uncovertechtalent/agent-observability/blob/main/grafana/build.py).
 
 | Dashboard | Grafana uid | Link |
 |---|---|---|
 | Website deploys | site-deploys | [open](https://grafana.scoetzee.de/public-dashboards/e0f6a0c8f3a64884a67faac5cf4c3ad4) |
+| DORA metrics (DevOps Research and Assessment) | dora-metrics-public | [open](https://grafana.scoetzee.de/public-dashboards/10dd5102d440417ba7b855205efc7280) |
 | Claude Code agents, public | claude-code-public | [open](https://grafana.scoetzee.de/public-dashboards/3a4ba6b21e6f4924ab2845b47a300af0) |
 | FinOps: the bill, public | finops-public | [open](https://grafana.scoetzee.de/public-dashboards/9a0e4c394fc14f9880e766524aa637e8) |
 | Host (Ollama box), public | host-public | [open](https://grafana.scoetzee.de/public-dashboards/81c9dfd269cc430abaf6a6ce7b64c4d6) |
 | Local LLM (Ollama), public | local-llm-public | [open](https://grafana.scoetzee.de/public-dashboards/e6a9dd2153004ad0a868ce6f0e19071f) |
 | SearXNG search engines | searxng-public | [open](https://grafana.scoetzee.de/public-dashboards/8bfa9ce4bdb946de8c37c738c9e61346) |
 
-On 2026-10-09 each link returned the dashboard named in the table, with the same panels as the JSON in the repository. The FinOps link was checked on 2026-10-31 the same way: it returned the dashboard named in the table, with the 44 panels of the JSON (rows counted), and the login page of the host still answered 404.
+On 2026-10-09 each link returned the dashboard named in the table, with the same panels as the JSON in the repository. The FinOps link was checked on 2026-10-31 the same way: it returned the dashboard named in the table, with the 44 panels of the JSON (rows counted), and the login page of the host still answered 404. The DORA link was checked on 2026-12-16: it returned the dashboard named in the table, its login page answered 404, and its panel responses held no host, address, commit identifier, or pull request author.
 
 ## Website deploys
 
@@ -30,6 +31,10 @@ Default range 7 days, refresh every minute.
 - Run log: one line per run, with titles for the public repositories only.
 
 This dashboard has no template variables, and the exporter keeps private repository details out of Loki, so it is shared as built.
+
+## DORA metrics (DevOps Research and Assessment)
+
+The four keys of software delivery for two public repositories, [cto-powersuit](https://github.com/uncovertechtalent/cto-powersuit) and [machinebehavior.io](https://github.com/uncovertechtalent/machinebehavior.io). This is the DevOps delivery measure, not DORA (EU) 2022/2554. A deploy is a merge to main. A change failure is a failed CI run on main for a merge commit, shown by cause: change, infra, pin drift, or unclassified. Each repository shows deployment frequency, change lead time, the change failure rate over all failures and over change-caused ones, recovery time, idle red time, and 13 weeks of each. The values cover 30 days and are read from GitHub once a day. The target lines are placeholders nobody has agreed, and no performance band is claimed. The calculations are the [CTO powersuit's](https://github.com/uncovertechtalent/cto-powersuit/tree/main/plugins/sdlc/skills/dora-metrics), unchanged. The public cut (`dora-metrics-public`) has no variables and no time picker; the internal dashboard adds one line per failed run and the state of the feed.
 
 ## Claude Code agents
 
