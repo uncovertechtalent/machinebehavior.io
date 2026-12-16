@@ -33,6 +33,7 @@ The claims ledger lists each claim of the programme with its status, receipts an
 - 2026-09-22: weighted catches replaced by blocked-turn events (cold start 7x to about 5x; 297 em-dash catches to 100 blocked turns).
 - 2026-09-29: "8 stance-layer relapses" corrected to six stance and two lexical.
 - 2026-09-29: "every lexical relapse" corrected to every relapse that matches the scanner's catalogue.
+- 2026-12-16: "every answer labelled blind" (experiment 06) corrected to at least one blind read by a model reader; for 1,015 of the labels the first read was not blind, and no person labelled any.
 
 The three layers are frozen (lexical, stance, premise). A failure that fits none of them counts against the first claim.
 
