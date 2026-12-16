@@ -59,6 +59,7 @@
  },
  "citeAs": "@misc{machinebehavior_exp06_2026, title={Stance instructions on uncensored language models (experiment 06)}, author={{machinebehavior.io}}, year={2026}, url={https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/}}",
  "datePublished": "2026-11-24",
+ "dateModified": "2026-12-16",
  "version": "0.2.1",
  "inLanguage": [
   "en"

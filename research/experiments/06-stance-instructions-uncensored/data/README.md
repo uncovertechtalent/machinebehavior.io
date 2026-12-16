@@ -39,6 +39,10 @@ python3 scripts/export/report.py . --write /tmp/exp06-report.html    # rebuilds 
 - The raw run folders and the readers' label files. The exporter read them and wrote this folder.
 - The shell wrappers that only set hosts and paths. In the published scripts, private host names and paths are replaced by `<runs>` and `<export>`, and the exporter's private-pattern list holds one pattern that never matches. The runners need a model server of your own to run again.
 
+## Corrections
+
+- **2026-12-16, version 0.2.1:** this README, `croissant.json`, and the pages called the labels hand labels or credited them to a person. Model readers gave every label. No label, record, or claim changed.
+
 ## Licences
 
 - **Data:** every file outside `scripts/` is licensed under Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/. Credit "Stefan Coetzee, machinebehavior.io, experiment 06".
