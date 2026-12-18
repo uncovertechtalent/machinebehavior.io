@@ -105,6 +105,17 @@ with contextlib.redirect_stdout(io.StringIO()):
         case(f'main: {name}, exit 0', pin.main([], read_tags=lambda u, t=tagset: t, api=api), 0)
         case(f'main: {name}, no call', calls, [])
 
+# run(): an API failure, of any OSError kind, is a warning and exit 0, never a red job check on main.
+def failing(method, path, payload=None):
+    raise TimeoutError('read timed out')
+
+
+out = io.StringIO()
+with contextlib.redirect_stdout(out):
+    code = pin.run([], read_tags=lambda u: [real_pin, newer], api=failing)
+case('run: API timeout exits 0', code, 0)
+case('run: API timeout warns', '::warning::powersuit pin issue failed' in out.getvalue(), True)
+
 # list_open pages until a short page.
 pages = {1: [{'number': i} for i in range(100)], 2: [{'number': 100}, {'number': 101}]}
 seen = []

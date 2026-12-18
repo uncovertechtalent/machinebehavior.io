@@ -15,7 +15,7 @@ build_powersuit.newer_tags; scripts/test_powersuit_pin_issue.py holds the two to
 
 Run from the repo root:  GH_TOKEN=... python3 scripts/powersuit_pin_issue.py
 """
-import json, os, subprocess, sys, urllib.error, urllib.request
+import http.client, json, os, subprocess, sys, urllib.error, urllib.request
 from pathlib import Path
 
 sys.dont_write_bytecode = True  # no __pycache__ in the repository
@@ -138,9 +138,15 @@ def main(argv, read_tags=tags, api=call):
     return 0
 
 
-if __name__ == '__main__':
+def run(argv, **kw):
+    """main() with every API or read failure turned into a warning and exit 0: a red job check on the main commit is the
+    false red that ADR-0057 removed. A lasting failure, such as a refused token, shows only as that warning."""
     try:
-        sys.exit(main(sys.argv[1:]))
-    except (urllib.error.URLError, KeyError, ValueError) as e:
-        print(f'::warning::powersuit pin issue failed: {e}')
-        sys.exit(1)
+        return main(argv, **kw)
+    except (OSError, http.client.HTTPException, KeyError, ValueError) as e:  # OSError covers URLError, timeouts, resets
+        print(f'::warning::powersuit pin issue failed, nothing more changed: {e}')
+        return 0
+
+
+if __name__ == '__main__':
+    sys.exit(run(sys.argv[1:]))

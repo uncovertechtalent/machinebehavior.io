@@ -25,7 +25,7 @@ ADR-0057 named the gap it left: a warning on a green run notifies nobody, so a s
 - The issue carries the labels `type: chore` and `area: site`, so it shows on the [board](/inside/board/) with its text. This is the one issue whose `type:` label no maintainer sets; its text is a fixed template whose only variable parts are two release tags of the form `vX.Y.Z`.
 - The job lists the open issues and finds its own by a marker in the body and the workflow's own author, with no server-side filter. An issue a person opened is never touched. On closing, it closes first and comments after, so a failed comment is never repeated.
 - When the tags cannot be read, or the list does not hold the pin, or the pin is not a `vX.Y.Z` tag, nothing changes: none of these proves that the pin moved. The version order is the one the pull request check uses (`build_powersuit.newer_tags`), and a test holds the two to the same answer.
-- The job is `continue-on-error`. A failed call never turns the run red, which would undo ADR-0057.
+- The job is `continue-on-error`, and the script turns every API or read failure into a warning with exit 0, so neither the run nor the job's own check on the main commit turns red, which would undo ADR-0057. A lasting failure, such as a refused token, shows only as that warning.
 
 The pin itself still moves only through a pull request that bumps `site/powersuit.yml` and rebuilds, checked by a person, as under [ADR-0030](doc:eng/adr-0030-powersuit-pages-from-the-release).
 
