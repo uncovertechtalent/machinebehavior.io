@@ -139,7 +139,7 @@ def check_card(c, where, view, seat, seat_ids):
         for k in ('src', 'url'):
             if k not in c:
                 errs.append(f'{where}: a real card names and links its source; {k} is missing')
-        if 'url' in c and not (isinstance(c['url'], str) and (c['url'].startswith('https://') or c['url'].startswith('/'))
+        if 'url' in c and not (isinstance(c['url'], str) and (c['url'].startswith('https://') or (c['url'].startswith('/') and not c['url'].startswith('//')))
                                and not ve.hidden(c['url']) and len(c['url']) <= 300):
             errs.append(f'{where}.url: not an https address or a root-absolute path')
     hits = sorted({h for t in card_texts(c) if isinstance(t, str) for h in held(t)})
@@ -284,7 +284,7 @@ def load_routes(path, seat_ids):
     files all sit under one folder, and the days a merged one stays in Done."""
     doc = json.loads(path.read_text(encoding='utf-8'))
     errs = []
-    if set(doc) != {'schema', 'repo_seat', 'path_seat', 'done_days'} or doc.get('schema') != SCHEMA:
+    if set(doc) != {'schema', 'repo_seat', 'path_seat', 'shared_files', 'done_days'} or doc.get('schema') != SCHEMA:
         errs.append('keys or schema')
     for repo, seat in (doc.get('repo_seat') or {}).items():
         if not bc.REPO_RX.fullmatch(repo) or seat not in seat_ids:
@@ -292,6 +292,8 @@ def load_routes(path, seat_ids):
     for r in doc.get('path_seat') or []:
         if set(r) != {'repo', 'prefix', 'seat'} or not bc.REPO_RX.fullmatch(str(r.get('repo'))) or not PREFIX_RX.fullmatch(str(r.get('prefix'))) or r.get('seat') not in seat_ids:
             errs.append(f'path_seat {r}')
+    if not (isinstance(doc.get('shared_files'), list) and all(isinstance(n, str) and PREFIX_RX.fullmatch(n + '/') for n in doc['shared_files'])):
+        errs.append('shared_files: a list of file names')
     if not (isinstance(doc.get('done_days'), int) and 1 <= doc['done_days'] <= bc.WINDOW_DAYS):
         errs.append('done_days: 1 to the cockpit window')
     if errs:
@@ -304,8 +306,9 @@ def closes(body):
 
 
 def path_seat(repo, files, routes):
-    """The seat whose folder in this repository holds every changed file of a pull request, or None."""
-    names = [f.get('filename') or '' for f in files]
+    """The seat whose folder in this repository holds every changed file of a pull request, the shared index files
+    (sitemap, llms.txt) left aside, or None."""
+    names = [n for n in (f.get('filename') or '' for f in files) if n not in routes['shared_files']]
     for r in routes['path_seat']:
         if r['repo'] == repo and names and all(n.startswith(r['prefix']) for n in names):
             return r['seat']
@@ -334,9 +337,13 @@ def pr_items(ck, routes, now):
             if i['state'] != 'open' and not merged >= start:
                 continue  # closed unmerged, or merged before the window
             shut = closes(i.get('body'))
-            for n in shut:
-                if n not in names:
-                    names[n] = {l['name'] for l in (bc.get(f'{bc.API}/repos/{repo}/issues/{n}') or {}).get('labels') or []}
+            try:
+                for n in shut:
+                    if n not in names:
+                        names[n] = {l['name'] for l in (bc.get(f'{bc.API}/repos/{repo}/issues/{n}') or {}).get('labels') or []}
+            except SystemExit:
+                report(f'left off: {bc.short(repo)} pull request {i["number"]}, a closing reference could not be read')
+                continue  # its security label is unknown, so it goes on no board
             area = next((a for a in (bc.labelled(names[n], 'area:', bc.AREA_KEYS) for n in shut) if a), None)
             seat = None
             if area is None:

@@ -7,5 +7,6 @@
  "path_seat": [
   {"repo": "uncovertechtalent/machinebehavior.io", "prefix": "research/", "seat": "publisher"}
  ],
+ "shared_files": ["sitemap.xml", "llms.txt"],
  "done_days": 14
 }

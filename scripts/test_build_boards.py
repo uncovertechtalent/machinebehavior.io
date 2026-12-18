@@ -344,7 +344,10 @@ class RouteGitHub:
         if '/pulls/' in url:
             return self.pulls[int(url.rsplit('/', 1)[1])]
         if '/issues/' in url:
-            return self.single[int(url.rsplit('/', 1)[1])]
+            n = int(url.rsplit('/', 1)[1])
+            if n not in self.single:
+                raise SystemExit(f'not found: {n}')
+            return self.single[n]
         if url.endswith('/status'):
             return {'total_count': 0, 'state': 'pending'}
         return self.runs
@@ -377,6 +380,9 @@ def test_pr_routes():
     except bb.ContractError:
         ok('a route to a seat that does not exist breaks the routing contract', True)
     ok('closing keywords are read, other mentions are not', bb.closes('Closes #12, fixes: #13, see #14, Resolved #15') == [12, 13, 15])
+    ok('a new page with its sitemap and llms.txt entries still goes by its folder',
+       bb.path_seat(MB, [{'filename': 'research/p/index.html'}, {'filename': 'sitemap.xml'}, {'filename': 'llms.txt'}], routes) == 'publisher'
+       and bb.path_seat(MB, [{'filename': 'sitemap.xml'}], routes) is None)
     ok('a pull request with no files matches no folder', bb.path_seat(MB, [], routes) is None and bb.path_seat(PS, [{'filename': 'research/a.md'}], routes) is None)
     good = {'state': 'open', 'draft': False, 'head': {'sha': HEAD}}
     review, green = [comment(LOCAL.format(HEAD[:7]))], {'check_runs': [{'status': 'completed', 'conclusion': 'success'}]}
@@ -389,7 +395,8 @@ def test_pr_routes():
                 raw_pr(MB, 407, state='closed', merged='2026-12-15T09:00:00Z'),    # merged in the window
                 raw_pr(MB, 408, state='closed', merged='2026-11-20T09:00:00Z'),    # merged before it
                 raw_pr(MB, 409, state='closed'),                                   # closed unmerged
-                raw_pr(MB, 410)],                                                  # a draft
+                raw_pr(MB, 410),                                                   # a draft
+                raw_pr(MB, 411, body='Fixes #999')],                               # a closing reference that cannot be read                                                  # a draft
            PS: [raw_pr(PS, 137, body='closes #99')],                               # issue 99 read on its own
            TY: [raw_pr(TY, 5)]}                                                    # no default seat
     pulls = {n: dict(good) for n in (398, 400, 402, 403, 137)}
@@ -400,7 +407,7 @@ def test_pr_routes():
     base = dict(ck([]), repos=[MB, PS, TY])
     items = with_github(fake, lambda: bb.pr_items(base, routes, now))
     nums = {x['number'] for x in items}
-    ok('unlabelled pull requests are read; labelled, untrusted, closed unmerged, old, and unrouted ones are not',
+    ok('unlabelled pull requests are read; labelled, untrusted, closed unmerged, old, unrouted, and unreadable ones are not',
        nums == {398, 400, 402, 403, 407, 410, 137}, sorted(nums))
     full = dict(base, items=items)
     st = with_github(fake, lambda: bb.fetch_state(full))
