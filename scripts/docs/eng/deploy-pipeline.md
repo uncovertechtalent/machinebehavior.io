@@ -70,7 +70,7 @@ Until the cutover, GitHub Pages serves the site. A failed job 6 then leaves Page
 
 Permissions: `contents: read`, `issues: write`. Runs on `main` only (push, manual and weekly runs), beside the other jobs ([ADR-0062](doc:eng/adr-0062-powersuit-pin-keeps-one-open-issue)).
 
-`scripts/powersuit_pin_issue.py` compares the release pinned in `site/powersuit.yml` with the release tags of the powersuit repository. While a newer tag exists it keeps one open issue on the [board](/inside/board/) that says which release to move to; when the pin is the newest release it comments and closes that issue. It finds its issue by a marker in the body and the workflow's own author, so it never touches an issue a person opened. When the tags cannot be read it changes nothing. The job is `continue-on-error` and never fails the run. `python3 scripts/test_powersuit_pin_issue.py` tests it; job 5 runs it.
+The job checks out `main`, so a re-run of an older run reads the current pin. `scripts/powersuit_pin_issue.py` compares the release pinned in `site/powersuit.yml` with the release tags of the powersuit repository. While a newer tag exists it keeps one open issue on the [board](/inside/board/) that says which release to move to; when the pin is the newest release it comments and closes that issue. It finds its issue by a marker in the body and the workflow's own author, so it never touches an issue a person opened. When the tags cannot be read it changes nothing. The job is `continue-on-error` and never fails the run. `python3 scripts/test_powersuit_pin_issue.py` tests it; job 5 runs it.
 
 ## What happens around a deploy
 

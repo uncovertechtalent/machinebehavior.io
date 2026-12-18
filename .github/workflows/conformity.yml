@@ -493,9 +493,10 @@ jobs:
       contents: read    # check out site/powersuit.yml
       issues: write     # open, update and close the one pin issue
     steps:
-      - name: Checkout
+      - name: Checkout (main, so a re-run of an older run reads the current pin)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: main
           persist-credentials: false
 
       - name: Open, update or close the pin issue
