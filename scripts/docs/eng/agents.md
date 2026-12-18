@@ -4,7 +4,7 @@ order: 16
 labels: agents, ai-ops, harness
 owner: Stefan Coetzee
 created: 2026-10-11
-updated: 2026-11-25
+updated: 2026-12-18
 reviewed: 2026-10-11
 review_by: 2027-01-09
 type: reference
