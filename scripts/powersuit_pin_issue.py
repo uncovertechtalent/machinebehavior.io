@@ -9,12 +9,13 @@ closes it with a comment once the pin is the newest release. It never opens a pu
 its own; an issue opened with the workflow token starts no workflow.
 
 The issue is found by a marker in its body and its author, so a person's issue with a similar title is never touched.
-When the tag list cannot be read, nothing changes: an open issue stays open, since a read error is no proof that the
-pin moved.
+When the tag list cannot be read, or does not hold the pin, or the pin is not a vX.Y.Z tag, nothing changes: an open
+issue stays open, since none of these proves that the pin moved. The version order is the one of
+build_powersuit.newer_tags; scripts/test_powersuit_pin_issue.py holds the two to the same answer.
 
 Run from the repo root:  GH_TOKEN=... python3 scripts/powersuit_pin_issue.py
 """
-import json, os, subprocess, sys, urllib.error, urllib.parse, urllib.request
+import json, os, subprocess, sys, urllib.error, urllib.request
 from pathlib import Path
 
 sys.dont_write_bytecode = True  # no __pycache__ in the repository
@@ -52,6 +53,11 @@ def newest_above(pin, all_tags):
     return max(above, key=ver) if above else None
 
 
+def proof(pin, all_tags):
+    """True when the tag list can show whether the pin is behind: the pin is a vX.Y.Z tag and the list holds it."""
+    return ver(pin) is not None and pin in all_tags
+
+
 def title(pin, newest):
     return f'Powersuit pages: pin {pin} is behind release {newest}'
 
@@ -77,8 +83,9 @@ def plan(pin, newest, open_issue, repo_url):
         return []
     if open_issue is not None:
         n = open_issue['number']
-        return [('POST', f'/issues/{n}/comments', {'body': f'The pin is now {pin}, the newest release. Closed by the Conformity workflow.'}),
-                ('PATCH', f'/issues/{n}', {'state': 'closed', 'state_reason': 'completed'})]
+        # Close first: if the comment then fails, no later run repeats it on a closed issue.
+        return [('PATCH', f'/issues/{n}', {'state': 'closed', 'state_reason': 'completed'}),
+                ('POST', f'/issues/{n}/comments', {'body': f'The pin is now {pin}, the newest release. Closed by the Conformity workflow.'})]
     return []
 
 
@@ -90,6 +97,17 @@ def find_open(issues):
         if (i.get('user') or {}).get('login') == BOT and MARKER in (i.get('body') or ''):
             return i
     return None
+
+
+def list_open(api, pages=10):
+    """Every open issue, in pages of 100. The match is made in find_open, by author and marker, not by a server filter."""
+    out = []
+    for page in range(1, pages + 1):
+        got = api('GET', f'/issues?state=open&per_page=100&page={page}')
+        out.extend(got)
+        if len(got) < 100:
+            break
+    return out
 
 
 def call(method, path, payload=None):
@@ -107,8 +125,11 @@ def main(argv, read_tags=tags, api=call):
     if all_tags is None:
         print(f'::warning::powersuit pin issue: cannot list the tags of {repo_url}; nothing changed')
         return 0
+    if not proof(pin, all_tags):
+        print(f'::warning::powersuit pin issue: the pin {pin} is not a vX.Y.Z tag listed by {repo_url}; nothing changed')
+        return 0
     newest = newest_above(pin, all_tags)
-    open_issue = find_open(api('GET', f'/issues?state=open&creator={urllib.parse.quote(BOT)}&per_page=100'))
+    open_issue = find_open(list_open(api))
     steps = plan(pin, newest, open_issue, repo_url)
     for method, path, payload in steps:
         api(method, path, payload)

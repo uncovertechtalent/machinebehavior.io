@@ -22,16 +22,16 @@ ADR-0057 named the gap it left: a warning on a green run notifies nobody, so a s
 
 - A job in the Conformity workflow, on `main` only (push, manual and weekly runs), keeps one open issue while `site/powersuit.yml` pins a release older than the newest `v*` tag of the powersuit repository. A newer tag since the issue was opened updates its title and text. When the pin is the newest release, the job comments and closes the issue.
 - The job uses the workflow token with `issues: write` for this job only. No credential is stored; an issue opened with the workflow token starts no workflow, so it cannot loop.
-- The issue carries the labels `type: chore` and `area: site`, so it shows on the [board](/inside/board/) with its text.
-- The job finds its issue by a marker in the body and the workflow's own author. An issue a person opened is never touched.
-- When the tags cannot be read, nothing changes: a read error is no proof that the pin moved.
+- The issue carries the labels `type: chore` and `area: site`, so it shows on the [board](/inside/board/) with its text. This is the one issue whose `type:` label no maintainer sets; its text is a fixed template whose only variable parts are two release tags of the form `vX.Y.Z`.
+- The job lists the open issues and finds its own by a marker in the body and the workflow's own author, with no server-side filter. An issue a person opened is never touched. On closing, it closes first and comments after, so a failed comment is never repeated.
+- When the tags cannot be read, or the list does not hold the pin, or the pin is not a `vX.Y.Z` tag, nothing changes: none of these proves that the pin moved. The version order is the one the pull request check uses (`build_powersuit.newer_tags`), and a test holds the two to the same answer.
 - The job is `continue-on-error`. A failed call never turns the run red, which would undo ADR-0057.
 
 The pin itself still moves only through a pull request that bumps `site/powersuit.yml` and rebuilds, checked by a person, as under [ADR-0030](doc:eng/adr-0030-powersuit-pages-from-the-release).
 
 ## Consequences
 
-- A stale pin is visible on the board within one run on `main`, and the weekly run catches it when nothing is merged.
+- A stale pin gets its issue on GitHub within one run on `main`, and the weekly run catches it when nothing is merged. The [board](/inside/board/) is a snapshot taken by the deploy job, which runs beside this job, so the issue reaches the board on that deploy or the next one.
 - The issue closes itself after the bump, so it needs no cleanup.
 - The repository now writes issues from a workflow. The scope is one job, one repository, and issues only; the script edits only its own issue.
 - `scripts/test_powersuit_pin_issue.py` covers when the issue opens, follows a newer tag, closes, and that only the workflow's own issue is touched.
