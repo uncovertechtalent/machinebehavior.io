@@ -150,7 +150,8 @@ def test_place():
     ok('only the holder\'s board names a seat on its cards', all('seat' not in c for k, cs in out.items() if k != 'ceo' for c in cs))
     ok('a dropped item shows nowhere', not where(out, 'Dropped item'))
     ok('a private address and a price keep a card off the board, counted',
-       not where(out, 'Move the box at 172.16.20.20') and not where(out, 'Price list at €40 a month') and held == 3, f'held={held}')
+       not where(out, 'Move the box at 172.16.20.20') and not where(out, 'Price list at €40 a month') and len(held) == 3, f'held={held}')
+    ok('the held cards are named by their public source', f'{PS.split("/")[1]} pull request 12' in held, str(held))
     ok('a tracker id in a title keeps the card off the board', not where(out, 'Mention of vault-zz99 in a title'))
     text = json.dumps(out)
     ok('no ledger record id on any card', 'vault-ab12' not in text and 'vault-cd34' not in text and 'vault-ef56' not in text)
@@ -164,8 +165,12 @@ def test_place():
     ok('the ledger cards link the ledger on the board', all(c['url'] == '/inside/board/#ledger-h' for cs in out.values() for c in cs if c['src'].startswith('public ledger')))
     ok('Done is newest first', [c['title'] for c in out['ceo'] if c['list'] == 'Done'] == ['Ledger record of money, done', 'Closed security fix'],
        str([c['title'] for c in out['ceo'] if c['list'] == 'Done']))
-    ok('In work is blocked first, then oldest first',
-       [c['list'] for c in out['cto']].count('In work') >= 3)
+    pair = [tc.item(MB, 20, 'people', 'open', title='Open, older', created='2026-12-01'),
+            tc.item(MB, 21, 'people', 'blocked', title='Blocked, newer', created='2026-12-05'),
+            tc.item(MB, 22, 'people', 'open', title='Open, newest', created='2026-12-09')]
+    o, _ = bb.place(seats(), ck(pair), led([]), pipe([]), {f'{MB}#{n}': st() for n in (20, 21, 22)})
+    ok('In work is blocked first, then oldest first', [c['title'] for c in o['chro']] == ['Blocked, newer', 'Open, older', 'Open, newest'],
+       str([c['title'] for c in o['chro']]))
     doc = bb.real_doc(seats(), ck(items), led(records), pipe(pieces), state)
     ok('the real file keeps the card contract', bb.check(doc, 'real', [s['seat'] for s in seats()]) == [], str(bb.check(doc, 'real', [s['seat'] for s in seats()])))
     try:
@@ -192,6 +197,9 @@ def test_contract():
     ok('a sample card with a source key fails', fails(lambda d: d['seats']['cfo'][0].update(src='x'), text='unknown key'))
     ok('a card with a tracker id fails', fails(lambda d: d['seats']['cfo'][0].update(title='See vault-ab12'), text='tracker id'))
     ok('a card with a price fails', fails(lambda d: d['seats']['cfo'][0].update(title='Pay $300 now'), text='price'))
+    for form in ('EUR 7,200 a year', 'Cost 40 €', 'Cost 40€', '1,200 euros'):
+        ok(f'a price written as {form!r} fails', fails(lambda d, f=form: d['seats']['cfo'][0].update(title=f), text='price'))
+    ok('a word like vault-notes is not a tracker id', not bb.held('Read the vault-notes page'))
     ok('a card with a private address fails', fails(lambda d: d['seats']['cfo'][0].update(title='On 10.0.0.5'), text='private IPv4'))
     ok('a seat tag off the holder\'s board fails', fails(lambda d: d['seats']['cfo'][0].update(seat='cto'), text='only a card on the holder'))
     ok('a seat that seats.json does not have fails', fails(lambda d: d['seats'].update(cxo=[]), text='not a seat'))
@@ -232,6 +240,79 @@ def test_render():
     ok('the holder\'s board counts the cards held back', '2 cards held back' in ceo)
 
 
+class FakeGitHub:
+    """Stands in for bc.get and bc.pages: open and closed issue lists per repository, pull requests, comments, checks."""
+    def __init__(self, open_=(), closed=(), pulls=None, comments=None, runs=None):
+        self.open, self.closed, self.pulls = list(open_), list(closed), pulls or {}
+        self.comments, self.runs = comments or {}, runs or {}
+
+    def pages(self, path, params):
+        if path.endswith('/comments'):
+            return self.comments.get(int(path.split('/')[-2]), [])
+        return self.open if params.get('state') == 'open' else self.closed
+
+    def get(self, url):
+        if '/pulls/' in url:
+            return self.pulls[int(url.rsplit('/', 1)[1])]
+        if url.endswith('/status'):
+            return {'total_count': 0, 'state': 'pending'}
+        return self.runs
+
+
+def issue(n, labels=(), pr=False):
+    d = {'number': n, 'labels': [{'name': x} for x in labels]}
+    if pr:
+        d['pull_request'] = {}
+    return d
+
+
+def with_github(fake, fn):
+    get, pages = bb.bc.get, bb.bc.pages
+    bb.bc.get, bb.bc.pages = fake.get, fake.pages
+    try:
+        return fn()
+    finally:
+        bb.bc.get, bb.bc.pages = get, pages
+
+
+def stops(fn):
+    try:
+        fn()
+        return False
+    except SystemExit:
+        return True
+
+
+def test_fetch_state():
+    open_pr = tc.item(MB, 1, 'delivery', 'in_progress', pr=True)
+    open_issue = tc.item(MB, 2, 'delivery', 'open')
+    done = tc.item(MB, 3, 'delivery', 'done', closed='2026-12-10')
+    green = {'check_runs': [{'status': 'completed', 'conclusion': 'success'}]}
+    review = [comment(LOCAL.format(HEAD[:7]))]
+    ok_pull = {'state': 'open', 'draft': False, 'head': {'sha': HEAD}}
+    fake = FakeGitHub(open_=[issue(1, pr=True), issue(2)], closed=[issue(3, ['security'])], pulls={1: ok_pull},
+                      comments={1: review}, runs=green)
+    st = with_github(fake, lambda: bb.fetch_state(ck([open_pr, open_issue, done])))
+    ok('a ready pull request, reviewed on its head and green, may be approved', st[f'{MB}#1']['approvable'])
+    ok('a closed item with a security label keeps it', st[f'{MB}#3']['security'])
+    out, _ = bb.place(seats(), ck([open_pr, open_issue, done]), led([]), pipe([]), st)
+    ok('closed security work with only a label shows in Done with its tag',
+       all(c.get('fn') == 'security' for cs in out.values() for c in cs if c['title'] == 'Item 3'))
+    gone = FakeGitHub(open_=[issue(1, pr=True)], pulls={1: ok_pull}, comments={1: review}, runs=green)
+    ok('an open cockpit item GitHub no longer lists as open stops the build (stale cockpit)',
+       stops(lambda: with_github(gone, lambda: bb.fetch_state(ck([open_pr, open_issue])))))
+    merged = FakeGitHub(open_=[issue(1, pr=True)], pulls={1: dict(ok_pull, state='closed')}, comments={1: review}, runs=green)
+    ok('a pull request that is no longer open stops the build (stale cockpit)',
+       stops(lambda: with_github(merged, lambda: bb.fetch_state(ck([open_pr])))))
+    draft = FakeGitHub(open_=[issue(1, pr=True)], pulls={1: dict(ok_pull, draft=True)}, comments={1: review}, runs=green)
+    st = with_github(draft, lambda: bb.fetch_state(ck([open_pr])))
+    ok('a draft is never approvable, whatever its review and checks', st[f'{MB}#1']['draft'] and not st[f'{MB}#1']['approvable'])
+    import datetime
+    now = datetime.datetime(2026, 12, 18, 15, 0, tzinfo=datetime.timezone.utc)
+    ok('a cockpit read in this run is fresh; one from yesterday is stale',
+       not bb.stale(dict(ck([]), generated='2026-12-18T14:30:00Z'), now) and bb.stale(dict(ck([]), generated='2026-12-17T15:00:00Z'), now))
+
+
 def test_page():
     page = bi.PAGE.read_text(encoding='utf-8')
     ok('the committed page has one board per seat', page.count('class="in-board" id="board-') == len(bb.seat_ids()))
@@ -243,6 +324,7 @@ def test_page():
 def main():
     test_review_and_green()
     test_place()
+    test_fetch_state()
     test_contract()
     test_render()
     test_page()

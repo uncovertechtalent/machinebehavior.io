@@ -57,15 +57,16 @@ MAX_TITLE, MAX_LINE, MAX_LINES, MAX_SHORT = 160, 300, 4, 120
 MAX_BYTES = 256 * 1024
 
 # What the board's own filter holds back, besides the private patterns of the vault exports.
-TRACKER_ID = re.compile(r'\bvault-[a-z0-9]{3,6}(?:\.\d+)*\b', re.I)
-PRICE = re.compile(r'[€$£]\s?\d|\b\d[\d.,]*\s?(?:EUR|USD|GBP|euros?|dollars?)\b', re.I)
+TRACKER_ID = re.compile(r'\bvault-[a-z0-9]{4}(?:\.\d+)*\b', re.I)  # a bead id is four characters; vault-notes is not one
+PRICE = re.compile(r'[€$£]\s?\d|\d\s?[€$£]|\b(?:EUR|USD|GBP)\s?\d|\b\d[\d.,]*\s?(?:EUR|USD|GBP|euros?|dollars?)\b', re.I)
 
 # A change review: the local reviewer's comment and the review workflow's, each naming the head it read in its footer.
 REVIEW_MARKER = re.compile(r'<!-- (?:powersuit:local-change-review|machinebehavior:change-review|powersuit:change-review) -->')
 FOOTER = re.compile(r'<sub>(.*?)</sub>', re.S)
 FOOTER_HEAD = re.compile(r'\b(?:on head|Commit)\s+([0-9a-f]{7,40})\b')
 REVIEW_BOT = 'github-actions[bot]'
-GREEN = ('success', 'neutral', 'skipped')
+GREEN = ('success', 'neutral', 'skipped')  # skipped: the review workflow skips until its key is set
+STALE_MINUTES = 60  # the cockpit read just before this step; an older cockpit means that read failed
 SECURITY_LABEL = re.compile(r'(?:^|[:\s])security\b', re.I)
 
 
@@ -218,8 +219,8 @@ def reviewed_on(head, comments):
 
 
 def green(runs, status):
-    """True when the head has at least one check and every one is done and passed or neutral, and any commit status
-    is a success. No check at all is not green."""
+    """True when the head has at least one check and every one is done and passed, neutral, or skipped, and any commit
+    status is a success. No check at all is not green."""
     rs = runs.get('check_runs') if isinstance(runs, dict) else None
     if not rs:
         return False
@@ -236,15 +237,30 @@ def security_label(names):
 
 def fetch_state(ck):
     """For every open cockpit item: its security label, and for a pull request whether it is a draft and whether it may
-    be approved. A read that fails stops the build, so no real.json is written and the page keeps its committed copy."""
+    be approved; for every closed one in the window, its security label. An open item that GitHub no longer lists as
+    open, or a pull request that is no longer open, means the cockpit is out of date, and the build stops: no real.json
+    is written and the page keeps its committed copy. Any failed read stops it the same way."""
     out = {}
     live = [x for x in ck['items'] if x['status'] in bc.OPEN_STATUSES]
-    for repo in sorted({x['repo'] for x in live}):
+    done = [x for x in ck['items'] if x['status'] == 'done']
+    for repo in sorted({x['repo'] for x in live + done}):
         labels = {i['number']: [l['name'] for l in i.get('labels') or []] for i in bc.pages(f'repos/{repo}/issues', {'state': 'open'})}
+        open_now = set(labels)
+        mine_done = [x for x in done if x['repo'] == repo]
+        if mine_done:
+            since = min(x['closed'] for x in mine_done) + 'T00:00:00Z'
+            for i in bc.pages(f'repos/{repo}/issues', {'state': 'closed', 'since': since}):
+                labels.setdefault(i['number'], [l['name'] for l in i.get('labels') or []])
+            for x in mine_done:
+                out[key(x)] = {'draft': False, 'approvable': False, 'security': security_label(labels.get(x['number'], []))}
         for x in (i for i in live if i['repo'] == repo):
-            st = {'draft': False, 'approvable': False, 'security': security_label(labels.get(x['number'], []))}
+            if x['number'] not in open_now:
+                raise SystemExit(f'build_boards: {key(x)} is open in the cockpit but not on GitHub; the cockpit is out of date')
+            st = {'draft': False, 'approvable': False, 'security': security_label(labels[x['number']])}
             if x['pr']:
                 pr = bc.get(f'{bc.API}/repos/{repo}/pulls/{x["number"]}')
+                if pr.get('state') != 'open':
+                    raise SystemExit(f'build_boards: {key(x)} is open in the cockpit but {pr.get("state")} on GitHub; the cockpit is out of date')
                 st['draft'] = bool(pr.get('draft'))
                 head = (pr.get('head') or {}).get('sha') or ''
                 if not st['draft'] and re.fullmatch(r'[0-9a-f]{40}', head):
@@ -256,6 +272,12 @@ def fetch_state(ck):
     return out
 
 
+def stale(ck, now):
+    """True when the cockpit data is older than the read the deploy job runs just before this step."""
+    when = datetime.datetime.strptime(ck['generated'], '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc)
+    return now - when > datetime.timedelta(minutes=STALE_MINUTES)
+
+
 def facts(ck, led, pipe, state, titles):
     """Every public record as one fact: where it comes from, whether it is open, and the words and link of its card.
     An open cockpit item with no state from the GitHub read stops the build (fail closed)."""
@@ -264,7 +286,7 @@ def facts(ck, led, pipe, state, titles):
         if x['status'] == 'dropped':
             continue
         is_open = x['status'] in bc.OPEN_STATUSES
-        st = state.get(key(x)) if is_open else {'draft': False, 'approvable': False, 'security': False}
+        st = state.get(key(x)) if is_open else state.get(key(x), {'draft': False, 'approvable': False, 'security': False})
         if st is None:
             raise SystemExit(f'build_boards: no GitHub state for the open item {key(x)}; real.json not written')
         kind = 'pull request' if x['pr'] else 'issue'
@@ -357,14 +379,15 @@ def card(f, lst, seat_tag=None):
 
 
 def place(seats, ck, led, pipe, state):
-    """The real cards of every seat's board, and the count of cards held back by the board's filter."""
+    """The real cards of every seat's board, and the sources of the cards held back by the board's filter (public
+    already; named in the step's log so the owner can see which card and why)."""
     titles = {k: t for k, t in bm.area_titles().items()}
     fs = facts(ck, led, pipe, state, titles)
-    by_seat, dropped = {s['seat']: [] for s in seats}, set()
+    by_seat, dropped = {s['seat']: [] for s in seats}, []
     ceo = next((s for s in seats if s['seat'] == CEO), None)
     for f in fs:
         if any(held(t) for t in [f['title'], f['src'], *f['lines']]):
-            dropped.add(id(f))
+            dropped.append(f['src'])
             continue
         for s in seats:
             if s['seat'] == CEO:
@@ -381,13 +404,15 @@ def place(seats, ck, led, pipe, state):
     out = {}
     for seat, cards in by_seat.items():
         out[seat] = [{k: v for k, v in c.items() if k != '_f'} for c in order(cards)]
-    return out, len(dropped)
+    return out, dropped
 
 
 def real_doc(seats, ck, led, pipe, state, now=None):
     now = now or datetime.datetime.now(datetime.timezone.utc)
-    cards, n = place(seats, ck, led, pipe, state)
-    return {'schema': SCHEMA, 'sample': False, 'generated': now.strftime('%Y-%m-%dT%H:%M:%SZ'), 'held': n, 'seats': cards}
+    cards, held_srcs = place(seats, ck, led, pipe, state)
+    for src in held_srcs:
+        report(f'held back by the filter: {src}')
+    return {'schema': SCHEMA, 'sample': False, 'generated': now.strftime('%Y-%m-%dT%H:%M:%SZ'), 'held': len(held_srcs), 'seats': cards}
 
 
 def report(msg):
@@ -407,7 +432,12 @@ def main(argv=None):
     ids = [s['seat'] for s in doc['seats']]
     if argv == ['--fetch']:
         ck, led, pipe = bc.load(bc.DATA), bl.load(bl.DATA), bp.load(bp.DATA)
-        out = real_doc(doc['seats'], ck, led, pipe, fetch_state(ck))
+        now = datetime.datetime.now(datetime.timezone.utc)
+        if stale(ck, now):
+            print(f'build_boards: the cockpit data is of {ck["generated"]}, older than {STALE_MINUTES} minutes, so its read '
+                  'failed; real.json not written', file=sys.stderr)
+            return 1
+        out = real_doc(doc['seats'], ck, led, pipe, fetch_state(ck), now)
         errs = check(out, 'real', ids)
         if errs:
             print('build_boards: the real cards break the card contract; real.json not written:', file=sys.stderr)

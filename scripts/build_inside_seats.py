@@ -26,6 +26,8 @@ Each queue band opens with the seat's board (ADR-0063, scripts/build_boards.py):
 board, what waits for the person across all seats. Two views, the real cards that public records give (inside/boards/real.json,
 written by the deploy job) and invented sample cards (inside/boards/sample.json, committed), both in the markup with the one
 that opens first in front; inside/seat-boards.js shows one at a time. A page built without real.json says so in its real view.
+The committed page is built without it: after a local `build_boards.py --fetch`, delete inside/boards/real.json before
+the build, or --check in CI reports the committed page as out of date.
 
 The finance desk on the CFO seat draws itself from inside/finance/sample.json in the browser (ADR-0061). The build only
 checks that file, through scripts/build_finance.py, and refuses to run when it is not plainly a sample.
