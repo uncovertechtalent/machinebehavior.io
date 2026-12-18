@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-13",
+ "generated": "2026-12-18",
  "source": "site/topics.yml",
  "topics": [
   {
@@ -102,6 +102,8 @@
     "/research/articles/big-four-ai-citations-who-checked/",
     "/research/articles/ai-act-for-engineering-orgs/",
     "/research/articles/ai-generated-nuclei-templates-clean-targets/",
+    "/research/articles/cto-powersuit-0-9-0/",
+    "/research/articles/check-a-powersuit-release/",
     "/conformity/standard/",
     "/conformity/standard/why-test-the-running-system/",
     "/conformity/standard/the-six-month-problem/",
@@ -365,6 +367,8 @@
     "/research/articles/logistics-of-state-nato-sustainment-doctrine/",
     "/research/articles/who-should-your-next-caio-be/",
     "/research/articles/ai-act-for-engineering-orgs/",
+    "/research/articles/cto-powersuit-0-9-0/",
+    "/research/articles/check-a-powersuit-release/",
     "/inside/mission-control/",
     "/inside/status/",
     "/inside/services/",
