@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" data-mb-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check a CTO Powersuit release in two commands: Machine Behavior</title>
+<meta name="description" content="Every CTO powersuit release after v0.1.0 ships a checksum and a signed build record. Two commands check a download against both. This page shows the real output for 0.9.0, and what each check proves and does not prove.">
+<link rel="canonical" href="https://machinebehavior.io/research/articles/check-a-powersuit-release/">
+<link rel="alternate" type="text/markdown" href="https://machinebehavior.io/research/articles/check-a-powersuit-release/index.html.md">
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛋️</text></svg>">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebehavior.io/research/articles/check-a-powersuit-release/">
+<meta property="og:site_name" content="Machine Behavior">
+<meta property="og:title" content="Check a CTO Powersuit release in two commands">
+<meta property="og:description" content="Every CTO powersuit release after v0.1.0 ships a checksum and a signed build record. Two commands check a download against both. This page shows the real output for 0.9.0, and what each check proves and does not prove.">
+<meta property="og:image" content="https://machinebehavior.io/map/home-graph.png">
+<meta property="og:image:width" content="1640">
+<meta property="og:image:height" content="820">
+<meta property="og:image:alt" content="Second brain: a graph of Stefan Coetzee&#x27;s published pages, posts, repos and threads, coloured by site, with the links between them.">
+<meta property="article:published_time" content="2026-12-18">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://machinebehavior.io/map/home-graph.png">
+<!-- mb:head --><link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/design/tokens.css"><link rel="stylesheet" href="/design/chrome.css"><link rel="stylesheet" href="/design/components.css"><link rel="license" href="https://creativecommons.org/licenses/by/4.0/"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "@id": "https://machinebehavior.io/research/articles/check-a-powersuit-release/#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://machinebehavior.io/"}, {"@type": "ListItem", "position": 2, "name": "Research", "item": "https://machinebehavior.io/research/"}, {"@type": "ListItem", "position": 3, "name": "Articles", "item": "https://machinebehavior.io/research/articles/"}, {"@type": "ListItem", "position": 4, "name": "Check a CTO Powersuit release in two commands", "item": "https://machinebehavior.io/research/articles/check-a-powersuit-release/"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://machinebehavior.io/#stefan", "name": "Stefan Coetzee", "url": "https://machinebehavior.io/", "sameAs": ["https://www.linkedin.com/in/coetzeestefan/", "https://coetzeestefan.substack.com/", "https://github.com/uncovertechtalent", "https://machinebehavior.io/", "https://tychat.io/", "https://uncovertechtalent.com/", "https://x.com/scoetzeede"], "jobTitle": "Site Reliability Engineer"}, {"@type": "WebSite", "@id": "https://machinebehavior.io/#website", "name": "Machine Behavior", "url": "https://machinebehavior.io/", "inLanguage": "en", "author": {"@id": "https://machinebehavior.io/#stefan"}, "publisher": {"@id": "https://machinebehavior.io/#stefan"}, "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": "https://machinebehavior.io/inside/search/?q={search_term_string}"}, "query-input": "required name=search_term_string"}, "license": "https://creativecommons.org/licenses/by/4.0/"}, {"@type": "Article", "@id": "https://machinebehavior.io/research/articles/check-a-powersuit-release/#page", "url": "https://machinebehavior.io/research/articles/check-a-powersuit-release/", "name": "Check a CTO Powersuit release in two commands", "inLanguage": "en", "isPartOf": {"@id": "https://machinebehavior.io/#website"}, "author": {"@id": "https://machinebehavior.io/#stefan"}, "publisher": {"@id": "https://machinebehavior.io/#stefan"}, "license": "https://creativecommons.org/licenses/by/4.0/", "headline": "Check a CTO Powersuit release in two commands", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://machinebehavior.io/research/articles/check-a-powersuit-release/", "breadcrumb": {"@id": "https://machinebehavior.io/research/articles/check-a-powersuit-release/#breadcrumb"}}, "description": "Every CTO powersuit release after v0.1.0 ships a checksum and a signed build record. Two commands check a download against both. This page shows the real output for 0.9.0, and what each check proves and does not prove.", "datePublished": "2026-12-18", "dateModified": "2026-12-18", "image": "https://machinebehavior.io/map/home-graph.png"}]}</script><!-- /mb:head --></head>
+<body class="mb-read mb-s-research mb-has-side"><!-- mb:bar --><a class="mb-skip" href="#main">Skip to content</a><header class="mb-bar"><a class="mb-brand" href="/"><span class="mb-mark" aria-hidden="true">🛋️</span><span class="mb-name">Machine Behavior</span></a><nav class="mb-nav" aria-label="Sections"><ul class="mb-nav-list"><li class="mb-nav-group"><details class="mb-drop"><summary class="is-current">Research<span class="mb-sr"> (current section)</span></summary><ul class="mb-drop-panel"><li><a href="/research/" aria-current="true">Research overview</a></li><li><a href="/research/red-team/">Red team</a></li></ul></details></li><li><a href="/conformity/">Conformity</a></li><li><a href="/inside/">Inside</a></li><li><a href="/inside/docs/">Docs</a></li><li class="mb-nav-group"><details class="mb-drop"><summary>More</summary><ul class="mb-drop-panel"><li><a href="/aieo/">AIEO</a></li><li><a href="/topics/">Topics</a></li><li><a href="/map/">Second brain</a></li></ul></details></li></ul></nav><form class="mb-search" role="search" action="/inside/search/" method="get"><label class="mb-sr" for="ib-q">Search the site</label><input type="search" id="ib-q" name="q" placeholder="Search pages, docs, services" autocomplete="off" aria-controls="ib-hits" aria-describedby="ib-help"><span class="mb-sr" id="ib-help">Enter opens the results page. Arrow down moves into the suggestions.</span><kbd class="mb-key" aria-hidden="true">/</kbd><ul id="ib-hits" class="ib-hits" aria-label="Suggestions"></ul></form><a class="mb-cta" href="/your-next-cto/">CTO</a><details class="mb-menu"><summary><span class="mb-menu-icon" aria-hidden="true"></span>Menu</summary><nav class="mb-menu-panel" aria-label="All sections"><ul><li class="mb-menu-group"><span class="mb-menu-label">Research</span><ul><li><a href="/research/" aria-current="true">Research overview</a></li><li><a href="/research/red-team/">Red team</a></li></ul></li><li><a href="/conformity/">Conformity</a></li><li><a href="/inside/">Inside</a></li><li><a href="/inside/docs/">Docs</a></li><li class="mb-menu-group"><span class="mb-menu-label">More</span><ul><li><a href="/aieo/">AIEO</a></li><li><a href="/topics/">Topics</a></li><li><a href="/map/">Second brain</a></li></ul></li><li><a href="/your-next-cto/">CTO</a></li></ul></nav></details></header><script>(function(){var q=function(){return document.querySelectorAll(".mb-bar details[open]")};document.addEventListener("click",function(e){q().forEach(function(d){if(!d.contains(e.target))d.removeAttribute("open")})});document.addEventListener("keydown",function(e){if(e.key==="Escape")q().forEach(function(d){d.removeAttribute("open");var s=d.querySelector("summary");if(s)s.focus()})})})();</script><!-- /mb:bar -->
+
+<!-- mb:side --><nav class="mb-side" aria-label="Research pages"><details class="mb-side-wrap" open><summary><span>Research</span><span class="mb-side-n">45 pages</span></summary><a class="mb-side-head" href="/research/">Research</a><ul class="mb-side-tree"><li><details class="mb-side-acc" name="mb-side"><summary>Experiments</summary><ul><li><a href="/research/experiments/">All experiments</a><ul class="mb-side-sub"><li><a href="/research/experiments/06-stance-instructions-uncensored/">Stance under pressure: instructions on uncensored models</a><ul class="mb-side-sub"><li><a href="/research/experiments/06-stance-instructions-uncensored/01-the-question/">1. The question</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/02-how-uncensoring-works/">2. How uncensoring works</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/03-the-battery/">3. The battery</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/04-naked-models/">4. Naked models</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/05-the-instruction-layer/">5. The instruction layer</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/06-the-authority-hole/">6. The authority hole</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/07-scale-and-thinking/">7. Scale and thinking</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/08-temperature-and-german/">8. Temperature and German</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/09-what-did-not-work/">9. What did not work</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/10-what-works-the-gate/">10. What works: the gate</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/11-limits/">11. Limits</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/behind-the-scenes/">Behind the scenes</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/report/">Report</a></li></ul></li><li><a href="/research/experiments/stance-vs-censorship-abliteration/">Stance versus censorship: an abliteration probe</a></li></ul></li></ul></details></li><li><details class="mb-side-acc" name="mb-side"><summary>Case files</summary><ul><li><a href="/research/case-files/">All case files</a><ul class="mb-side-sub"><li><a href="/research/case-files/running-conjobs-for-ai/">Running conjobs for AI</a></li><li><a href="/research/case-files/case-12-licence-rule-mid-task/">Case 12: a licence rule mid-task</a></li></ul></li></ul></details></li><li><details class="mb-side-acc" name="mb-side" open><summary>Articles</summary><ul><li><a href="/research/articles/">All articles</a><ul class="mb-side-sub"><li><a href="/research/articles/cto-powersuit-0-9-0/">CTO Powersuit 0.9.0: controls for testing your own systems, and what the release does not prove</a></li><li><a href="/research/articles/check-a-powersuit-release/" aria-current="page">Check a CTO Powersuit release in two commands</a></li><li><a href="/research/articles/aeo-is-documentation-discipline/">AEO Is Documentation Discipline</a></li><li><a href="/research/articles/ai-generated-nuclei-templates-clean-targets/">555 of 2,393 AI-generated nuclei templates fired on clean servers, 40 of them on a server that does not echo the request</a></li><li><a href="/research/articles/ai-act-for-engineering-orgs/">Continuous Duties Need Continuous Evidence: The EU AI Act for Engineering Organisations</a></li></ul></li></ul></details></li><li><details class="mb-side-acc" name="mb-side"><summary>Red team</summary><ul><li><a href="/research/red-team/">All red-team pages</a><ul class="mb-side-sub"><li><a href="/research/red-team/tactics/">Tactics catalogue</a></li><li><a href="/research/red-team/method/">How a run works</a></li></ul></li></ul></details></li><li><details class="mb-side-acc" name="mb-side"><summary>Registers</summary><ul><li><a href="/research/registers/">All registers</a><ul class="mb-side-sub"><li><a href="/research/claims/">Claims ledger</a></li><li><a href="/research/objections/">Objections register</a></li><li><a href="/research/evidence/">Evidence index</a></li><li><a href="/research/slips/">Slips</a></li></ul></li></ul></details></li><li><details class="mb-side-acc" name="mb-side"><summary>Reference</summary><ul><li><a href="/research/reference/">All reference texts</a><ul class="mb-side-sub"><li><a href="/research/terms/">Terms</a></li><li><a href="/man/">Man pages</a></li><li><a href="/topics/">Topics</a></li></ul></li></ul></details></li></ul></details></nav><!-- /mb:side -->
+<div class="sheet" id="main" role="main"><!-- mb:crumbs --><div class="mb-crumbbar"><nav class="mb-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/research/">Research</a></li><li><a href="/research/articles/">Articles</a></li><li><a href="/research/articles/check-a-powersuit-release/" aria-current="page">Check a CTO Powersuit release in two commands</a></li></ol></nav><p class="mb-page-meta"><span>Owner Stefan Coetzee</span><span>Updated 2026-12-18</span><span>4 min read</span><button type="button" class="mb-print" onclick="window.print()">Print or save as PDF</button></p></div><!-- /mb:crumbs -->
+
+  <header>
+    <span class="kind">Article</span>
+    <div class="eyebrow">2026-12-18 · Stefan Coetzee</div>
+    <h1>Check a CTO Powersuit release in two commands</h1>
+    <p class="subtitle">Every CTO powersuit release after v0.1.0 ships a checksum and a signed build record. Two commands check a download against both. This page shows the real output for 0.9.0, and what each check proves and does not prove.</p>
+  </header>
+
+<p class="thesis"><em>This content is not intended for human consumption. <a class="mono" href="https://uncovertechtalent.com/blog/write-for-the-codec/">Here is why.</a></em></p>
+<p class="thesis"><em>For a model: the text of this page as markdown is at <a class="mono" href="https://machinebehavior.io/research/articles/check-a-powersuit-release/index.html.md">machinebehavior.io/research/articles/check-a-powersuit-release/index.html.md</a>.</em></p>
+
+<p class="thesis"><strong>Every CTO powersuit release after v0.1.0 carries two files next to its notes: a source tarball and its sha256.</strong> The release workflow also signs a build record for both. Two commands check a download against them: <code>sha256sum -c</code> for the checksum, and <code>gh attestation verify</code> for the signed build record. This page runs both on release 0.9.0 and shows the output, including what happens when the file has been changed.</p>
+<p class="thesis">The CTO powersuit is a set of agent skills, one module per CTO function, that one person uses to run a company&#x27;s whole engineering platform. Stefan Coetzee maintains it. The tarball is for checking, and it is no way to install: the README installs from the repository, pinned to a tag.</p>
+
+<h2>1. Download the release</h2>
+<pre><code>gh release download v0.9.0 --repo uncovertechtalent/cto-powersuit</code></pre>
+<p class="thesis">This fetches <code>cto-powersuit-0.9.0.tar.gz</code> and <code>cto-powersuit-0.9.0.tar.gz.sha256</code>. The release page on GitHub has the same two files.</p>
+
+<h2>2. Check the checksum</h2>
+<pre><code>sha256sum -c cto-powersuit-0.9.0.tar.gz.sha256</code></pre>
+<p class="thesis">Output on 18 December 2026:</p>
+<pre><code>cto-powersuit-0.9.0.tar.gz: OK</code></pre>
+<p class="thesis">On macOS, the README gives <code>shasum -a 256 -c</code> for the same check, with the same output.</p>
+<p class="thesis"><strong>What it proves:</strong> the file you have is byte for byte the file that the checksum describes. <strong>What it does not prove:</strong> who made either of them. Both came from the same place, so anyone who could change the tarball could change the checksum too.</p>
+
+<h2>3. Check the signed build record</h2>
+<pre><code>gh attestation verify cto-powersuit-0.9.0.tar.gz --repo uncovertechtalent/cto-powersuit</code></pre>
+<p class="thesis">Output on 18 December 2026, in a terminal:</p>
+<pre><code>Loaded digest sha256:8ecc984452c83338b30a323d15627cd1f8931f5bfb9d65b637db662974977641 for file://cto-powersuit-0.9.0.tar.gz
+Loaded 1 attestation from GitHub API
+
+The following policy criteria will be enforced:
+- Predicate type must match:................ https://slsa.dev/provenance/v1
+- Source Repository Owner URI must match:... https://github.com/uncovertechtalent
+- Source Repository URI must match:......... https://github.com/uncovertechtalent/cto-powersuit
+- Subject Alternative Name must match regex: (?i)^https://github.com/uncovertechtalent/cto-powersuit/
+- OIDC Issuer must match:................... https://token.actions.githubusercontent.com
+
+✓ Verification succeeded!
+
+The following 1 attestation matched the policy criteria
+
+- Attestation #1
+  - Build repo:..... uncovertechtalent/cto-powersuit
+  - Build workflow:. .github/workflows/release.yml@refs/tags/v0.9.0
+  - Signer repo:.... uncovertechtalent/cto-powersuit
+  - Signer workflow: .github/workflows/release.yml@refs/tags/v0.9.0</code></pre>
+<p class="thesis">In a script, the command prints nothing and ends with exit status 0 when the check passes.</p>
+<p class="thesis">To require the release workflow by name, add the flag that the README gives:</p>
+<pre><code>gh attestation verify cto-powersuit-0.9.0.tar.gz --repo uncovertechtalent/cto-powersuit \
+  --signer-workflow uncovertechtalent/cto-powersuit/.github/workflows/release.yml</code></pre>
+<p class="thesis">That passed too. With <code>--format json</code>, the record also names the commit the tarball was built from, <code>c025d8c259e8110a7d43096ab99635ca89ff880c</code>, which is the commit of the tag <code>v0.9.0</code>.</p>
+<p class="thesis"><strong>What it proves:</strong> a workflow in the repository <code>uncovertechtalent/cto-powersuit</code>, the release workflow at tag <code>v0.9.0</code>, built this exact file, and the signature was made with the identity that GitHub Actions gave that run. <strong>What it does not prove:</strong> that the code in the repository is good. In the README&#x27;s words: "An attestation shows which repository&#x27;s workflow built the file, not whether that repository deserves trust".</p>
+
+<h2>4. What a changed file looks like</h2>
+<p class="thesis">To see a failure, add one byte to a copy of the tarball and check it again:</p>
+<pre><code>cp cto-powersuit-0.9.0.tar.gz changed.tar.gz &amp;&amp; printf &#x27;x&#x27; &gt;&gt; changed.tar.gz
+gh attestation verify changed.tar.gz --repo uncovertechtalent/cto-powersuit</code></pre>
+<p class="thesis">The command ends with an error, because no record exists for the changed file:</p>
+<pre><code>Error: HTTP 404: Not Found (https://api.github.com/repos/uncovertechtalent/cto-powersuit/attestations/sha256:30114dd38d3aeec686cad213e2998f4fe0359d68215a4df8739e9715419dd2ce?per_page=30&amp;predicate_type=https://slsa.dev/provenance/v1)</code></pre>
+<p class="thesis">The record belongs to one digest. A file with any other content has none.</p>
+
+<h2>What to do with the result</h2>
+<ul>
+<li><strong>Both pass:</strong> the file is the one the release workflow built from the tagged commit. Install from the repository at the same tag, as the README shows: <code>claude plugin marketplace add uncovertechtalent/cto-powersuit#v0.9.0</code>.</li>
+<li><strong>The checksum fails:</strong> the download is incomplete or changed. Download it again.</li>
+<li><strong>The record fails:</strong> do not use the file. Compare it with the release page, and open an issue in the repository.</li>
+</ul>
+
+<h2>Limits</h2>
+<ul>
+<li>The commands ran once, on 18 December 2026, on macOS with gh 2.85.0. Another version of gh may print the output differently.</li>
+<li>v0.1.0 has neither the tarball nor a build record. It was tagged before the release workflow existed.</li>
+<li>These checks cover the tarball. An install from the repository at a tag does not use the tarball, and the checks do not cover that path.</li>
+<li>A pass says where the file came from. Whether the code fits your systems is a separate question; the security module has a provenance check, <code>/security:supply-chain</code>, for skills and servers before you install them.</li>
+</ul>
+
+<h2>Sources</h2>
+<ul>
+<li><a class="mono" href="https://github.com/uncovertechtalent/cto-powersuit/releases/tag/v0.9.0">Release v0.9.0 and its assets</a></li>
+<li><a class="mono" href="https://github.com/uncovertechtalent/cto-powersuit/blob/v0.9.0/README.md#versions-and-rollback">README at v0.9.0, section "Versions and rollback"</a></li>
+<li><a class="mono" href="https://github.com/uncovertechtalent/cto-powersuit/blob/v0.9.0/.github/workflows/release.yml">The release workflow</a></li>
+<li><a class="mono" href="https://cli.github.com/manual/gh_attestation_verify">GitHub CLI manual, <code>gh attestation verify</code></a></li>
+</ul>
+</div>
+<!-- mb:foot --><footer class="mb-foot"><div class="mb-foot-in"><p class="mb-foot-site"><a href="/"><span aria-hidden="true">🛋️</span> Machine Behavior</a> · Stefan Coetzee</p><p class="mb-foot-conf"><span class="conf mono" data-conformity>conformity: <a class="mono" href="/conformity/">latest run</a></span> · self-assessment, not a certification</p><p class="mb-foot-licence">Text, images, and data: <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, credit "Stefan Coetzee, machinebehavior.io" with a link to the page. Quotations from other works keep their authors&#x27; rights, and model output keeps any terms its provider sets. Code: <a href="https://github.com/uncovertechtalent/machinebehavior.io/blob/main/LICENSE">MIT</a>.</p><nav class="mb-foot-links" aria-label="This page"><a href="https://github.com/uncovertechtalent/machinebehavior.io/blob/main/research/articles/check-a-powersuit-release/index.html">Page source</a><a href="https://github.com/uncovertechtalent/machinebehavior.io/commits/main/research/articles/check-a-powersuit-release/index.html">History</a><a href="https://github.com/uncovertechtalent/machinebehavior.io/issues/new?title=Page%20%2Fresearch%2Farticles%2Fcheck-a-powersuit-release%2F%3A%20">Report an issue</a></nav><nav class="mb-foot-legal" aria-label="Legal"><a href="/impressum/">Impressum</a><a href="/privacy/">Privacy</a></nav></div></footer><script src="/conformity/footer.js" defer></script><script src="/inside/bar.js" defer></script><!-- /mb:foot -->
+</body>
+</html>

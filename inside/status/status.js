@@ -1,6 +1,9 @@
 // Inside status: reads the records this site already publishes and sets the state of each service.
 // Sources: each site's /conformity/latest.json, /inside/deploys.json (written by the deploy job), and the map snapshot time
 // in /inside/search.json. The service list and its sources come from the page (#st-cfg), built from services/*.yml.
+// A site is judged by its last deploy (last_deploy in the feed: the Deploy to Pages job of the newest run on main that
+// ran one), never by a run's overall result or by a pull request run. The feed ships inside the build it describes, so
+// the build being read is the live one; a failed deploy never serves its own feed (scripts/deploy_feed.py).
 (function () {
   var cfg = JSON.parse(document.getElementById('st-cfg').textContent);
   var getJSON = function (u) { return fetch(u, {cache: 'no-cache'}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
@@ -19,9 +22,10 @@
   var pDeploys = getJSON('/inside/deploys.json').then(function (d) { deploys = d; }).catch(function () {});
   var pMap = cfg.some(function (c) { return c.map; }) ? getJSON('/inside/search.json').then(function (d) { mapAt = d.map_generated; }).catch(function () {}) : Promise.resolve();
 
+  // A feed written before last_deploy existed: the newest completed Conformity run that is not a pull request.
   function lastRun(repo) {
     if (!deploys || !deploys.repos || !deploys.repos[repo]) return null;
-    var runs = deploys.repos[repo].filter(function (r) { return r.name === 'Conformity' && r.status === 'completed'; });
+    var runs = deploys.repos[repo].filter(function (r) { return r.name === 'Conformity' && r.status === 'completed' && r.event !== 'pull_request'; });
     runs.sort(function (a, b) { return b.updated_at.localeCompare(a.updated_at); });
     return runs[0] || null;
   }
@@ -39,7 +43,20 @@
         else if (g.overall === 'pass') { set('ok', 'Operational'); why.push('gate pass ' + ago(g.last_run)); }
         else { set('warn', 'Degraded'); why.push('gate ' + g.overall + ': new deploys blocked, previous build live'); }
       }
-      if (c.deploys) {
+      // A repository missing from last_deploy means the feed could not read its deploys: fall back to the run list.
+      // A repository present with null means it was read and no deploy from main was found.
+      if (c.deploys && deploys && deploys.last_deploy && c.deploys in deploys.last_deploy) {
+        var d = deploys.last_deploy[c.deploys];
+        if (!d) { if (level === null) set('none', 'No record'); why.push('no deploy from main in the deploy feed'); }
+        else if (d.deploy === null) { if (level === null) set('none', 'No record'); why.push('no deploy in the last ' + d.searched + ' runs on main'); }
+        else if (d.deploy === 'success' && d.this_build) {
+          set('ok', 'Operational');
+          why.push('this build is live, run ' + d.run_number + ' from ' + ago(d.run_started_at));
+        } else if (d.deploy === 'success') {
+          set('ok', 'Operational');
+          why.push('last deploy ' + ago(d.deployed_at) + ', ' + Math.round((new Date(d.deployed_at) - new Date(d.run_started_at)) / 1000) + ' s push to live');
+        } else { set('warn', 'Degraded'); why.push('last deploy ' + d.deploy + ' ' + ago(d.deployed_at) + ', previous build live'); }
+      } else if (c.deploys) {
         var r = lastRun(c.deploys);
         if (!r) { if (level === null) set('none', 'No record'); why.push('no run in the deploy feed'); }
         else if (r.conclusion === 'success') {

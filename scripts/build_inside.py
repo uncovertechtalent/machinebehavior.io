@@ -464,8 +464,8 @@ def status_page(svcs, incidents):
 {hist_html}
 <section class="how"><h2 class="sec">How the state is decided</h2>
 <ul class="links">
-<li><b>Operational</b>: the gate record passes and the last workflow run on the deploy feed succeeded.</li>
-<li><b>Degraded</b>: the gate fails (new deploys are blocked and the previous build stays live), the last run failed, the map snapshot is older than eight days, or an open incident with reader impact names the service.</li>
+<li><b>Operational</b>: the gate record passes and the last deploy on the deploy feed succeeded (its Deploy to Pages job, never a pull request run).</li>
+<li><b>Degraded</b>: the gate fails (new deploys are blocked and the previous build stays live), the last deploy failed, the map snapshot is older than eight days, or an open incident with reader impact names the service.</li>
 <li><b>Outage</b>: a site does not answer with its gate record.</li>
 <li><b>No live check</b>: this page has no record for the service. Its dashboard and alert rules watch it; see <a href="/inside/docs/obs/alerts-and-slos/">Alerts and SLOs</a>.</li>
 </ul>
