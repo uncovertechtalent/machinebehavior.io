@@ -22,6 +22,11 @@ publisher's queue band in place of the placeholder it held from ADR-0034. A pane
 yet is a labelled placeholder with no number; the chief marketing officer's reach signals are the one pending today
 (ADR-0053).
 
+Each queue band opens with the seat's board (ADR-0063, scripts/build_boards.py): on the chief executive's seat the holder's
+board, what waits for the person across all seats. Two views, the real cards that public records give (inside/boards/real.json,
+written by the deploy job) and invented sample cards (inside/boards/sample.json, committed), both in the markup with the one
+that opens first in front; inside/seat-boards.js shows one at a time. A page built without real.json says so in its real view.
+
 The finance desk on the CFO seat draws itself from inside/finance/sample.json in the browser (ADR-0061). The build only
 checks that file, through scripts/build_finance.py, and refuses to run when it is not plainly a sample.
 
@@ -48,7 +53,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import build_cockpit as bc, build_finance as bf, build_ledger as bl, build_masthead as bm, build_pipeline as bp  # noqa: E402
+import build_boards as bb, build_cockpit as bc, build_finance as bf, build_ledger as bl, build_masthead as bm, build_pipeline as bp  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGE_REL = 'inside/index.html'
@@ -58,7 +63,7 @@ CEO = 'ceo'  # the seat that reads every area (ADR-0032)
 # The pane grammar (ADR-0049): the blocks of every dashboard in one fixed order, by band. A name is a generated block;
 # '/signal' is the seat's hand-written visual, the part slot <!-- seat-extra:SEAT/signal -->. The seat's own slot comes
 # last, as the tools band. A block a seat has nothing for renders as nothing.
-BANDS = (('signal', ['rollup', '/signal']), ('queue', ['decisions', 'work', 'ledger', 'pipeline', 'pending']),
+BANDS = (('signal', ['rollup', '/signal']), ('queue', ['board', 'decisions', 'work', 'ledger', 'pipeline', 'pending']),
          ('state', ['lens', 'functions', 'kpis', 'areas']))
 ORDER = [n for _, names in BANDS for n in names]
 PARTS = ('signal',)  # the part slots a seat may hold content in
@@ -199,6 +204,91 @@ def ledger_block(s, led, titles):
             f'<ul class="in-items in-ledger">{"".join(ledger_row(x, titles) for x in open_)}</ul>')
 
 
+BOARD_LIMIT = 8  # cards shown per list; the rest are counted, with a link to the cockpit
+
+
+def seat_label(seat):
+    return 'Publisher' if seat == 'publisher' else seat.upper()
+
+
+def board_card(c, view, ceo):
+    """One card: the title and its tags, opening to its lines and, on a real card, its linked source. A details element,
+    so it opens without a script and with the keyboard."""
+    tags = ''
+    if view == 'sample':
+        tags += '<span class="in-btag is-sample">sample</span>'
+    if c.get('due'):
+        tags += f'<span class="in-btag is-due">{esc(c["due"])}</span>'
+    if c.get('fn'):
+        tags += f'<span class="in-btag is-fn">{esc(c["fn"])}</span>'
+    if ceo and c.get('seat'):
+        tags += f'<span class="in-btag">{esc(seat_label(c["seat"]))}</span>'
+    if c.get('src'):
+        tags += f'<span class="in-bsrc">{esc(c["src"])}</span>'
+    body = ''.join(f'<p>{esc(line)}</p>' for line in c['lines'])
+    if c.get('due'):
+        body += f'<p class="in-bk">Due</p><p>{esc(c["due"])}</p>'
+    if c.get('ifnot'):
+        body += f'<p class="in-bk">If nothing happens</p><p>{esc(c["ifnot"])}</p>'
+    if c.get('fn'):
+        body += f'<p class="in-bk">Function</p><p>{esc(c["fn"])}, inside the CTO seat</p>'
+    if ceo and c.get('seat'):
+        body += f'<p class="in-bk">Seat</p><p>{esc(seat_label(c["seat"]))}</p>'
+    if c.get('src'):
+        body += f'<p class="in-bk">Source</p><p><a href="{esc(c["url"])}">{esc(c["src"])}</a></p>'
+    return (f'<li><details class="in-bcard"><summary><span class="in-bcard-t">{esc(c["title"])}</span>'
+            f'<span class="in-bcard-m">{tags}</span></summary><div class="in-bcard-b">{body}</div></details></li>')
+
+
+def board_view(seat, view, cards, banners):
+    ceo = seat == CEO
+    lists = ''
+    for name in bb.seat_lists(seat, view):
+        mine = [c for c in cards if c['list'] == name]
+        shown, rest = mine[:BOARD_LIMIT], len(mine) - BOARD_LIMIT
+        inner = (f'<ul>{"".join(board_card(c, view, ceo) for c in shown)}</ul>' if shown
+                 else '<p class="in-empty">Nothing here.</p>')
+        if rest > 0:
+            inner += f'<p class="in-bmore">{plural(rest, "more card")}: the full list is in the <a href="/inside/cockpit/">cockpit</a>.</p>'
+        lists += f'<section class="in-blist"><h4>{esc(name)} <span class="in-h-meta">{len(mine)}</span></h4>{inner}</section>'
+    notes = ''.join(f'<p class="in-bnote is-{k}">{t}</p>' for k, t in banners)
+    return f'<div class="in-board-view" data-view="{view}">{notes}<div class="in-blists">{lists}</div></div>'
+
+
+def board_block(s, sample, real):
+    """The seat board in the queue band (ADR-0063): on the chief executive's seat the holder's board, what waits for the
+    person across all seats. Two views, real and sample, both in the markup in the order they open; the page script
+    shows one at a time and reveals the switch, so without a script both read in order. The real view opens first,
+    except on a seat whose real view has no card, which opens on the sample with a line that says why."""
+    k = s['seat']
+    ceo = k == CEO
+    name = "The holder's board" if ceo else 'Seat board'
+    real_cards = real['seats'].get(k, []) if real else []
+    default = 'sample' if real and not real_cards else 'real'
+    sample_note = [('sample', 'Sample: invented cards for an invented company, not the state of this house.')]
+    if real:
+        held = (f' {plural(real["held"], "card")} held back by the board\'s filter.' if ceo and real['held'] else '')
+        real_note = [('real', f'Real: public records only, built {esc(bc.stamp(real))}. Each card names and links its source.{held}')]
+        if not real_cards:
+            real_note.append(('gap', 'This seat has no public record yet, so its board opens on the sample cards.'))
+    else:
+        real_note = [('real', 'Real: built at each deploy from public records. This copy of the page was built without '
+                              'them, so it shows no real card.')]
+    if ceo:
+        real_note.append(('gap', 'Real records fill only Yes or no, Approve, Coming, and Done. Now, This week, and When you '
+                                 'like come from the holder\'s private board, which stays private.'))
+    views = {'real': board_view(k, 'real', real_cards, real_note),
+             'sample': board_view(k, 'sample', sample['seats'].get(k, []), sample_note)}
+    first, second = (default, 'sample' if default == 'real' else 'real')
+    pressed = {v: str(v == default).lower() for v in ('real', 'sample')}
+    return (f'<div class="in-board" id="board-{esc(k)}" data-default="{default}" aria-labelledby="board-{esc(k)}-h">'
+            f'<div class="in-board-head"><h3 id="board-{esc(k)}-h">{name}</h3>'
+            f'<div class="in-board-switch" role="group" aria-label="Cards to show" hidden>'
+            f'<button type="button" data-view="real" aria-pressed="{pressed["real"]}">Real cards</button>'
+            f'<button type="button" data-view="sample" aria-pressed="{pressed["sample"]}">Sample cards</button></div></div>'
+            f'{views[first]}{views[second]}</div>')
+
+
 def slot(name, extras):
     return f'<!-- seat-extra:{name} -->{extras.get(name, "")}<!-- /seat-extra:{name} -->'
 
@@ -219,7 +309,7 @@ def rollup(seats, ck):
             f'<ul class="in-rollup">{out}</ul>')
 
 
-def panel(s, ck, titles, extras=None, seats=None, led=None, pipe=None):
+def panel(s, ck, titles, extras=None, seats=None, led=None, pipe=None, boards=None):
     k = esc(s['seat'])
     extras, led, pipe = extras or {}, led or bl.empty(), pipe or bp.empty()
     own = [x for x in ck['items'] if x['area'] in s['areas']]
@@ -245,6 +335,8 @@ def panel(s, ck, titles, extras=None, seats=None, led=None, pipe=None):
         parts['work'] = (f'<p class="in-empty">Nothing open in this seat\'s areas ({names}). {plural(done, "item")} done there in '
                  f'the last {bc.WINDOW_DAYS} days.</p>')
     parts['ledger'] = ledger_block(s, led, titles)
+    if boards and boards[0]:
+        parts['board'] = board_block(s, boards[0], boards[1])
     if s['seat'] == 'publisher':
         parts['pipeline'] = bp.block(pipe)
     if s['seat'] in PENDING:
@@ -260,7 +352,7 @@ def panel(s, ck, titles, extras=None, seats=None, led=None, pipe=None):
             f'{body}{slot(k, extras)}</section>')
 
 
-def b_seats(doc, ck, extras=None, led=None, pipe=None):
+def b_seats(doc, ck, extras=None, led=None, pipe=None, boards=None):
     extras, led, pipe = extras or {}, led or bl.empty(), pipe or bp.empty()
     titles, who = bm.area_titles(), bm.holders(doc)
     if len(who) == 1:
@@ -272,11 +364,11 @@ def b_seats(doc, ck, extras=None, led=None, pipe=None):
             f'<div class="in-sec-head"><h2 id="in-seats-h">Seats</h2><p>{sub}</p></div>'
             f'<ul class="in-seat-tabs" aria-label="Seat dashboards">{"".join(card(s, ck) for s in doc["seats"])}</ul>'
             f'</section>'
-            f'<div class="in-panels">{"".join(panel(s, ck, titles, extras, doc["seats"], led, pipe) for s in doc["seats"])}</div>'
+            f'<div class="in-panels">{"".join(panel(s, ck, titles, extras, doc["seats"], led, pipe, boards) for s in doc["seats"])}</div>'
             f'<p class="in-note">Counts and items: the issues and pull requests with an area label in the public '
             f'<a href="/inside/cockpit/">cockpit</a> data as of {bc.stamp(ck)}; done counts those closed as completed or '
             f'merged in the {bc.WINDOW_DAYS} days to then. Seats, holders, areas, and lens questions: the '
-            f'<a href="/inside/masthead/">masthead</a>.{sources(led, pipe)}</p>')
+            f'<a href="/inside/masthead/">masthead</a>.{sources(led, pipe)}{board_sources(boards)}</p>')
 
 
 def sources(led, pipe):
@@ -291,6 +383,17 @@ def sources(led, pipe):
     if not out:
         return ''
     return ' From the knowledge vault, exported on the holder\'s machine and committed: ' + '; '.join(out) + '.'
+
+
+def board_sources(boards):
+    """The sentence on the seat boards' two card files (ADR-0063)."""
+    if not (boards and boards[0]):
+        return ''
+    real = boards[1]
+    when = (f'the real cards from those sources and the state of the open pull requests on GitHub, built {esc(bc.stamp(real))} '
+            if real else 'the real cards from those sources, built at each deploy ')
+    return (f' Seat boards: {when}(artifact only, never committed); the sample cards from '
+            f'<a href="/inside/boards/sample.json">sample.json</a>, invented for an invented company.')
 
 
 def block_rx():
@@ -309,7 +412,7 @@ def slots(text):
     return {m.group(1): m.group(2) for m in re.finditer(r'<!-- seat-extra:(\w+(?:/\w+)?) -->(.*?)<!-- /seat-extra:\1 -->', text, re.S)}
 
 
-def put_block(src, doc, ck, led=None, pipe=None):
+def put_block(src, doc, ck, led=None, pipe=None, boards=None):
     found = slots(block(src))
     keys = {s['seat'] for s in doc['seats']}
     lost = sorted(k for k, v in found.items()
@@ -318,7 +421,7 @@ def put_block(src, doc, ck, led=None, pipe=None):
         raise SystemExit(f'build_inside_seats: {PAGE_REL} holds content in slot {", ".join(lost)}, which the pane grammar '
                          f'(ADR-0049) has no place for; a rebuild would drop it. Move the content to the seat\'s signal slot '
                          f'(SEAT/signal) or its own slot (SEAT)')
-    body = b_seats(doc, ck, found, led, pipe)
+    body = b_seats(doc, ck, found, led, pipe, boards)
     return block_rx().sub(lambda _: f'<!-- static:{BLOCK} -->{body}<!-- /static:{BLOCK} -->', src, count=1)
 
 
@@ -366,8 +469,17 @@ def main(argv=None):
         for line in str(e).splitlines():
             print('  ' + line, file=sys.stderr)
         return 1
+    ids = [s['seat'] for s in doc['seats']]
+    try:
+        sample = bb.load(bb.SAMPLE, 'sample', ids)
+        real = bb.load(bb.REAL, 'real', ids) if bb.REAL.exists() else None
+    except bb.ContractError as e:
+        print('build_inside_seats: inside/boards/ breaks the card contract (ADR-0063):', file=sys.stderr)
+        for line in str(e).splitlines():
+            print('  ' + line, file=sys.stderr)
+        return 1
     page = PAGE.read_text(encoding='utf-8')
-    new = put_block(page, doc, ck, led, pipe)
+    new = put_block(page, doc, ck, led, pipe, (sample, real))
     summary = (f'{plural(len(doc["seats"]), "seat")}, cockpit data of {ck["generated"]}, ledger of {led["generated"]} '
                f'({plural(len(led["items"]), "record")}), pipeline of {pipe["generated"]} ({plural(len(pipe["pieces"]), "piece")})')
     if argv == ['--check']:

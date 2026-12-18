@@ -88,7 +88,7 @@ def main():
 
     # 1c. The pane grammar (ADR-0049): signal, queue, state, tools in that order on every seat; the signal slot is the one
     # part slot a seat may fill; the chief executive opens with a roll-up of the seats
-    ok('the order is signal, queue, state, by band', bi.ORDER == ['rollup', '/signal', 'decisions', 'work', 'ledger', 'pipeline', 'pending', 'lens', 'functions', 'kpis', 'areas'] and bi.PARTS == ('signal',), str(bi.ORDER))
+    ok('the order is signal, queue, state, by band; the seat board opens the queue band (ADR-0063)', bi.ORDER == ['rollup', '/signal', 'board', 'decisions', 'work', 'ledger', 'pipeline', 'pending', 'lens', 'functions', 'kpis', 'areas'] and bi.PARTS == ('signal',), str(bi.ORDER))
     sig = bi.b_seats(doc, ck, {'cto/signal': '<p id="top">first</p>'})
     seg = panel(sig, 'cto')
     pos = [seg.find(x) for x in ('in-panel-head', '<!-- seat-extra:cto/signal -->', 'Not done, blocked first', 'class="in-lens"', 'class="in-kpis"', '<!-- seat-extra:cto -->')]

@@ -11,3 +11,5 @@ llms-full.txt
 llms-passages.json
 *.html.md
 __pycache__/
+# Written by scripts/build_boards.py --fetch in the deploy job (artifact only, never committed; ADR-0063)
+inside/boards/real.json
