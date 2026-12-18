@@ -41,7 +41,7 @@ def fetch(url):
             h['Authorization'] = 'Bearer ' + os.environ['GH_TOKEN']
         try:
             return json.load(urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=15))
-        except (urllib.error.URLError, http.client.HTTPException, ValueError) as e:
+        except (OSError, http.client.HTTPException, ValueError) as e:  # OSError covers URLError, timeouts and resets
             print(f'::warning::deploy feed {url} (auth={auth}) failed: {e}')
             last = e
     raise OSError(f'deploy feed read failed: {last}')

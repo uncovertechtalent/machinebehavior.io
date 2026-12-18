@@ -144,6 +144,40 @@ case('failed repository left out', (OTHER in out['repos'], OTHER in out['last_de
 case('saved twice: run lists first, then the deploys', [sorted(o['last_deploy']) for o in saved], [[], [SITE]])
 case('first save already has the run lists', SITE in saved[0]['repos'], True)
 
+# fetch: a timeout while reading with the token still gets the anonymous try.
+import urllib.request  # noqa: E402
+tries = []
+
+
+class Body(io.BytesIO):
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+def fake_urlopen(req, timeout=None):
+    tries.append('Authorization' in req.headers)
+    if len(tries) == 1:
+        raise TimeoutError('read timed out')
+    return Body(b'{"ok": true}')
+
+
+real_urlopen, real_env = urllib.request.urlopen, deploy_feed.os.environ.get('GH_TOKEN')
+urllib.request.urlopen = fake_urlopen
+deploy_feed.os.environ['GH_TOKEN'] = 'test-token'
+try:
+    with contextlib.redirect_stdout(io.StringIO()):
+        got = deploy_feed.fetch('https://api.github.com/x')
+finally:
+    urllib.request.urlopen = real_urlopen
+    if real_env is None:
+        deploy_feed.os.environ.pop('GH_TOKEN', None)
+    else:
+        deploy_feed.os.environ['GH_TOKEN'] = real_env
+case('timeout with the token, then anonymous', (got, tries), ({'ok': True}, [True, False]))
+
 if FAILED:
     print('\n'.join(FAILED))
     sys.exit(1)
