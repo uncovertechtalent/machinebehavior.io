@@ -1,14 +1,6 @@
 {
  "history": [
   {
-   "ts": "2026-10-28T08:13:54Z",
-   "trigger": "push",
-   "sha": "71e44f970e775395a8fbe080054e6fc955beadd9",
-   "overall": "pass",
-   "findings_open": 0,
-   "warnings": 0
-  },
-  {
    "ts": "2026-10-28T08:49:54Z",
    "trigger": "push",
    "sha": "fb94da2144cfef8a53836cd82ac0b6fa58a7653a",
@@ -799,6 +791,14 @@
    "overall": "pass",
    "findings_open": 0,
    "warnings": 0
+  },
+  {
+   "ts": "2026-12-18T14:19:40Z",
+   "trigger": "push",
+   "sha": "d97fdbc8a45597128c7c7b309463e91fced09817",
+   "overall": "pass",
+   "findings_open": 0,
+   "warnings": 0
   }
  ],
  "findings": [
@@ -819,7 +819,7 @@
    "closed_commit": "4c2ba56b7f91d9897227eba7626f994d9ede129c"
   }
  ],
- "last_run": "2026-12-18T12:08:45Z",
+ "last_run": "2026-12-18T14:19:40Z",
  "overall": "pass",
  "requirement_states": {
   "CC-4.1": {
@@ -1003,6 +1003,6 @@
    "mark": "M"
   }
  },
- "site_commit": "82e595f9cfec6c2931fb08854a8c87fe364c062b",
+ "site_commit": "d97fdbc8a45597128c7c7b309463e91fced09817",
  "site": "machinebehavior.io"
 }
