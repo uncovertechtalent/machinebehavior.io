@@ -43,9 +43,11 @@
         else if (g.overall === 'pass') { set('ok', 'Operational'); why.push('gate pass ' + ago(g.last_run)); }
         else { set('warn', 'Degraded'); why.push('gate ' + g.overall + ': new deploys blocked, previous build live'); }
       }
-      if (c.deploys && deploys && deploys.last_deploy) {
+      // A repository missing from last_deploy means the feed could not read its deploys: fall back to the run list.
+      // A repository present with null means it was read and no deploy from main was found.
+      if (c.deploys && deploys && deploys.last_deploy && c.deploys in deploys.last_deploy) {
         var d = deploys.last_deploy[c.deploys];
-        if (!d) { if (level === null) set('none', 'No record'); why.push('no deploy in the deploy feed'); }
+        if (!d) { if (level === null) set('none', 'No record'); why.push('no deploy from main in the deploy feed'); }
         else if (d.deploy === 'success' && d.this_build) {
           set('ok', 'Operational');
           why.push('this build is live, run ' + d.run_number + ' from ' + ago(d.run_started_at));

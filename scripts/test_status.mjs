@@ -60,7 +60,7 @@ test('a failed deploy is degraded, previous build live', async () => {
   assert.match(r.why, /last deploy failure .*previous build live/);
 });
 
-test('no deploy in the feed: no record', async () => {
+test('read, and no deploy from main: no record', async () => {
   const r = await run({ generated: ago(0), repos: { [REPO]: [] }, last_deploy: { [REPO]: null } });
   assert.equal(r.state, 'No record');
 });
@@ -68,4 +68,10 @@ test('no deploy in the feed: no record', async () => {
 test('an older feed ignores a failed pull request run', async () => {
   const r = await run({ generated: ago(0), repos: { [REPO]: [run_(6, 'pull_request', 'failure'), run_(5, 'push', 'success')] } });
   assert.equal(r.state, 'Operational');
+});
+
+test('deploys not read for a repository: falls back to the run list', async () => {
+  const r = await run({ generated: ago(0), repos: { [REPO]: [run_(4, 'push', 'success')] }, last_deploy: {} });
+  assert.equal(r.state, 'Operational');
+  assert.match(r.why, /last deploy/);
 });

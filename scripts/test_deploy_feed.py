@@ -5,7 +5,7 @@
 
 Exits 1 when a case fails.
 """
-import contextlib, datetime, io, sys
+import contextlib, datetime, io, json, sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True  # no __pycache__ in the repository
@@ -110,13 +110,16 @@ def api(url):
     return {'workflow_runs': [run(42, event='pull_request', branch='x'), run(41, status='in_progress', conclusion=None)]}
 
 
+saved = []
 with contextlib.redirect_stdout(io.StringIO()):
-    out = deploy_feed.build(api, SITE, '41', NOW)
+    out = deploy_feed.build(api, SITE, '41', NOW, lambda o: saved.append(json.loads(json.dumps(o))))
 case('generated', out['generated'], GEN)
 case('run list keeps every event', [r['event'] for r in out['repos'][SITE]], ['pull_request', 'push'])
 case('run list keeps only the listed keys', sorted(out['repos'][SITE][0]), sorted(deploy_feed.KEEP))
 case('last deploy is this build', (out['last_deploy'][SITE]['run_number'], out['last_deploy'][SITE]['this_build']), (41, True))
 case('failed repository left out', (OTHER in out['repos'], OTHER in out['last_deploy']), (False, False))
+case('saved twice: run lists first, then the deploys', [sorted(o['last_deploy']) for o in saved], [[], [SITE]])
+case('first save already has the run lists', SITE in saved[0]['repos'], True)
 
 if FAILED:
     print('\n'.join(FAILED))

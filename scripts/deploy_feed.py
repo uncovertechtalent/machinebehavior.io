@@ -19,13 +19,13 @@ outside the site.
 Auth: GH_TOKEN if set, then anonymous (both repositories are public), as in scripts/board_snapshot.py.
 Run from the repo root:  python3 scripts/deploy_feed.py inside/deploys.json
 """
-import datetime, json, os, sys, urllib.error, urllib.request
+import datetime, http.client, json, os, sys, urllib.error, urllib.request
 
 REPOS = ('uncovertechtalent/machinebehavior.io', 'uncovertechtalent/tychat.io')
 WORKFLOW = 'Conformity'
 DEPLOY_JOB = 'Deploy to Pages'
 KEEP = ('name', 'status', 'conclusion', 'event', 'run_number', 'display_title', 'html_url', 'run_started_at', 'updated_at')
-JOB_READS = 5  # completed main runs whose jobs are read per repository, newest first
+JOB_READS = 3  # completed main runs whose jobs are read per repository, newest first; bounds the step's time
 
 
 def fetch(url):
@@ -38,8 +38,8 @@ def fetch(url):
         if auth:
             h['Authorization'] = 'Bearer ' + os.environ['GH_TOKEN']
         try:
-            return json.load(urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=20))
-        except (urllib.error.URLError, ValueError) as e:
+            return json.load(urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=15))
+        except (urllib.error.URLError, http.client.HTTPException, ValueError) as e:
             print(f'::warning::deploy feed {url} (auth={auth}) failed: {e}')
             last = e
     raise OSError(f'deploy feed read failed: {last}')
@@ -74,7 +74,10 @@ def last_deploy(repo, runs, get, this_repo, this_run_id, generated):
     return None
 
 
-def build(get, this_repo, this_run_id, now):
+def build(get, this_repo, this_run_id, now, save=lambda out: None):
+    """The feed as a dict. save(out) is called once the run lists are in and again at the end, so a slow or failed
+    read of the deploy jobs never costs the run lists that the Inside landing page and Mission Control read. A
+    repository whose read fails is left out of that part; a repository with no deploy found maps to None."""
     generated = now.strftime('%Y-%m-%dT%H:%M:%SZ')
     out = {'generated': generated, 'repos': {}, 'last_deploy': {}}
     for repo in REPOS:
@@ -83,20 +86,26 @@ def build(get, this_repo, this_run_id, now):
             out['repos'][repo] = [{k: r.get(k) for k in KEEP} for r in runs]
         except (OSError, KeyError) as e:
             print(f'::warning::deploy feed: run list for {repo} failed: {e}')
+    save(out)
+    for repo in REPOS:
         try:
             main = get(f'https://api.github.com/repos/{repo}/actions/runs?branch=main&per_page=30')['workflow_runs']
             out['last_deploy'][repo] = last_deploy(repo, main, get, this_repo, this_run_id, generated)
         except (OSError, KeyError) as e:
             print(f'::warning::deploy feed: last deploy for {repo} failed: {e}')
+    save(out)
     return out
 
 
 def main(argv):
     path = argv[0] if argv else 'inside/deploys.json'
+
+    def save(out):
+        with open(path, 'w') as f:
+            json.dump(out, f, indent=1)
+
     out = build(fetch, os.environ.get('GITHUB_REPOSITORY', ''), os.environ.get('GITHUB_RUN_ID', ''),
-                datetime.datetime.now(datetime.timezone.utc))
-    with open(path, 'w') as f:
-        json.dump(out, f, indent=1)
+                datetime.datetime.now(datetime.timezone.utc), save)
     print('deploy feed', {k: len(v) for k, v in out['repos'].items()},
           {k: (v or {}).get('deploy') for k, v in out['last_deploy'].items()})
     return 0
