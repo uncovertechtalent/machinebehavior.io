@@ -46,9 +46,13 @@ def getter(job_map, calls=None):
     return get
 
 
-def pick(runs, job_map, this_repo='', this_run=''):
+def me(i, number=None):
+    return {'repo': SITE, 'id': str(i), 'number': number, 'event': 'push', 'started': None}
+
+
+def pick(runs, job_map, this=None):
     calls = []
-    got = deploy_feed.last_deploy(SITE, runs, getter(job_map, calls), this_repo, this_run, GEN)
+    got = deploy_feed.last_deploy(SITE, runs, getter(job_map, calls), this, GEN)
     return got, calls
 
 
@@ -78,23 +82,42 @@ case('missing deploy job passes to the older run', (got['run_number'], got['depl
 
 # This run, still in progress, is the live build: the feed ships inside it.
 got, calls = pick([run(21, status='in_progress', conclusion=None), run(20, conclusion='failure')],
-                  {20: jobs('failure')}, this_repo=SITE, this_run='21')
+                  {20: jobs('failure')}, this=me(21))
 case('own run is the live build', (got['run_number'], got['deploy'], got['this_build'], got['deployed_at']),
      (21, 'success', True, GEN))
 case('own run needs no job read', calls, [])
 
-# Another run still in progress is not judged yet.
-got, _ = pick([run(31, status='in_progress', conclusion=None), run(30)], {30: jobs('success')}, this_repo=SITE, this_run='99')
+# A re-run keeps its id and its old place: newer runs listed above it never decide what is live.
+got, calls = pick([run(23, conclusion='failure'), run(22), run(21, status='in_progress', conclusion=None)],
+                  {23: jobs('failure'), 22: jobs('success')}, this=me(21))
+case('re-run below newer runs is still the live build', (got['run_number'], got['this_build'], calls), (21, True, []))
+
+# The own run missing from the listed runs is still the live build, from the run's own environment.
+got, _ = pick([run(30)], {30: jobs('failure')}, this=me(77, number=640))
+case('own run not listed', (got['run_number'], got['this_build'], got['html_url']),
+     (640, True, f'https://github.com/{SITE}/actions/runs/77'))
+case('own run not listed: start falls back to the feed time', got['run_started_at'], GEN)
+
+# Outside Actions (no own run), another run still in progress is not judged yet.
+got, _ = pick([run(31, status='in_progress', conclusion=None), run(30)], {30: jobs('success')})
 case('other run in progress skipped', got['run_number'], 30)
 
 # The own-run rule holds only for this repository: a tychat.io run with the same id is an ordinary run.
-got = deploy_feed.last_deploy(OTHER, [run(21, status='in_progress', conclusion=None)], getter({}), SITE, '21', GEN)
+got = deploy_feed.last_deploy(OTHER, [run(21, status='in_progress', conclusion=None)], getter({}), me(21), GEN)
 case('own run only in own repository', got, None)
 
-# Reads are bounded: after JOB_READS completed runs without a deploy, no more reads.
+# A cancelled deploy job is a deploy that did not go live.
+got, _ = pick([run(32, conclusion='cancelled')], {32: jobs('cancelled')})
+case('cancelled deploy counts', got['deploy'], 'cancelled')
+
+# Reads are bounded: after JOB_READS completed runs without a deploy, the search stops with a marker that says so.
 many = [run(100 + i) for i in range(10)]
 got, calls = pick(many, {100 + i: jobs('skipped') for i in range(10)})
-case('bounded job reads', (got, len(calls)), (None, deploy_feed.JOB_READS))
+case('bounded job reads', (got, len(calls)), ({'deploy': None, 'searched': deploy_feed.JOB_READS}, deploy_feed.JOB_READS))
+
+# Every listed run read, none deployed, under the limit: None, which the page reads as "none found".
+got, _ = pick([run(41), run(40)], {41: jobs('skipped'), 40: jobs(None)})
+case('all read, none deployed', got, None)
 
 case('no runs', pick([], {})[0], None)
 
@@ -112,7 +135,7 @@ def api(url):
 
 saved = []
 with contextlib.redirect_stdout(io.StringIO()):
-    out = deploy_feed.build(api, SITE, '41', NOW, lambda o: saved.append(json.loads(json.dumps(o))))
+    out = deploy_feed.build(api, me(41, number=41), NOW, lambda o: saved.append(json.loads(json.dumps(o))))
 case('generated', out['generated'], GEN)
 case('run list keeps every event', [r['event'] for r in out['repos'][SITE]], ['pull_request', 'push'])
 case('run list keeps only the listed keys', sorted(out['repos'][SITE][0]), sorted(deploy_feed.KEEP))

@@ -75,3 +75,14 @@ test('deploys not read for a repository: falls back to the run list', async () =
   assert.equal(r.state, 'Operational');
   assert.match(r.why, /last deploy/);
 });
+
+test('search stopped at the limit: no record, and says so', async () => {
+  const r = await run({ generated: ago(0), repos: { [REPO]: [] }, last_deploy: { [REPO]: { deploy: null, searched: 3 } } });
+  assert.equal(r.state, 'No record');
+  assert.match(r.why, /no deploy in the last 3 runs on main/);
+});
+
+test('an older feed still judges a red run by its result', async () => {
+  const r = await run({ generated: ago(0), repos: { [REPO]: [run_(3, 'push', 'failure')] } });
+  assert.equal(r.state, 'Degraded');
+});

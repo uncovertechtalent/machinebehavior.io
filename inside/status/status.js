@@ -48,6 +48,7 @@
       if (c.deploys && deploys && deploys.last_deploy && c.deploys in deploys.last_deploy) {
         var d = deploys.last_deploy[c.deploys];
         if (!d) { if (level === null) set('none', 'No record'); why.push('no deploy from main in the deploy feed'); }
+        else if (d.deploy === null) { if (level === null) set('none', 'No record'); why.push('no deploy in the last ' + d.searched + ' runs on main'); }
         else if (d.deploy === 'success' && d.this_build) {
           set('ok', 'Operational');
           why.push('this build is live, run ' + d.run_number + ' from ' + ago(d.run_started_at));

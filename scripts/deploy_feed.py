@@ -12,7 +12,9 @@ two parts:
 
 This run's own entry: the feed is part of the build this run deploys, so whoever reads the file reads a build this run
 put live. The run is still in progress when the feed is written, so it is entered as the live build (deploy success,
-this_build true) with the feed's time, not skipped: skipping it would judge the site by an older run. A deploy that
+this_build true) with the feed's time, not skipped: skipping it would judge the site by an older run. It is found by
+its run id (GITHUB_RUN_ID), never by its place in the list. The record is the Deploy to Pages job; the S3 and
+CloudFront job after it is not judged. A deploy that
 fails never serves its feed, so the status page cannot show its own failed deploy; that is the job of an alert
 outside the site.
 
@@ -45,36 +47,52 @@ def fetch(url):
     raise OSError(f'deploy feed read failed: {last}')
 
 
-def last_deploy(repo, runs, get, this_repo, this_run_id, generated):
-    """The newest run on main whose deploy job ran, as a dict, or None.
+def live_build(this, generated):
+    """The entry for the run that writes the feed: the build it is shipped in is the live one."""
+    return {'run_number': this.get('number'), 'html_url': f'https://github.com/{this["repo"]}/actions/runs/{this["id"]}',
+            'event': this.get('event'), 'run_started_at': this.get('started') or generated,
+            'deploy': 'success', 'deployed_at': generated, 'this_build': True}
+
+
+def last_deploy(repo, runs, get, this, generated):
+    """The newest deploy from main, as a dict, or None when every listed run on main was read and none deployed.
 
     runs: the repository's workflow runs, newest first, as the API lists them. get(url) returns parsed JSON.
-    A run is a candidate when it is the Conformity workflow on main and not a pull request. This run itself is the
-    live build. A completed run counts when its deploy job ran: a skipped or missing deploy job (the gate blocked it,
-    or the run deploys nothing) passes to the next older run, since the gate record already shows a block.
+    this: the run writing the feed ({'repo', 'id', 'number', 'event', 'started'}), or None outside Actions.
+    For this repository the run writing the feed is the live build, wherever it sits in the list and also when the
+    list lacks it: a re-run keeps its id and its old place, so newer runs may be listed above it.
+    Otherwise a run is a candidate when it is the Conformity workflow on main and not a pull request, and counts when
+    its deploy job ran: a skipped or missing deploy job (the gate blocked it, or the run deploys nothing) passes to the
+    next older run, since the gate record already shows a block. A cancelled deploy job counts: the build did not go
+    live. After JOB_READS runs read without a deploy the search stops with a marker, {'deploy': None, 'searched': n},
+    so the page can tell "stopped looking" from "none found".
     """
+    if this and repo == this.get('repo') and this.get('id'):
+        listed = next((r for r in runs if str(r.get('id')) == str(this['id'])), None)
+        if listed is not None:
+            this = dict(this, number=listed.get('run_number'), event=listed.get('event'),
+                        started=listed.get('run_started_at') or this.get('started'))
+        return live_build(this, generated)
     reads = 0
     for r in runs:
         if r.get('name') != WORKFLOW or r.get('event') == 'pull_request' or r.get('head_branch') != 'main':
             continue
-        entry = {'run_number': r.get('run_number'), 'html_url': r.get('html_url'), 'event': r.get('event'),
-                 'run_started_at': r.get('run_started_at')}
-        if repo == this_repo and str(r.get('id')) == str(this_run_id):
-            return dict(entry, deploy='success', deployed_at=generated, this_build=True)
         if r.get('status') != 'completed':
             continue
         if reads >= JOB_READS:
-            return None
+            return {'deploy': None, 'searched': reads}
         reads += 1
         jobs = get(f'https://api.github.com/repos/{repo}/actions/runs/{r["id"]}/jobs?per_page=50').get('jobs', [])
         job = next((j for j in jobs if j.get('name') == DEPLOY_JOB), None)
         if job is None or job.get('conclusion') in (None, 'skipped'):
             continue
-        return dict(entry, deploy=job['conclusion'], deployed_at=job.get('completed_at'), this_build=False)
+        return {'run_number': r.get('run_number'), 'html_url': r.get('html_url'), 'event': r.get('event'),
+                'run_started_at': r.get('run_started_at'), 'deploy': job['conclusion'],
+                'deployed_at': job.get('completed_at'), 'this_build': False}
     return None
 
 
-def build(get, this_repo, this_run_id, now, save=lambda out: None):
+def build(get, this, now, save=lambda out: None):
     """The feed as a dict. save(out) is called once the run lists are in and again at the end, so a slow or failed
     read of the deploy jobs never costs the run lists that the Inside landing page and Mission Control read. A
     repository whose read fails is left out of that part; a repository with no deploy found maps to None."""
@@ -90,7 +108,7 @@ def build(get, this_repo, this_run_id, now, save=lambda out: None):
     for repo in REPOS:
         try:
             main = get(f'https://api.github.com/repos/{repo}/actions/runs?branch=main&per_page=30')['workflow_runs']
-            out['last_deploy'][repo] = last_deploy(repo, main, get, this_repo, this_run_id, generated)
+            out['last_deploy'][repo] = last_deploy(repo, main, get, this, generated)
         except (OSError, KeyError) as e:
             print(f'::warning::deploy feed: last deploy for {repo} failed: {e}')
     save(out)
@@ -104,8 +122,10 @@ def main(argv):
         with open(path, 'w') as f:
             json.dump(out, f, indent=1)
 
-    out = build(fetch, os.environ.get('GITHUB_REPOSITORY', ''), os.environ.get('GITHUB_RUN_ID', ''),
-                datetime.datetime.now(datetime.timezone.utc), save)
+    this = {'repo': os.environ.get('GITHUB_REPOSITORY', ''), 'id': os.environ.get('GITHUB_RUN_ID', ''),
+            'number': int(os.environ['GITHUB_RUN_NUMBER']) if os.environ.get('GITHUB_RUN_NUMBER', '').isdigit() else None,
+            'event': os.environ.get('GITHUB_EVENT_NAME'), 'started': None}
+    out = build(fetch, this, datetime.datetime.now(datetime.timezone.utc), save)
     print('deploy feed', {k: len(v) for k, v in out['repos'].items()},
           {k: (v or {}).get('deploy') for k, v in out['last_deploy'].items()})
     return 0
