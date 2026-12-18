@@ -388,7 +388,8 @@ def test_pr_routes():
     review, green = [comment(LOCAL.format(HEAD[:7]))], {'check_runs': [{'status': 'completed', 'conclusion': 'success'}]}
     raw = {MB: [raw_pr(MB, 398),                                                   # ready, reviewed, green, no closing issue
                 raw_pr(MB, 400, body='Closes #401'), raw_issue(MB, 401, ['area:knowledge']),
-                raw_pr(MB, 402),                                                   # all files under research/
+                raw_pr(MB, 402, state='closed', merged='2026-12-16T09:00:00Z'),    # merged, all files under research/
+                raw_pr(MB, 412),                                                   # open, unlabelled, closes nothing
                 raw_pr(MB, 403, body='Fixes #404'), raw_issue(MB, 404, ['security']),
                 raw_pr(MB, 405, labels=['area:delivery']),                         # the cockpit owns it
                 raw_pr(MB, 406, assoc='NONE'),                                     # untrusted author
@@ -408,21 +409,25 @@ def test_pr_routes():
     items = with_github(fake, lambda: bb.pr_items(base, routes, now))
     nums = {x['number'] for x in items}
     ok('unlabelled pull requests are read; labelled, untrusted, closed unmerged, old, unrouted, and unreadable ones are not',
-       nums == {398, 400, 402, 403, 407, 410, 137}, sorted(nums))
+       nums == {400, 402, 407, 137}, sorted(nums))
     full = dict(base, items=items)
     st = with_github(fake, lambda: bb.fetch_state(full))
     out, _ = bb.place(seats(), full, led([]), pipe([]), st)
-    ok('the open, ready, reviewed, green pull request lands in Approve on the CTO seat and on the holder\'s board',
-       where(out, 'Pull 398') == {'cto': ['Approve'], 'ceo': ['Approve']}, where(out, 'Pull 398'))
-    ok('the holder\'s card names the CTO seat', [c.get('seat') for c in out['ceo'] if c['title'] == 'Pull 398'] == ['cto'])
+    ok('an open, unlabelled pull request that closes nothing is on no board, ready or draft',
+       all(f'Pull {n}' not in str(out) for n in (398, 410, 412)))
+    labelled = dict(tc.item(MB, 398, 'delivery', 'in_progress', pr=True), title='Pull 398')
+    full2 = dict(base, items=items + [labelled])
+    st2 = with_github(fake, lambda: bb.fetch_state(full2))
+    out2, _ = bb.place(seats(), full2, led([]), pipe([]), st2)
+    ok('an open pull request with an area label, ready, reviewed and green, lands in Approve on the CTO seat and the holder\'s board',
+       where(out2, 'Pull 398') == {'cto': ['Approve'], 'publisher': ['Approve'], 'ceo': ['Approve']}, where(out2, 'Pull 398'))
     ok('a pull request takes the area of the issue it closes',
        set(where(out, 'Pull 400')) == {'publisher', 'cko', 'ceo'} and set(where(out, 'Pull 137')) == {'cfo', 'ceo'}, (where(out, 'Pull 400'), where(out, 'Pull 137')))
-    ok('a pull request whose files all sit under research/ goes to the Publisher seat', set(where(out, 'Pull 402')) == {'publisher', 'ceo'}, where(out, 'Pull 402'))
+    ok('a merged pull request whose files all sit under research/ is in Done on the Publisher seat',
+       where(out, 'Pull 402') == {'publisher': ['Done'], 'ceo': ['Done']}, where(out, 'Pull 402'))
     ok('an open pull request that closes security work is on no board', 'Pull 403' not in str(out))
-    ok('a pull request merged within the window is in Done on its seat and the holder\'s board',
+    ok('a merged unlabelled pull request is in Done on its default seat and the holder\'s board',
        where(out, 'Pull 407') == {'cto': ['Done'], 'ceo': ['Done']}, where(out, 'Pull 407'))
-    ok('a routed draft is In work on its seat and Coming on the holder\'s board',
-       where(out, 'Pull 410') == {'cto': ['In work'], 'ceo': ['Coming']}, where(out, 'Pull 410'))
 
 
 def test_more_line():

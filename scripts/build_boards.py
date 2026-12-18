@@ -317,8 +317,9 @@ def path_seat(repo, files, routes):
 
 def pr_items(ck, routes, now):
     """The pull requests the cockpit leaves out because they carry no area label: the open ones and those merged within
-    the Done window, from trusted authors only. Each takes the area of an issue it closes, else the seat of the folder
-    that holds all its files, else its repository's default seat; one with none of these is not placed. An item carries
+    the Done window, from trusted authors only. Each takes the area of an issue it closes. Only a merged one falls back to
+    the seat of the folder that holds all its files, else its repository's default seat, and lands in Done; an open one
+    with no area stays off every board (security work is not always labelled). An item carries
     'seat' when a seat, not an area, places it, and 'sec' when an issue it closes is security work."""
     start = (now - datetime.timedelta(days=routes['done_days'])).strftime('%Y-%m-%dT00:00:00Z')
     have = {key(x) for x in ck['items']}
@@ -346,6 +347,8 @@ def pr_items(ck, routes, now):
                 continue  # its security label is unknown, so it goes on no board
             area = next((a for a in (bc.labelled(names[n], 'area:', bc.AREA_KEYS) for n in shut) if a), None)
             seat = None
+            if area is None and i['state'] == 'open':
+                continue  # an open pull request shows only when classified: its own area label or a closed issue's area
             if area is None:
                 ruled = any(r['repo'] == repo for r in routes['path_seat'])  # files are read only where a folder rule applies
                 files = bc.pages(f'repos/{repo}/pulls/{i["number"]}/files', {}) if ruled else []
