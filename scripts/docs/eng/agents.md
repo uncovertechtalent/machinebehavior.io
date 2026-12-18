@@ -4,7 +4,7 @@ order: 16
 labels: agents, ai-ops, harness
 owner: Stefan Coetzee
 created: 2026-10-11
-updated: 2026-11-25
+updated: 2026-12-18
 reviewed: 2026-10-11
 review_by: 2027-01-09
 type: reference
@@ -17,7 +17,7 @@ Every agent session in this repository starts from the same shared setup in git.
 |---|---|---|
 | Shared settings | `.claude/settings.json` | Permissions: allow, ask, deny |
 | Instructions | `CLAUDE.md` | The pull request flow, the deploy gate and its dry run, records and ownership |
-| Pull request template | `.github/pull_request_template.md` | Change, ticket or decision, checklist, the change review, rollback |
+| Pull request template | `.github/pull_request_template.md` | Change, ticket or decision, checklist, the change review, rollback, and the footer line that names the seat that wrote the change and the skill that reviewed it |
 | Plugins | Local marketplace `cto-powersuit` | Modules fitted here: `sdlc`, `reliability`, `finops`, `aieo`, `fit`, `ai-ops` |
 | MCP servers | None shared | Sessions bring their own user-level setup; there is no `.mcp.json` |
 | Hooks | None shared | Sessions bring their own user-level hooks |
