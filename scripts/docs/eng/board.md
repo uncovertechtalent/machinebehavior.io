@@ -26,7 +26,7 @@ The workflow has no `issues` trigger, on purpose. Anyone can open an issue on a 
 
 ## Triage and what the page shows
 
-Only issues with a `type:` label are shown with their title and text. Only a maintainer can set labels, so the text of a new report reaches the page after someone has read it. The page counts untriaged reports and links to them on GitHub. Issues closed as not planned are left out.
+Only issues with a `type:` label are shown with their title and text. Only a maintainer can set labels, so the text of a new report reaches the page after someone has read it. One exception: the Conformity workflow opens the powersuit pin issue with `type: chore` itself; its text is a fixed template ([ADR-0062](doc:eng/adr-0062-powersuit-pin-keeps-one-open-issue)). The page counts untriaged reports and links to them on GitHub. Issues closed as not planned are left out.
 
 ## Labels
 
