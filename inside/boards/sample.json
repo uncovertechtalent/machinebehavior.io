@@ -1,0 +1,49 @@
+{
+ "schema": 1,
+ "sample": true,
+ "seats": {
+  "ceo": [
+   {"list": "Now", "title": "Approve the release notes for version 2.4", "lines": ["The release waits only for this. CI is green, the review found nothing that blocks."], "due": "Today 17:00", "ifnot": "The release moves to Monday.", "seat": "cto"},
+   {"list": "This week", "title": "Pick the quarter's two hiring roles", "lines": ["Three roles are proposed. The budget holds two."], "seat": "chro"},
+   {"list": "Yes or no", "title": "Move the invoices tool to the self-hosted option?", "lines": ["The trial ran four weeks without a failure. The way back is tested."], "ifnot": "The trial ends on Friday and the old tool stays.", "seat": "cfo"},
+   {"list": "Approve", "title": "Approve the status page change", "lines": ["The page now judges the last deploy, not the last run."], "seat": "cto"},
+   {"list": "When you like", "title": "Read the draft on documentation discipline", "lines": ["Ready for your voice pass."], "seat": "publisher"},
+   {"list": "Coming", "title": "Pricing page draft", "lines": ["The CMO writes it after the two customer calls."], "seat": "cmo"},
+   {"list": "Done", "title": "Backup restore test passed", "lines": ["The restore took 14 minutes, under the target of 30."], "seat": "cto"}
+  ],
+  "cto": [
+   {"list": "In work", "title": "Alert when a deploy from main fails", "lines": ["One rule and its test on the monitoring stack."], "fn": "CIO"},
+   {"list": "In work", "title": "Release 2.4", "lines": ["Notes written, checks green."]},
+   {"list": "Waits for the person", "title": "Pick the deploy-gate tier for the new check", "lines": ["Warning or blocking. A warning logs, a block stops the deploy."]},
+   {"list": "Approve", "title": "Status page judges the last deploy", "lines": ["Pull request, review posted, checks green."]},
+   {"list": "Done", "title": "Rotate the deploy keys", "lines": ["All three keys replaced; old ones removed."], "fn": "security"},
+   {"list": "Done", "title": "Restore test of the file server", "lines": ["14 minutes, target 30."], "fn": "CIO"}
+  ],
+  "cfo": [
+   {"list": "In work", "title": "Close November", "lines": ["Three supplier invoices still to match."]},
+   {"list": "Waits for the person", "title": "Send the late invoice reminder", "lines": ["Due 30 days ago. The draft is ready."]},
+   {"list": "Done", "title": "Cost baseline for the cloud bill", "lines": ["Showback per service, first month."]}
+  ],
+  "chro": [
+   {"list": "In work", "title": "Onboarding plan for the next hire", "lines": ["Accounts, training per tool, first week."]},
+   {"list": "Waits for the person", "title": "Pick the two hiring roles", "lines": ["Three proposed, budget for two."]},
+   {"list": "Done", "title": "Interview rubric for engineers", "lines": ["Anchored levels, one page."]}
+  ],
+  "publisher": [
+   {"list": "In work", "title": "Draft: what a release check proves", "lines": ["Facts checked, waiting for the voice pass."]},
+   {"list": "Waits for the person", "title": "Voice pass on the documentation piece", "lines": ["The draft is final apart from the voice."]},
+   {"list": "Approve", "title": "Article pages for two pieces", "lines": ["Pull request, checks green."]},
+   {"list": "Done", "title": "Live: the harness ran the experiment", "lines": ["Published on the site and the newsletter."]}
+  ],
+  "cmo": [
+   {"list": "In work", "title": "Press page refresh", "lines": ["New quotes and the two latest pieces."]},
+   {"list": "Waits for the person", "title": "Pick the launch post wording", "lines": ["Two versions, one line each."]},
+   {"list": "Done", "title": "Launch post for version 2.3", "lines": ["Posted in the company's own channels."]}
+  ],
+  "cko": [
+   {"list": "In work", "title": "Search answers in German", "lines": ["The model reads both languages; tests to come."]},
+   {"list": "Waits for the person", "title": "Which folders stay out of search", "lines": ["A list of three folders to confirm."]},
+   {"list": "Done", "title": "Notes from the old wiki imported", "lines": ["As reference notes, marked third-party."]}
+  ]
+ }
+}

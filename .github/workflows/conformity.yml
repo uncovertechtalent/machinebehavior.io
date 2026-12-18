@@ -71,7 +71,8 @@ jobs:
       - name: Inside landing seat tabs match seats.json, cockpit.json, ledger.json and pipeline.json
         # ADR-0034: the seat cards and dashboards on /inside/ come from inside/masthead/seats.json and the committed
         # inside/cockpit/cockpit.json, each checked against its own contract (ADR-0032, ADR-0031), and since ADR-0050 from
-        # inside/board/ledger.json and inside/publisher/pipeline.json, each checked against its own. No network.
+        # inside/board/ledger.json and inside/publisher/pipeline.json, each checked against its own. Since ADR-0063 the
+        # seat boards' sample cards, inside/boards/sample.json, are checked against the card contract too. No network.
         run: python3 scripts/build_inside_seats.py --check
 
       - name: House ledger matches its contract and the board page
@@ -143,6 +144,9 @@ jobs:
       id-token: write   # the OIDC token deploy-pages needs
       actions: read     # the deploy feed snapshot for Inside; the wait for the Pages artifact (#252)
       issues: read      # the issue snapshot for the board
+      pull-requests: read  # the seat boards: whether an open pull request is a draft, and its head (ADR-0063)
+      checks: read      # the seat boards: whether the checks on that head are green (ADR-0063)
+      statuses: read    # the seat boards: the commit status on that head (ADR-0063)
     outputs:
       sha: ${{ steps.deployed.outputs.sha }}
     steps:
@@ -260,6 +264,18 @@ jobs:
         continue-on-error: true
         timeout-minutes: 1
         run: python3 scripts/build_masthead.py
+
+      - name: Read the state of the open pull requests for the seat boards (artifact only, never committed)
+        # ADR-0063: the real cards of the seat boards on /inside/ from the cockpit data read in the step above, the house
+        # ledger and the publishing pipeline, into inside/boards/real.json. The read adds what the cockpit does not keep, all
+        # public: whether an open pull request is a draft, whether a change review names its current head, whether its
+        # checks are green, and whether an open item has a security label. Open security work stays off the boards. A failed
+        # read or a card that breaks the contract writes nothing, and the page keeps its committed copy without real cards.
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/build_boards.py --fetch
 
       - name: Rebuild the seat tabs of the Inside landing page from the fresh cockpit data (artifact only, never committed)
         # ADR-0034: the seat cards and dashboards on /inside/ count the items of inside/cockpit/cockpit.json; after the
@@ -521,6 +537,7 @@ jobs:
     # scripts/test_build_inside_seats.py checks the seat cards and dashboards of the Inside landing page and --check (ADR-0034, ADR-0036);
     # scripts/test_build_ledger.py and scripts/test_build_pipeline.py check the house ledger and publishing pipeline contracts and blocks (ADR-0050);
     # scripts/test_seat_tabs.mjs drives inside/seat-tabs.js over a minimal DOM (node --test) for the keyboard moves and ARIA state;
+    # scripts/test_build_boards.py checks the seat boards' card rules and block, and scripts/test_seat_boards.mjs their switch (ADR-0063);
     # scripts/test_bar.mjs runs inside/bar.js with a stub DOM for the section sidebar's open state across the 1100 px width;
     # scripts/test_docs_tree.mjs runs inside/docs/docs.js with a stub DOM for the page tree's open state across the 820 px width;
     # scripts/test_build_powersuit.py checks the parsers and the stops of the powersuit page generator, and
@@ -612,6 +629,14 @@ jobs:
 
       - name: Inside seat tabs script (keyboard and ARIA)
         run: node --test scripts/test_seat_tabs.mjs
+
+      - name: Seat boards (ADR-0063)
+        # scripts/test_build_boards.py checks the card rules (Approve only for a ready pull request with a change review on
+        # its current head and green checks, open security work left out, no ledger id, private patterns held back) and the
+        # board block; scripts/test_seat_boards.mjs checks the switch script over a minimal DOM.
+        run: |
+          python3 scripts/test_build_boards.py
+          node --test scripts/test_seat_boards.mjs
 
       - name: Report theme, exhibits and reading time (site_chrome)
         run: python3 scripts/test_site_chrome_theme.py

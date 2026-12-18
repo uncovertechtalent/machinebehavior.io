@@ -406,6 +406,11 @@
 "p": "/inside/docs/eng/decision-log/"
 },
 {
+"u": "/inside/docs/eng/adr-0063-seat-boards/",
+"t": "ADR-0063: Every seat dashboard opens its queue band with a seat board, real cards first and a sample beside them",
+"p": "/inside/docs/eng/decision-log/"
+},
+{
 "u": "/inside/docs/eng/changelog/",
 "t": "Changelog",
 "p": "/inside/docs/eng/"
