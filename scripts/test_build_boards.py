@@ -430,6 +430,44 @@ def test_pr_routes():
        where(out, 'Pull 407') == {'cto': ['Done'], 'ceo': ['Done']}, where(out, 'Pull 407'))
 
 
+def test_security_hiding():
+    """Open security work is on no board, however it is classified; merged security work is in Done with its tag."""
+    import datetime
+    now = datetime.datetime(2026, 12, 18, 15, 0, tzinfo=datetime.timezone.utc)
+    routes = bb.load_routes(bb.ROUTES, bb.seat_ids())
+    good = {'state': 'open', 'draft': False, 'head': {'sha': HEAD}}
+    review, green = [comment(LOCAL.format(HEAD[:7]))], {'check_runs': [{'status': 'completed', 'conclusion': 'success'}]}
+    raw = {MB: [raw_pr(MB, 501, labels=['area:security']),                                   # (a)
+                raw_pr(MB, 502, body='Closes #512'), raw_issue(MB, 512, ['area:security']),   # (b)
+                raw_pr(MB, 503, labels=['area:delivery', 'security']),                       # (c)
+                raw_pr(MB, 504, state='closed', merged='2026-12-15T09:00:00Z', labels=['area:security']),  # (d)
+                raw_pr(MB, 505, body='Closes #515'), raw_issue(MB, 515, ['area:delivery', 'security']),   # sec flag, open
+                raw_pr(MB, 506, state='closed', merged='2026-12-15T09:00:00Z', body='Closes #516'),
+                raw_issue(MB, 516, ['area:delivery', 'security'])]}                          # sec flag, merged
+    pulls = {n: dict(good) for n in (501, 502, 503, 505)}
+    fake = RouteGitHub(raw, pulls=pulls, comments={n: review for n in pulls}, runs=green)
+    cockpit = [dict(tc.item(MB, 501, 'security', 'in_progress', pr=True), title='Pull 501'),
+               dict(tc.item(MB, 503, 'delivery', 'in_progress', pr=True), title='Pull 503'),
+               dict(tc.item(MB, 504, 'security', 'done', pr=True, closed='2026-12-15'), title='Pull 504')]
+    base = dict(ck(cockpit), repos=[MB])
+    items = with_github(fake, lambda: bb.pr_items(base, routes, now))
+    ok('the unlabelled pull requests that close security work are read, and carry the security flag where the issue has one',
+       {x['number']: (x['area'], x['sec']) for x in items} == {502: ('security', True), 505: ('delivery', True), 506: ('delivery', True)},
+       {x['number']: (x['area'], x['sec']) for x in items})
+    full = dict(base, items=cockpit + items)
+    st = with_github(fake, lambda: bb.fetch_state(full))
+    out, _ = bb.place(seats(), full, led([]), pipe([]), st)
+    for n, why in ((501, '(a) labelled area:security'), (502, '(b) closing an issue of the security area'),
+                   (503, '(c) labelled security and area:delivery'), (505, 'closing a security-labelled issue')):
+        ok(f'an open pull request {why}, ready, reviewed and green, is on no board', where(out, f'Pull {n}') == {}, where(out, f'Pull {n}'))
+    ok('(d) a merged pull request of the security area is in Done with the security tag',
+       where(out, 'Pull 504') == {'cto': ['Done'], 'ceo': ['Done']}
+       and all(c.get('fn') == 'security' for cs in out.values() for c in cs if c['title'] == 'Pull 504'), where(out, 'Pull 504'))
+    ok('a merged pull request that closed a security-labelled issue is in Done with the security tag',
+       'Done' in where(out, 'Pull 506').get('cto', []) and all(c.get('fn') == 'security' for cs in out.values() for c in cs if c['title'] == 'Pull 506'),
+       where(out, 'Pull 506'))
+
+
 def test_more_line():
     s = {x['seat']: x for x in seats()}
     sample = json.loads(bb.SAMPLE.read_text(encoding='utf-8'))
@@ -456,6 +494,7 @@ def main():
     test_place()
     test_fetch_state()
     test_pr_routes()
+    test_security_hiding()
     test_contract()
     test_render()
     test_more_line()
