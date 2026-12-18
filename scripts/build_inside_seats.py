@@ -251,7 +251,7 @@ def board_view(seat, view, cards, banners):
         inner = (f'<ul>{"".join(board_card(c, view, ceo) for c in shown)}</ul>' if shown
                  else '<p class="in-empty">Nothing here.</p>')
         if rest > 0:
-            inner += f'<p class="in-bmore">{plural(rest, "more card")}: the full list is in the <a href="/inside/cockpit/">cockpit</a>.</p>'
+            inner += f'<p class="in-bmore">{plural(rest, "more card")}: the full lists follow below in this dashboard.</p>'
         lists += f'<section class="in-blist"><h4>{esc(name)} <span class="in-h-meta">{len(mine)}</span></h4>{inner}</section>'
     notes = ''.join(f'<p class="in-bnote is-{k}">{t}</p>' for k, t in banners)
     return f'<div class="in-board-view" data-view="{view}">{notes}<div class="in-blists">{lists}</div></div>'
@@ -267,7 +267,7 @@ def board_block(s, sample, real):
     name = "The holder's board" if ceo else 'Seat board'
     real_cards = real['seats'].get(k, []) if real else []
     default = 'sample' if real and not real_cards else 'real'
-    sample_note = [('sample', 'Sample: invented cards for an invented company, not the state of this house.')]
+    sample_note = [('sample', 'Sample: invented cards for Sample company, the invented company of the finance desk, not the state of this house.')]
     if real:
         held = (f' {plural(real["held"], "card")} held back by the board\'s filter.' if ceo and real['held'] else '')
         real_note = [('real', f'Real: public records only, built {esc(bc.stamp(real))}. Each card names and links its source.{held}')]
@@ -283,7 +283,7 @@ def board_block(s, sample, real):
              'sample': board_view(k, 'sample', sample['seats'].get(k, []), sample_note)}
     first, second = (default, 'sample' if default == 'real' else 'real')
     pressed = {v: str(v == default).lower() for v in ('real', 'sample')}
-    return (f'<div class="in-board" id="board-{esc(k)}" data-default="{default}" aria-labelledby="board-{esc(k)}-h">'
+    return (f'<div class="in-board" id="board-{esc(k)}" role="group" data-default="{default}" aria-labelledby="board-{esc(k)}-h">'
             f'<div class="in-board-head"><h3 id="board-{esc(k)}-h">{name}</h3>'
             f'<div class="in-board-switch" role="group" aria-label="Cards to show" hidden>'
             f'<button type="button" data-view="real" aria-pressed="{pressed["real"]}">Real cards</button>'

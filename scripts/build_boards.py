@@ -219,12 +219,14 @@ def reviewed_on(head, comments):
 
 
 def green(runs, status):
-    """True when the head has at least one check and every one is done and passed, neutral, or skipped, and any commit
-    status is a success. No check at all is not green."""
+    """True when the head has at least one passed check and every check is done and passed, neutral, or skipped, and
+    any commit status is a success. No check at all, or only skipped ones, is not green."""
     rs = runs.get('check_runs') if isinstance(runs, dict) else None
     if not rs:
         return False
     if any(r.get('status') != 'completed' or r.get('conclusion') not in GREEN for r in rs):
+        return False
+    if not any(r.get('conclusion') == 'success' for r in rs):  # a head whose every check was skipped is not green
         return False
     if isinstance(status, dict) and status.get('total_count') and status.get('state') != 'success':
         return False
@@ -369,7 +371,8 @@ def order(cards):
 
 
 def card(f, lst, seat_tag=None):
-    c = {'list': lst, 'title': f['title'], 'lines': [line for line in f['lines'] if line], 'src': f['src'], 'url': f['url'], '_f': f}
+    # a source keeps titles up to 300 characters; a card cuts its own, so one long title cannot void every board
+    c = {'list': lst, 'title': ve.one_line(f['title'], MAX_TITLE), 'lines': [line for line in f['lines'] if line], 'src': f['src'], 'url': f['url'], '_f': f}
     tag = 'security' if f['security'] else AREA_TAG.get(f['area'])
     if tag:
         c['fn'] = tag

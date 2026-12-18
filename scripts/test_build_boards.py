@@ -100,6 +100,7 @@ def test_review_and_green():
     ok('not green: a failed check', not bb.green({'check_runs': [run('success'), run('failure')]}, {}))
     ok('not green: a check still running', not bb.green({'check_runs': [run(None, 'in_progress')]}, {}))
     ok('not green: no check at all', not bb.green({'check_runs': []}, {}))
+    ok('not green: every check skipped', not bb.green({'check_runs': [run('skipped'), run('skipped')]}, {}))
     ok('not green: a commit status that is not a success', not bb.green({'check_runs': [run('success')]}, {'total_count': 1, 'state': 'failure'}))
     ok('a security label is read in its forms', bb.security_label(['security']) and bb.security_label(['type: security'])
        and bb.security_label(['area:security']) and not bb.security_label(['securityish-not', 'docs']))
@@ -171,6 +172,11 @@ def test_place():
     o, _ = bb.place(seats(), ck(pair), led([]), pipe([]), {f'{MB}#{n}': st() for n in (20, 21, 22)})
     ok('In work is blocked first, then oldest first', [c['title'] for c in o['chro']] == ['Blocked, newer', 'Open, older', 'Open, newest'],
        str([c['title'] for c in o['chro']]))
+    long = [tc.item(MB, 30, 'people', 'open', title='L' * 200)]
+    o, _ = bb.place(seats(), ck(long), led([]), pipe([]), {f'{MB}#30': st()})
+    ok('a 200-character title is cut to the card limit, and the real file still keeps the contract',
+       len(o['chro'][0]['title']) == bb.MAX_TITLE and bb.check({'schema': 1, 'sample': False, 'generated': '2026-12-18T15:00:00Z',
+                                                                 'held': 0, 'seats': o}, 'real', [x['seat'] for x in seats()]) == [])
     doc = bb.real_doc(seats(), ck(items), led(records), pipe(pieces), state)
     ok('the real file keeps the card contract', bb.check(doc, 'real', [s['seat'] for s in seats()]) == [], str(bb.check(doc, 'real', [s['seat'] for s in seats()])))
     try:
