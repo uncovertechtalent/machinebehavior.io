@@ -22,3 +22,9 @@ Ticket or decision: <#123 or ADR-NNNN>
 ## Rollback
 
 <How to undo this change after it ships.>
+
+## Footer
+
+<Write the seat that did the work as the masthead names it (for example "the CTO seat (engineering)" or "the publisher seat"). Keep each sentence only when it is true for this pull request; add the review sentence after the review has run on the current head. Name a skill only if it ran for this pull request, at most two. Never a client, host, finding, private term, or session id.>
+
+<sub>Written by Claude for the CTO seat (engineering), held by Stefan Coetzee. Reviewed with [`/sdlc:change-review`](https://machinebehavior.io/cto-powersuit/sdlc/) from the [CTO powersuit](https://github.com/uncovertechtalent/cto-powersuit).</sub>
