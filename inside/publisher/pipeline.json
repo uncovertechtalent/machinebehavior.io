@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-16T15:21:38Z",
+ "generated": "2026-12-18T15:56:11Z",
  "source": "the article drafts of the knowledge vault whose front matter says teaser: public",
  "pieces": [
   {
@@ -92,6 +92,24 @@
    "home": "machinebehavior.io",
    "url": "https://machinebehavior.io/research/articles/aeo-is-documentation-discipline/",
    "since": "2026-12-16"
+  },
+  {
+   "slug": "check-a-powersuit-release",
+   "title": "Check a CTO Powersuit release in two commands",
+   "standfirst": "Every CTO powersuit release after v0.1.0 ships a checksum and a signed build record. Two commands check a download against both. This page shows the real output for 0.9.0, and what each check proves and does not prove.",
+   "stage": "live",
+   "home": "machinebehavior.io",
+   "url": "https://machinebehavior.io/research/articles/check-a-powersuit-release/",
+   "since": "2026-12-18"
+  },
+  {
+   "slug": "powersuit-0-9-0-release",
+   "title": "CTO Powersuit 0.9.0: controls for testing your own systems, and what the release does not prove",
+   "standfirst": "Release 0.9.0 of the CTO powersuit finishes the controls around a pentest of your own systems and adds a read-only GitHub connector. Its own notes say what nobody has confirmed yet, and this page keeps that next to every claim.",
+   "stage": "live",
+   "home": "machinebehavior.io",
+   "url": "https://machinebehavior.io/research/articles/cto-powersuit-0-9-0/",
+   "since": "2026-12-18"
   }
  ]
 }
