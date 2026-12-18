@@ -206,7 +206,7 @@ def ledger_block(s, led, titles):
             f'<ul class="in-items in-ledger">{"".join(ledger_row(x, titles) for x in open_)}</ul>')
 
 
-BOARD_LIMIT = 8  # cards shown per list; the rest are counted, with a link to the cockpit
+BOARD_LIMIT = 8  # cards shown per list; the rest are counted, with links to lists that hold them all
 
 
 def seat_label(seat):
@@ -242,6 +242,32 @@ def board_card(c, view, ceo):
             f'<span class="in-bcard-m">{tags}</span></summary><div class="in-bcard-b">{body}</div></details></li>')
 
 
+GH_PULL = re.compile(r'https://github\.com/(uncovertechtalent/[A-Za-z0-9._-]+)/(pull|issues)/\d+')
+
+
+def more_line(rest, done, view):
+    """The line under a cut list: how many cards it leaves out and, for real cards, links to lists that hold every one of
+    them (the repository's pull requests or issues on GitHub, the public ledger file, the pipeline file). Never a promise
+    of a list on this page."""
+    head = plural(len(rest), 'more sample card' if view == 'sample' else 'more card')
+    if view == 'sample':
+        return f'<p class="in-bmore">{head} in this sample are not shown.</p>'
+    links = {}
+    for c in rest:
+        m = GH_PULL.fullmatch(c.get('url') or '')
+        if m:
+            repo, pr = m.group(1), m.group(2) == 'pull'
+            state = ('is%3Amerged' if pr else 'is%3Aclosed') if done else 'is%3Aopen'
+            q = f'is%3A{"pr" if pr else "issue"}+{state}'
+            links[f'https://github.com/{repo}/{"pulls" if pr else "issues"}?q={q}'] = f'{bc.short(repo)} {"pull requests" if pr else "issues"}'
+        elif (c.get('src') or '').startswith('public ledger'):
+            links['/inside/board/ledger.json'] = 'the public ledger file'
+        elif c.get('src') == 'publisher pipeline':
+            links['/inside/publisher/pipeline.json'] = 'the pipeline file'
+    where = ', '.join(f'<a href="{esc(u)}">{esc(t)}</a>' for u, t in sorted(links.items(), key=lambda kv: kv[1]))
+    return f'<p class="in-bmore">{head}, all of them listed in: {where}.</p>' if where else f'<p class="in-bmore">{head} not shown.</p>'
+
+
 def board_view(seat, view, cards, banners):
     ceo = seat == CEO
     lists = ''
@@ -251,7 +277,7 @@ def board_view(seat, view, cards, banners):
         inner = (f'<ul>{"".join(board_card(c, view, ceo) for c in shown)}</ul>' if shown
                  else '<p class="in-empty">Nothing here.</p>')
         if rest > 0:
-            inner += f'<p class="in-bmore">{plural(rest, "more card")}: the full lists follow below in this dashboard.</p>'
+            inner += more_line(mine[BOARD_LIMIT:], name == 'Done', view)
         lists += f'<section class="in-blist"><h4>{esc(name)} <span class="in-h-meta">{len(mine)}</span></h4>{inner}</section>'
     notes = ''.join(f'<p class="in-bnote is-{k}">{t}</p>' for k, t in banners)
     return f'<div class="in-board-view" data-view="{view}">{notes}<div class="in-blists">{lists}</div></div>'

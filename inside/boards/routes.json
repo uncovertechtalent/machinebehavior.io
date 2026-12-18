@@ -1,0 +1,11 @@
+{
+ "schema": 1,
+ "repo_seat": {
+  "uncovertechtalent/machinebehavior.io": "cto",
+  "uncovertechtalent/cto-powersuit": "cto"
+ },
+ "path_seat": [
+  {"repo": "uncovertechtalent/machinebehavior.io", "prefix": "research/", "seat": "publisher"}
+ ],
+ "done_days": 14
+}

@@ -38,6 +38,7 @@ import build_cockpit as bc, build_ledger as bl, build_masthead as bm, build_pipe
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLE = ROOT / 'inside' / 'boards' / 'sample.json'
 REAL = ROOT / 'inside' / 'boards' / 'real.json'
+ROUTES = ROOT / 'inside' / 'boards' / 'routes.json'
 SCHEMA = 1
 CEO = 'ceo'
 
@@ -274,6 +275,86 @@ def fetch_state(ck):
     return out
 
 
+CLOSES = re.compile(r'\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+#(\d+)\b', re.I)  # GitHub's closing keywords, same repository
+PREFIX_RX = re.compile(r'[a-z0-9][a-z0-9._-]*/')
+
+
+def load_routes(path, seat_ids):
+    """The routing of pull requests without an area label: a default seat per repository, a seat for pull requests whose
+    files all sit under one folder, and the days a merged one stays in Done."""
+    doc = json.loads(path.read_text(encoding='utf-8'))
+    errs = []
+    if set(doc) != {'schema', 'repo_seat', 'path_seat', 'done_days'} or doc.get('schema') != SCHEMA:
+        errs.append('keys or schema')
+    for repo, seat in (doc.get('repo_seat') or {}).items():
+        if not bc.REPO_RX.fullmatch(repo) or seat not in seat_ids:
+            errs.append(f'repo_seat {repo}: {seat}')
+    for r in doc.get('path_seat') or []:
+        if set(r) != {'repo', 'prefix', 'seat'} or not bc.REPO_RX.fullmatch(str(r.get('repo'))) or not PREFIX_RX.fullmatch(str(r.get('prefix'))) or r.get('seat') not in seat_ids:
+            errs.append(f'path_seat {r}')
+    if not (isinstance(doc.get('done_days'), int) and 1 <= doc['done_days'] <= bc.WINDOW_DAYS):
+        errs.append('done_days: 1 to the cockpit window')
+    if errs:
+        raise ContractError('\n'.join(f'{path.name}: {e}' for e in errs))
+    return doc
+
+
+def closes(body):
+    return sorted({int(n) for n in CLOSES.findall(body or '')})
+
+
+def path_seat(repo, files, routes):
+    """The seat whose folder in this repository holds every changed file of a pull request, or None."""
+    names = [f.get('filename') or '' for f in files]
+    for r in routes['path_seat']:
+        if r['repo'] == repo and names and all(n.startswith(r['prefix']) for n in names):
+            return r['seat']
+    return None
+
+
+def pr_items(ck, routes, now):
+    """The pull requests the cockpit leaves out because they carry no area label: the open ones and those merged within
+    the Done window, from trusted authors only. Each takes the area of an issue it closes, else the seat of the folder
+    that holds all its files, else its repository's default seat; one with none of these is not placed. An item carries
+    'seat' when a seat, not an area, places it, and 'sec' when an issue it closes is security work."""
+    start = (now - datetime.timedelta(days=routes['done_days'])).strftime('%Y-%m-%dT00:00:00Z')
+    have = {key(x) for x in ck['items']}
+    out = []
+    for repo in ck['repos']:
+        raw = bc.pages(f'repos/{repo}/issues', {'state': 'open'})
+        raw += bc.pages(f'repos/{repo}/issues', {'state': 'closed', 'since': start})
+        names = {i['number']: {l['name'] for l in i.get('labels') or []} for i in raw}
+        for i in raw:
+            pr = i.get('pull_request')
+            if not pr or f'{repo}#{i["number"]}' in have or i.get('author_association') not in bc.TRUSTED:
+                continue
+            if bc.labelled(names[i['number']], 'area:', bc.AREA_KEYS) or 'kind:lead' in names[i['number']]:
+                continue  # the cockpit owns labelled items
+            merged = (pr.get('merged_at') or '')
+            if i['state'] != 'open' and not merged >= start:
+                continue  # closed unmerged, or merged before the window
+            shut = closes(i.get('body'))
+            for n in shut:
+                if n not in names:
+                    names[n] = {l['name'] for l in (bc.get(f'{bc.API}/repos/{repo}/issues/{n}') or {}).get('labels') or []}
+            area = next((a for a in (bc.labelled(names[n], 'area:', bc.AREA_KEYS) for n in shut) if a), None)
+            seat = None
+            if area is None:
+                ruled = any(r['repo'] == repo for r in routes['path_seat'])  # files are read only where a folder rule applies
+                files = bc.pages(f'repos/{repo}/pulls/{i["number"]}/files', {}) if ruled else []
+                seat = path_seat(repo, files, routes) or routes['repo_seat'].get(repo)
+                if seat is None:
+                    continue
+            url = bc.item_url(repo, i['number'], True)
+            if i.get('html_url') != url:
+                raise SystemExit(f'build_boards: {i.get("html_url")} is not {url}')
+            out.append({'repo': repo, 'number': i['number'], 'pr': True, 'title': bc.clean_title(i['title']), 'url': url,
+                        'area': area, 'seat': seat, 'kind': None, 'sec': any(security_label(names[n]) for n in shut),
+                        'status': 'in_progress' if i['state'] == 'open' else 'done', 'created': i['created_at'][:10],
+                        'closed': merged[:10] if i['state'] != 'open' else None})
+    return out
+
+
 def stale(ck, now):
     """True when the cockpit data is older than the read the deploy job runs just before this step."""
     when = datetime.datetime.strptime(ck['generated'], '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc)
@@ -302,15 +383,15 @@ def facts(ck, led, pipe, state, titles):
             line = 'Decision issue, marked blocked.' if x['status'] == 'blocked' else 'Decision issue.'
         else:
             line = {'open': 'Open issue.', 'in_progress': 'Issue in progress.', 'blocked': 'Issue, marked blocked.'}[x['status']]
-        out.append({'from': 'cockpit', 'area': x['area'], 'open': is_open, 'status': x['status'], 'kind': x['kind'],
+        out.append({'from': 'cockpit', 'area': x['area'], 'seat': x.get('seat'), 'open': is_open, 'status': x['status'], 'kind': x['kind'],
                     'pr': x['pr'], 'draft': st['draft'], 'approvable': st['approvable'],
-                    'security': x['area'] == 'security' or st['security'], 'created': x['created'], 'closed': x['closed'] or '',
+                    'security': x['area'] == 'security' or st['security'] or bool(x.get('sec')), 'created': x['created'], 'closed': x['closed'] or '',
                     'title': x['title'], 'lines': [line], 'src': f'{bc.short(x["repo"])} {kind} {x["number"]}', 'url': x['url']})
     for x in led['items']:
         is_open = x['status'] in bc.OPEN_STATUSES
         word = {'open': 'open', 'in_progress': 'in progress', 'blocked': 'marked blocked'}.get(x['status'])
         line = f'Ledger record, {word}.' if is_open else f'Ledger record, done on {x["closed"]}.'
-        out.append({'from': 'ledger', 'area': x['area'], 'open': is_open, 'status': x['status'], 'kind': x['kind'],
+        out.append({'from': 'ledger', 'area': x['area'], 'seat': None, 'open': is_open, 'status': x['status'], 'kind': x['kind'],
                     'pr': False, 'draft': False, 'approvable': False, 'security': x['area'] == 'security',
                     'created': x['created'], 'closed': x['closed'] or '', 'title': x['title'], 'lines': [line],
                     'src': f'public ledger, {titles.get(x["area"], x["area"])}', 'url': '/inside/board/#ledger-h'})
@@ -318,7 +399,7 @@ def facts(ck, led, pipe, state, titles):
         is_open = x['stage'] != 'live'
         stage = {'idea': 'An idea.', 'drafting': 'Drafting.', 'review': 'Drafted; waits for the review.'}.get(x['stage'],
                                                                                                          f'Live since {x["since"]}.')
-        out.append({'from': 'pipeline', 'area': None, 'open': is_open, 'status': x['stage'], 'kind': None, 'pr': False,
+        out.append({'from': 'pipeline', 'area': None, 'seat': None, 'open': is_open, 'status': x['stage'], 'kind': None, 'pr': False,
                     'draft': False, 'approvable': False, 'security': False, 'created': x['since'],
                     'closed': '' if is_open else x['since'], 'title': x['title'],
                     'lines': [ve.one_line(x['standfirst'], MAX_LINE), stage],
@@ -395,14 +476,15 @@ def place(seats, ck, led, pipe, state):
         for s in seats:
             if s['seat'] == CEO:
                 continue
-            on = (f['from'] == 'pipeline' and s['seat'] == 'publisher') or (f['area'] is not None and f['area'] in s['areas'])
+            on = ((f['from'] == 'pipeline' and s['seat'] == 'publisher') or (f['area'] is not None and f['area'] in s['areas'])
+                  or f['seat'] == s['seat'])
             lst = seat_list(f, s['seat']) if on else None
             if lst:
                 by_seat[s['seat']].append(card(f, lst))
         if ceo:
             lst = holder_list(f, ceo['areas'])
             if lst:
-                home = next((s['seat'] for s in seats if f['area'] in s['areas']), CEO)
+                home = f['seat'] or next((s['seat'] for s in seats if f['area'] in s['areas']), CEO)
                 by_seat[CEO].append(card(f, lst, home))
     out = {}
     for seat, cards in by_seat.items():
@@ -440,6 +522,8 @@ def main(argv=None):
             print(f'build_boards: the cockpit data is of {ck["generated"]}, older than {STALE_MINUTES} minutes, so its read '
                   'failed; real.json not written', file=sys.stderr)
             return 1
+        routes = load_routes(ROUTES, ids)
+        ck = {**ck, 'items': ck['items'] + pr_items(ck, routes, now)}
         out = real_doc(doc['seats'], ck, led, pipe, fetch_state(ck), now)
         errs = check(out, 'real', ids)
         if errs:
@@ -455,6 +539,12 @@ def main(argv=None):
         report(f'{REAL.relative_to(ROOT)} written: {n} cards on {len(ids)} seats, {out["held"]} held back, as of {out["generated"]}')
         return 0
     ok = True
+    try:
+        load_routes(ROUTES, ids)
+        report(f'{ROUTES.relative_to(ROOT)} keeps the routing contract')
+    except (ContractError, ValueError) as e:
+        ok = False
+        print(f'build_boards: {ROUTES.relative_to(ROOT)} breaks the routing contract (ADR-0063):\n  {e}', file=sys.stderr)
     for path, view in ((SAMPLE, 'sample'), (REAL, 'real')):
         if view == 'real' and not path.exists():
             continue

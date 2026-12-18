@@ -319,6 +319,118 @@ def test_fetch_state():
        not bb.stale(dict(ck([]), generated='2026-12-18T14:30:00Z'), now) and bb.stale(dict(ck([]), generated='2026-12-17T15:00:00Z'), now))
 
 
+TY = 'uncovertechtalent/tychat.io'
+NOW = None
+
+
+class RouteGitHub:
+    """Stands in for GitHub for the pull requests the cockpit leaves out: raw issue lists per repository and state,
+    the files of each pull request, single issues, pull requests, comments, and checks."""
+    def __init__(self, raw, files=None, single=None, pulls=None, comments=None, runs=None):
+        self.raw, self.files, self.single = raw, files or {}, single or {}
+        self.pulls, self.comments, self.runs = pulls or {}, comments or {}, runs or {}
+
+    def pages(self, path, params):
+        n = path.split('/')[-2]
+        if path.endswith('/files'):
+            return self.files.get(int(n), [])
+        if path.endswith('/comments'):
+            return self.comments.get(int(n), [])
+        repo = path.split('/')[1] + '/' + path.split('/')[2]
+        want = 'open' if params.get('state') == 'open' else 'closed'
+        return [i for i in self.raw.get(repo, []) if i['state'] == want]
+
+    def get(self, url):
+        if '/pulls/' in url:
+            return self.pulls[int(url.rsplit('/', 1)[1])]
+        if '/issues/' in url:
+            return self.single[int(url.rsplit('/', 1)[1])]
+        if url.endswith('/status'):
+            return {'total_count': 0, 'state': 'pending'}
+        return self.runs
+
+
+def raw_pr(repo, n, state='open', merged=None, labels=(), body='', assoc='OWNER'):
+    return {'number': n, 'title': f'Pull {n}', 'state': state, 'body': body, 'author_association': assoc,
+            'labels': [{'name': x} for x in labels], 'created_at': '2026-12-01T10:00:00Z',
+            'closed_at': merged, 'pull_request': {'merged_at': merged},
+            'html_url': f'https://github.com/{repo}/pull/{n}'}
+
+
+def raw_issue(repo, n, labels=(), state='open'):
+    return {'number': n, 'title': f'Issue {n}', 'state': state, 'body': '', 'author_association': 'OWNER',
+            'labels': [{'name': x} for x in labels], 'created_at': '2026-12-01T10:00:00Z', 'closed_at': None,
+            'html_url': f'https://github.com/{repo}/issues/{n}'}
+
+
+def test_pr_routes():
+    import datetime
+    now = datetime.datetime(2026, 12, 18, 15, 0, tzinfo=datetime.timezone.utc)
+    routes = bb.load_routes(bb.ROUTES, bb.seat_ids())
+    ok('the committed routes send both repositories to the CTO seat and research to the Publisher',
+       routes['repo_seat'] == {MB: 'cto', PS: 'cto'} and routes['path_seat'] == [{'repo': MB, 'prefix': 'research/', 'seat': 'publisher'}])
+    bad = Path(bb.ROOT / 'inside' / 'boards' / 'routes.json')
+    try:
+        bb.load_routes(type('P', (), {'read_text': lambda self, **k: bad.read_text(encoding='utf-8').replace('"cto"', '"cxo"', 1),
+                                      'name': 'routes.json'})(), bb.seat_ids())
+        ok('a route to a seat that does not exist breaks the routing contract', False)
+    except bb.ContractError:
+        ok('a route to a seat that does not exist breaks the routing contract', True)
+    ok('closing keywords are read, other mentions are not', bb.closes('Closes #12, fixes: #13, see #14, Resolved #15') == [12, 13, 15])
+    ok('a pull request with no files matches no folder', bb.path_seat(MB, [], routes) is None and bb.path_seat(PS, [{'filename': 'research/a.md'}], routes) is None)
+    good = {'state': 'open', 'draft': False, 'head': {'sha': HEAD}}
+    review, green = [comment(LOCAL.format(HEAD[:7]))], {'check_runs': [{'status': 'completed', 'conclusion': 'success'}]}
+    raw = {MB: [raw_pr(MB, 398),                                                   # ready, reviewed, green, no closing issue
+                raw_pr(MB, 400, body='Closes #401'), raw_issue(MB, 401, ['area:knowledge']),
+                raw_pr(MB, 402),                                                   # all files under research/
+                raw_pr(MB, 403, body='Fixes #404'), raw_issue(MB, 404, ['security']),
+                raw_pr(MB, 405, labels=['area:delivery']),                         # the cockpit owns it
+                raw_pr(MB, 406, assoc='NONE'),                                     # untrusted author
+                raw_pr(MB, 407, state='closed', merged='2026-12-15T09:00:00Z'),    # merged in the window
+                raw_pr(MB, 408, state='closed', merged='2026-11-20T09:00:00Z'),    # merged before it
+                raw_pr(MB, 409, state='closed'),                                   # closed unmerged
+                raw_pr(MB, 410)],                                                  # a draft
+           PS: [raw_pr(PS, 137, body='closes #99')],                               # issue 99 read on its own
+           TY: [raw_pr(TY, 5)]}                                                    # no default seat
+    pulls = {n: dict(good) for n in (398, 400, 402, 403, 137)}
+    pulls[410] = dict(good, draft=True)
+    fake = RouteGitHub(raw, files={402: [{'filename': 'research/a.md'}, {'filename': 'research/b/c.md'}], 398: [{'filename': 'scripts/x.py'}]},
+                       single={99: {'labels': [{'name': 'area:money'}]}}, pulls=pulls,
+                       comments={n: review for n in pulls}, runs=green)
+    base = dict(ck([]), repos=[MB, PS, TY])
+    items = with_github(fake, lambda: bb.pr_items(base, routes, now))
+    nums = {x['number'] for x in items}
+    ok('unlabelled pull requests are read; labelled, untrusted, closed unmerged, old, and unrouted ones are not',
+       nums == {398, 400, 402, 403, 407, 410, 137}, sorted(nums))
+    full = dict(base, items=items)
+    st = with_github(fake, lambda: bb.fetch_state(full))
+    out, _ = bb.place(seats(), full, led([]), pipe([]), st)
+    ok('the open, ready, reviewed, green pull request lands in Approve on the CTO seat and on the holder\'s board',
+       where(out, 'Pull 398') == {'cto': ['Approve'], 'ceo': ['Approve']}, where(out, 'Pull 398'))
+    ok('the holder\'s card names the CTO seat', [c.get('seat') for c in out['ceo'] if c['title'] == 'Pull 398'] == ['cto'])
+    ok('a pull request takes the area of the issue it closes',
+       set(where(out, 'Pull 400')) == {'publisher', 'cko', 'ceo'} and set(where(out, 'Pull 137')) == {'cfo', 'ceo'}, (where(out, 'Pull 400'), where(out, 'Pull 137')))
+    ok('a pull request whose files all sit under research/ goes to the Publisher seat', set(where(out, 'Pull 402')) == {'publisher', 'ceo'}, where(out, 'Pull 402'))
+    ok('an open pull request that closes security work is on no board', 'Pull 403' not in str(out))
+    ok('a pull request merged within the window is in Done on its seat and the holder\'s board',
+       where(out, 'Pull 407') == {'cto': ['Done'], 'ceo': ['Done']}, where(out, 'Pull 407'))
+    ok('a routed draft is In work on its seat and Coming on the holder\'s board',
+       where(out, 'Pull 410') == {'cto': ['In work'], 'ceo': ['Coming']}, where(out, 'Pull 410'))
+
+
+def test_more_line():
+    s = {x['seat']: x for x in seats()}
+    sample = json.loads(bb.SAMPLE.read_text(encoding='utf-8'))
+    done = [{'list': 'Done', 'title': f'Pull {i}', 'lines': ['Merged.'], 'src': f'machinebehavior.io pull request {i}',
+             'url': f'https://github.com/{MB}/pull/{i}'} for i in range(9)]
+    done += [{'list': 'Done', 'title': 'Rec', 'lines': ['Done.'], 'src': 'public ledger, Delivery', 'url': '/inside/board/#ledger-h'}]
+    html = bi.board_block(s['cto'], sample, {'schema': 1, 'sample': False, 'generated': '2026-12-18T15:00:00Z', 'held': 0, 'seats': {'cto': done}})
+    real = html.split('data-view="sample"><p')[0]
+    ok('a cut Done list links the merged pull requests and the ledger file that hold every card',
+       f'href="https://github.com/{MB}/pulls?q=is%3Apr+is%3Amerged"' in real and 'href="/inside/board/ledger.json"' in real and '2 more cards' in real)
+    ok('no cut list promises a list below', 'follow below' not in html and 'follow below' not in bi.PAGE.read_text(encoding='utf-8'))
+
+
 def test_page():
     page = bi.PAGE.read_text(encoding='utf-8')
     ok('the committed page has one board per seat', page.count('class="in-board" id="board-') == len(bb.seat_ids()))
@@ -331,8 +443,10 @@ def main():
     test_review_and_green()
     test_place()
     test_fetch_state()
+    test_pr_routes()
     test_contract()
     test_render()
+    test_more_line()
     test_page()
     print(f'{len(FAILS)} failures')
     return 1 if FAILS else 0
