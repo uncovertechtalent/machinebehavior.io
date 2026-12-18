@@ -3,6 +3,7 @@ summary: How /inside/status/ decides the state of each service from records the 
 order: 67
 labels: inside, status, incidents, how-to
 owner: Stefan Coetzee
+updated: 2026-12-18
 reviewed: 2026-10-09
 review_by: 2027-01-07
 type: how-to
@@ -16,16 +17,18 @@ The page reads only records the site already publishes, so a visit sends no requ
 | Record | Used for | Written by |
 |---|---|---|
 | `https://<site>/conformity/latest.json` of each site | Gate pass or fail, time of the last run | The conformity job of each site |
-| `/inside/deploys.json` | Result and push-to-live time of the last workflow run per public repository | The deploy job of this site |
+| `/inside/deploys.json` | The last deploy per public repository: the Deploy to Pages job of the newest run on main that ran one, its result and push-to-live time | The deploy job of this site (`scripts/deploy_feed.py`) |
 | `map_generated` in `/inside/search.json` | Age of the map snapshot | The deploy job, after the map refresh |
 | An open incident with reader impact | Marks the services it names as degraded | `incidents/*.yml` |
 
 The `status` block of a service file names its records (`gate`, `deploys`). A service without one shows "No live check" and links its dashboard. The observability stack, SearXNG, the local LLM and the agent sessions have no record on this site; Grafana and the alert rules watch them. See [Alerts and SLOs](doc:obs/alerts-and-slos).
 
+A deploy is judged by its Deploy to Pages job, never by the run's overall result: a red advisory job such as Script tests leaves the deploy green, and a pull request run deploys nothing. The feed ships inside the build it describes, so for this site the run that wrote it counts as the live build. For the same reason the page cannot show its own failed deploy: a deploy that fails never serves its feed. A failed deploy of this site shows on the [Website deploys dashboard](https://grafana.scoetzee.de/public-dashboards/e0f6a0c8f3a64884a67faac5cf4c3ad4) and in the run list of the next good deploy; the signal for it has to come from an alert outside the site.
+
 | State | Rule |
 |---|---|
-| Operational | The gate record passes and the last run on the deploy feed succeeded |
-| Degraded | The gate fails (new deploys blocked, the previous build stays live), the last run failed, the map snapshot is older than eight days, or an open incident with reader impact names the service |
+| Operational | The gate record passes and the last deploy on the deploy feed succeeded |
+| Degraded | The gate fails (new deploys blocked, the previous build stays live), the last deploy failed, the map snapshot is older than eight days, or an open incident with reader impact names the service |
 | Outage | A site does not answer with its gate record |
 | No live check | No record for the service on this site |
 
