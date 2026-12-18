@@ -25,6 +25,7 @@ Ticket or decision: <#123 or ADR-NNNN>
 
 ## Footer
 
-<Write the seat that did the work as the masthead names it (for example "the CTO seat (engineering)" or "the publisher seat"). Keep each sentence only when it is true for this pull request. After the change review is posted on the current head, append: Reviewed with [`/sdlc:change-review`](https://machinebehavior.io/cto-powersuit/sdlc/) from the [CTO powersuit](https://github.com/uncovertechtalent/cto-powersuit). Name a skill only if it ran for this pull request, at most two. Never a client, host, finding, private term, or session id.>
+<!-- Copy the line below above the Claude Code line, keeping each sentence only when it is true for this pull request. Write the seat that did the work as the masthead names it, for example "the CTO seat (engineering)" or "the publisher seat". Add "Reviewed with ..." only after the change review is posted on the current head. When a skill did the work itself, add "Done with `/plugin:skill` from the CTO powersuit." Name at most two skills, only ones that ran. Never a client, host, finding, private term, or session id.
 
-<sub>Written by Claude for the CTO seat (engineering), held by Stefan Coetzee.</sub>
+<sub>Written by Claude for the CTO seat (engineering), held by Stefan Coetzee. Reviewed with [`/sdlc:change-review`](https://machinebehavior.io/cto-powersuit/sdlc/) from the [CTO powersuit](https://github.com/uncovertechtalent/cto-powersuit).</sub>
+-->
