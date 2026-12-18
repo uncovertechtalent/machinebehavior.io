@@ -2,7 +2,7 @@ title: Software delivery lifecycle
 summary: The stages a change moves through on machinebehavior.io, from request to a live page and back, with the entry and exit criteria, the owner and the record of each stage, and the stages with no practice yet.
 order: 15
 created: 2026-10-11
-updated: 2026-11-25
+updated: 2026-12-18
 labels: sdlc, process, delivery
 owner: Stefan Coetzee
 reviewed: 2026-10-12
@@ -25,7 +25,7 @@ The branch model is short-lived branches and pull requests to `main` ([ADR-0029]
 | Test | Code or a page changed | The gate dry run prints `overall=pass`; the docs build finishes without stopping | Operator | Local dry run output | Gate dry run, checks in `scripts/build_docs.py` ([Docs tree](doc:eng/docs-tree)) |
 | Gate | Pull request to `main` (required check), then the push to `main` the merge makes | The Conformity checks job passes | Operator | Workflow run and its artifacts (90 days), `conformity/latest.json` in git | [Conformity gate](doc:eng/conformity-gate), `.github/workflows/conformity.yml` |
 | Release | Gate passed | The Deploy to Pages job succeeded; the rollback path is known | Operator | Deploy run in the `github-pages` environment, [changelog](doc:eng/changelog) | [Deploy pipeline](doc:eng/deploy-pipeline), [Roll back a deploy](doc:eng/runbook-rollback), `sdlc:release` |
-| Observe | Deployed | The [status page](/inside/status/) shows the site as operational and the Website deploys dashboard shows the run green | Operator | `/inside/deploys.json`, the [Website deploys dashboard](https://grafana.scoetzee.de/public-dashboards/e0f6a0c8f3a64884a67faac5cf4c3ad4) | [Deploy exporter](doc:obs/deploy-exporter), [Status page](doc:eng/status-page) |
+| Observe | Deployed | The Website deploys dashboard shows the deploy green and the [status page](/inside/status/) shows the site as operational (the page is served by the build it reports on, so a failed deploy of this site shows on the dashboard, not on the page) | Operator | `/inside/deploys.json`, the [Website deploys dashboard](https://grafana.scoetzee.de/public-dashboards/e0f6a0c8f3a64884a67faac5cf4c3ad4) | [Deploy exporter](doc:obs/deploy-exporter), [Status page](doc:eng/status-page) |
 | Incident | A reader-visible symptom, a failed gate run, or an alert someone sees | Record resolved, write-up linked under `postmortem`, follow-up work as issues under `tickets` | Operator | `incidents/YYYY-MM-DD-short-name.yml` | [Status page](doc:eng/status-page), [On-call and escalation](doc:obs/on-call) |
 
 Follow-up work from an incident goes back to Request as issues, listed in the record's `tickets` field.

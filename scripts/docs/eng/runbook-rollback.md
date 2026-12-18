@@ -5,7 +5,7 @@ order: 40
 labels: runbook, deploy, rollback
 owner: Stefan Coetzee
 created: 2026-10-16
-updated: 2026-11-25
+updated: 2026-12-18
 reviewed: 2026-10-12
 review_by: 2027-01-10
 type: how-to
@@ -54,7 +54,7 @@ The deploy job rebuilds four files from live sources on every deploy and never c
 |---|---|---|
 | `map/graph.json` | `scripts/crawl_map.py` against the live sites | The newer of the committed snapshot and the live graph is deployed, also when the crawl returns fewer nodes or links; the map guard stops a deploy that would shrink the map by more than 5% or take it back in time (ADR-0056) |
 | `inside/search.json` | `scripts/build_search.py`, from the docs, the services and the map | The committed index is deployed |
-| `inside/deploys.json` | The last 15 Actions runs of machinebehavior.io and tychat.io | The step fails without failing the job |
+| `inside/deploys.json` | `scripts/deploy_feed.py`: the last 15 Actions runs of machinebehavior.io and tychat.io, and per site the last deploy from main. The rollback run itself counts as the live build, so the [status page](/inside/status/) reads "this build is live" for it | The step fails without failing the job |
 | `inside/board/issues.json` | `scripts/board_snapshot.py`, from GitHub Issues | The step fails without failing the job |
 
 Each of these steps may fail without failing the job, so a green deploy does not prove they ran; read the step log.
