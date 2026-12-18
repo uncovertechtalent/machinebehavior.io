@@ -479,6 +479,30 @@ jobs:
           export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
           site-infra/scripts/deploy-site.sh "$RUNNER_TEMP/site" "$SITE_BUCKET" "$DISTRIBUTION_ID"
 
+  powersuit-pin:
+    name: Powersuit pin issue
+    # ADR-0062: on main (push, manual and weekly runs), keep one open issue on the board while site/powersuit.yml pins a
+    # release older than the newest powersuit tag, and close it when the pin moves. This closes the gap ADR-0057 left: a
+    # stale pin with no pull request open showed only as a warning on green runs. The workflow token only, no stored
+    # credential; an issue opened with it starts no workflow. The job never fails the run.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 3
+    permissions:
+      contents: read    # check out site/powersuit.yml
+      issues: write     # open, update and close the one pin issue
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Open, update or close the pin issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/powersuit_pin_issue.py
+
   zizmor:
     name: Workflow security (zizmor)
     # Static analysis of .github (#65): template injection, permissions, credential persistence, pins.
@@ -518,6 +542,7 @@ jobs:
     # build_powersuit.py --check compares the committed powersuit pages with the pinned release (it clones the public
     # repository and writes nothing; ADR-0030); scripts/test_build_cockpit.py checks the cockpit's contract, its GitHub read, and its page blocks;
     # scripts/test_build_oncall.py checks the on-call snapshot's rotation evaluator, its record filter, and its contract (#36).
+    # scripts/test_powersuit_pin_issue.py checks when the pin issue opens, follows a newer tag, closes, and that only the workflow's own issue is touched (ADR-0062).
     # scripts/test_build_llms_full.py checks the HTML to markdown pass, the twins, llms-full.txt, the passage index, the private-terms scan, and the licence named in the twins, llms-full.txt and llms.txt (ADR-0055);
     # scripts/test_conformity_law.py checks the law_asks data and that the law_asks key adds only the table and its CSS, so a requirements file without it renders the rest of the page unchanged (#142).
     # scripts/test_build_redirects.py checks the redirect-stub writer (ADR-0038): the stub shape, the refusal to mask an un-moved page, the missing-target error, --check, and an empty list.
@@ -615,6 +640,9 @@ jobs:
 
       - name: Docs page tree open state (docs.js)
         run: node --test scripts/test_docs_tree.mjs
+
+      - name: Powersuit pin issue (powersuit_pin_issue, ADR-0062)
+        run: python3 scripts/test_powersuit_pin_issue.py
 
       - name: Powersuit pages match the pinned release
         # A newer powersuit tag fails a pull request, so a stale pin shows on every pull request. On a push to main, a

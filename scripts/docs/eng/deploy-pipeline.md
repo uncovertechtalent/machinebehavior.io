@@ -4,12 +4,12 @@ order: 20
 labels: deploy, github-actions, pipeline
 owner: Stefan Coetzee
 created: 2026-10-16
-updated: 2026-12-13
+updated: 2026-12-18
 reviewed: 2026-10-13
 review_by: 2027-01-11
 type: explanation
 ---
-Every push to `main` of machinebehavior.io starts the workflow `.github/workflows/conformity.yml`; since [ADR-0029](doc:eng/adr-0029-changes-through-pull-requests) that push is a merged pull request or a bot commit. The workflow also runs every Monday at 06:17 UTC, by hand, and on every pull request to `main`. It has six jobs. Job 2 runs only if job 1 passes; jobs 3 and 5 run beside them and the deploy does not wait for them; jobs 4 and 6 run after each successful deploy from `main`. A pull request run is the required check before the merge: it runs job 1 on the merge result of the pull request, commits nothing and skips job 2. The workflow grants no permissions itself; each job asks for its own, listed under its heading.
+Every push to `main` of machinebehavior.io starts the workflow `.github/workflows/conformity.yml`; since [ADR-0029](doc:eng/adr-0029-changes-through-pull-requests) that push is a merged pull request or a bot commit. The workflow also runs every Monday at 06:17 UTC, by hand, and on every pull request to `main`. It has seven jobs. Job 2 runs only if job 1 passes; jobs 3 and 5 run beside them and the deploy does not wait for them; jobs 4 and 6 run after each successful deploy from `main`; job 7 runs beside them on `main` only. A pull request run is the required check before the merge: it runs job 1 on the merge result of the pull request, commits nothing and skips job 2. The workflow grants no permissions itself; each job asks for its own, listed under its heading.
 
 ## Job 1: conformity checks
 
@@ -65,6 +65,12 @@ Permissions: `id-token: write`, for the OIDC token the deploy role trusts. Runs 
 3. Exchange the job's OIDC token for a 15-minute session of the deploy role (role ARN, bucket and distribution are repository secrets, masked in the log), sync the build to the bucket with the content types and `Cache-Control` GitHub Pages sends, and invalidate the distribution.
 
 Until the cutover, GitHub Pages serves the site. A failed job 6 then leaves Pages live and up to date, though the [deploy exporter](doc:obs/deploy-exporter) records the run as failed: there is nothing to roll back; start a fresh run on `main`. A re-run of the old run either uploads a second Pages artifact and stops ([Pages deploy finds no artifact](doc:eng/runbook-pages-artifact)) or, for the S3 job alone, syncs an artifact older than the live site once a later run has deployed. After the cutover CloudFront serves the site, and a failed job 6 means the live site did not change.
+
+## Job 7: powersuit pin issue
+
+Permissions: `contents: read`, `issues: write`. Runs on `main` only (push, manual and weekly runs), beside the other jobs ([ADR-0062](doc:eng/adr-0062-powersuit-pin-keeps-one-open-issue)).
+
+`scripts/powersuit_pin_issue.py` compares the release pinned in `site/powersuit.yml` with the release tags of the powersuit repository. While a newer tag exists it keeps one open issue on the [board](/inside/board/) that says which release to move to; when the pin is the newest release it comments and closes that issue. It finds its issue by a marker in the body and the workflow's own author, so it never touches an issue a person opened. When the tags cannot be read it changes nothing. The job is `continue-on-error` and never fails the run. `python3 scripts/test_powersuit_pin_issue.py` tests it; job 5 runs it.
 
 ## What happens around a deploy
 

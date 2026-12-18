@@ -401,6 +401,11 @@
 "p": "/inside/docs/eng/decision-log/"
 },
 {
+"u": "/inside/docs/eng/adr-0062-powersuit-pin-keeps-one-open-issue/",
+"t": "ADR-0062: A stale powersuit pin keeps one open issue on the board",
+"p": "/inside/docs/eng/decision-log/"
+},
+{
 "u": "/inside/docs/eng/changelog/",
 "t": "Changelog",
 "p": "/inside/docs/eng/"
