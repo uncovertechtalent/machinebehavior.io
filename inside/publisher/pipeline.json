@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-18T15:56:11Z",
+ "generated": "2026-12-19T17:17:40Z",
  "source": "the article drafts of the knowledge vault whose front matter says teaser: public",
  "pieces": [
   {
@@ -104,8 +104,8 @@
   },
   {
    "slug": "powersuit-0-9-0-release",
-   "title": "CTO Powersuit 0.9.0: controls for testing your own systems, and what the release does not prove",
-   "standfirst": "Release 0.9.0 of the CTO powersuit finishes the controls around a pentest of your own systems and adds a read-only GitHub connector. Its own notes say what nobody has confirmed yet, and this page keeps that next to every claim.",
+   "title": "CTO Powersuit 0.9.0: controls for pentesting your own systems, and a read-only GitHub connector",
+   "standfirst": "Release 0.9.0 of the CTO powersuit finishes the controls around a pentest of your own systems and adds a read-only GitHub connector. Ten pull requests in 32 hours, each approved on its final version, and a signed build record.",
    "stage": "live",
    "home": "machinebehavior.io",
    "url": "https://machinebehavior.io/research/articles/cto-powersuit-0-9-0/",
