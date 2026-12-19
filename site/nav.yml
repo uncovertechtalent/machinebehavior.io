@@ -271,7 +271,7 @@ sections:
               - title: AEO Is Documentation Discipline
                 url: /research/articles/aeo-is-documentation-discipline/
                 published: 2026-12-16
-              - title: "CTO Powersuit 0.9.0: controls for testing your own systems, and what the release does not prove"
+              - title: "CTO Powersuit 0.9.0: controls for pentesting your own systems, and a read-only GitHub connector"
                 url: /research/articles/cto-powersuit-0-9-0/
                 published: 2026-12-18
               - title: Check a CTO Powersuit release in two commands
