@@ -23,6 +23,7 @@ import build_masthead as bm  # noqa: E402
 def seat(key, title, areas, holder='A. Holder'):
     return {'seat': key, 'title': title, 'holder': holder, 'areas': areas, 'bundle': None,
             'lens': ['Does it move the goal?', 'What does it displace?'],
+            'functions': [],
             'machinery': [{'name': 'direction', 'what': 'The weekly review.'}],
             'gates': [{'check': 'direction.review-memo', 'where': 'module', 'what': 'Every memo has a date.'}]}
 
@@ -32,6 +33,10 @@ def base():
             'where': {'module': 'ships with the module', 'site gate': 'runs here'},
             'seats': [seat('ceo', 'Chief executive', ['direction']),
                       seat('cto', 'Chief technology officer', ['delivery', 'operations'], holder='B. Holder')]}
+
+
+def fn_row(name):
+    return {'name': name, 'what': 'The record of it.', 'split': 'A second person holds it.'}
 
 
 def variant(fn):
@@ -53,6 +58,12 @@ FAILS = {
     'where empty': (lambda d: d.__setitem__('where', {}), 'where: not an object'),
     'where value with URL': (lambda d: d['where'].__setitem__('module', 'see https://example.test/'), 'where.module: URL in free text'),
     'seat key outside the contract': (lambda d: d['seats'][0].__setitem__('motivators', []), 'seats[0]: keys outside the contract: motivators'),
+    'functions not a list': (lambda d: d['seats'][0].__setitem__('functions', None), 'functions: not a list of at most'),
+    'too many functions': (lambda d: d['seats'][0].__setitem__('functions', [fn_row(f'F {i}') for i in range(bm.MAX_FUNCTIONS + 1)]), 'functions: not a list of at most'),
+    'function without a split condition': (lambda d: d['seats'][0].__setitem__('functions', [{'name': 'Privacy', 'what': 'w'}]), 'functions[0]: missing keys: split'),
+    'function with an empty split condition': (lambda d: d['seats'][0].__setitem__('functions', [{**fn_row('Privacy'), 'split': ' '}]), 'functions[0].split: not a non-empty string'),
+    'function with markup': (lambda d: d['seats'][0].__setitem__('functions', [{**fn_row('Privacy'), 'what': 'a <b>'}]), 'functions[0].what: angle brackets'),
+    'one function in two seats': (lambda d: [x.__setitem__('functions', [fn_row(n)]) for x, n in zip(d['seats'], ('Privacy', 'privacy'))], 'a function is listed twice'),
     'seat key missing': (lambda d: d['seats'][0].pop('gates'), 'seats[0]: missing keys: gates'),
     'unknown seat': (lambda d: d['seats'][0].__setitem__('seat', 'coo'), "seats[0].seat: 'coo' is not a seat"),
     'seat as a list': (lambda d: d['seats'][0].__setitem__('seat', ['ceo']), 'seats[0].seat:'),
@@ -125,6 +136,14 @@ def main():
     ok('one holder: the seat line keeps the bundle', '<p class="mh-holder">Bundle: <span class="mono">none yet</span></p>' in solo_seats)
     esc = variant(lambda d: d['seats'][0]['machinery'][0].__setitem__('what', 'Tags & "names"'))
     ok('free text is escaped', 'Tags &amp; &quot;names&quot;' in bm.b_seats(esc))
+
+    folded = bm.b_seats(variant(lambda d: d['seats'][0].__setitem__('functions', [fn_row('Privacy')])))
+    ok('a folded function renders with its split condition', '<b>Privacy</b> The record of it. <span class="mh-split">Becomes its own seat when: A second person holds it.</span>' in folded)
+    ok('a seat with no folded function shows no heading', folded.count('Functions in this seat') == 1 and 'Functions in this seat' not in seats)
+    real = {s['seat']: [f['name'] for f in s['functions']] for s in bm.load(bm.DATA)['seats']}
+    ok('the committed file folds three functions (ADR-0060)', {k: v for k, v in real.items() if v} == {'ceo': ['Privacy'], 'cto': ['Chief information officer (CIO)'], 'cko': ['Data officer']}, str(real))
+    css = (bm.PAGE.parent / 'masthead.css').read_text(encoding='utf-8')
+    ok('every seat tab has its three style rules', all(css.count(f'#mh-tab-{k}:checked ~') == 2 and f'#mh-tab-{k}:focus-visible ~' in css for k in bm.SEATS))
 
     # 2b. The seat tabs, on a synthetic cockpit document (the cockpit tests' base shape)
     import test_build_cockpit as tc

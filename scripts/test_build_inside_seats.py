@@ -88,11 +88,16 @@ def main():
 
     # 1c. The pane grammar (ADR-0049): signal, queue, state, tools in that order on every seat; the signal slot is the one
     # part slot a seat may fill; the chief executive opens with a roll-up of the seats
-    ok('the order is signal, queue, state, by band', bi.ORDER == ['rollup', '/signal', 'decisions', 'work', 'ledger', 'pipeline', 'pending', 'lens', 'kpis', 'processes', 'areas'] and bi.PARTS == ('signal',), str(bi.ORDER))
+    ok('the order is signal, queue, state, by band; the seat board opens the queue band (ADR-0063)', bi.ORDER == ['rollup', '/signal', 'board', 'decisions', 'work', 'ledger', 'pipeline', 'pending', 'lens', 'functions', 'kpis', 'processes', 'areas'] and bi.PARTS == ('signal',), str(bi.ORDER))
     sig = bi.b_seats(doc, ck, {'cto/signal': '<p id="top">first</p>'})
     seg = panel(sig, 'cto')
     pos = [seg.find(x) for x in ('in-panel-head', '<!-- seat-extra:cto/signal -->', 'Not done, blocked first', 'class="in-lens"', 'class="in-kpis"', '<!-- seat-extra:cto -->')]
     ok('a seat: head, signal slot, work, lens, kpis, then the seat slot', -1 not in pos and pos == sorted(pos), str(pos))
+    with_fn = copy.deepcopy(doc)
+    with_fn['seats'][1]['functions'] = [tm.fn_row('Privacy')]
+    seg = panel(bi.b_seats(with_fn, ck), 'cto')
+    pos = [seg.find(x) for x in ('class="in-lens"', 'class="in-functions"', 'class="in-kpis"')]
+    ok('a folded function sits between the lens and the counts', -1 not in pos and pos == sorted(pos), str(pos))
     ok('the signal slot keeps its content and reads back', '<!-- seat-extra:cto/signal --><p id="top">first</p><!-- /seat-extra:cto/signal -->' in sig and bi.slots(sig)['cto/signal'] == '<p id="top">first</p>')
     ok('every seat has an empty signal slot by default', all(f'<!-- seat-extra:{k}/signal --><!-- /seat-extra:{k}/signal -->' in out for k in ('ceo', 'cto', 'publisher')))
     ok('the seat slot is still last', seg.rstrip().endswith('<!-- seat-extra:cto --><!-- /seat-extra:cto --></section>'))
@@ -127,6 +132,7 @@ def main():
     page = bi.PAGE.read_text(encoding='utf-8')
     pceo, pcko, pcfo = (page[page.index(f'id="seat-{k}"'):] for k in ('ceo', 'cko', 'cfo'))
     ordered = lambda t, marks: all(x in t for x in marks) and [t.index(x) for x in marks] == sorted(t.index(x) for x in marks)
+    ok('page: the folded functions sit between the lens and the counts (ADR-0060)', all(ordered(x, ('class="in-lens"', 'class="in-functions"', 'class="in-kpis"')) for x in (pceo, pcko)) and 'class="in-functions"' not in pcfo[:pcfo.index('id="seat-chro"')])
     ok('page: ceo roll-up, site cards, decisions, lens, kpis, area tiles', ordered(pceo, ('<ul class="in-rollup">', 'id="sites"', 'Decisions waiting', 'class="in-lens"', 'class="in-kpis"', '<ul class="in-areas">')))
     ok('page: cko second brain, search dashboard, work, lens, kpis, living documents, repos', ordered(pcko, ('id="map-embed"', 'id="dash-cko"', 'class="in-empty"', 'class="in-lens"', 'class="in-kpis"', 'id="ld"', 'id="rt"')))
     ok('page: cfo cost dashboards, work, lens, kpis', ordered(pcfo, ('id="dash-cfo"', 'Not done, blocked first', 'class="in-lens"', 'class="in-kpis"')))
@@ -311,6 +317,20 @@ def main():
             ok('--check fails on a ledger file outside the contract, naming the pattern', rc == 1 and 'ledger contract' in buf.getvalue() and 'private IPv4' in buf.getvalue(), buf.getvalue().strip())
         finally:
             bi.bl.DATA = saved_l
+        fin = tmp / 'inside/finance'
+        fin.mkdir(parents=True, exist_ok=True)
+        real = json.loads((bi.ROOT / 'inside/finance/sample.json').read_text(encoding='utf-8'))
+        real['sample'] = False
+        (fin / 'sample.json').write_text(json.dumps(real), encoding='utf-8')
+        saved_f, bi.bf.DATA = bi.bf.DATA, fin / 'sample.json'
+        saved_seats, bi.bm.DATA = bi.bm.DATA, bi.ROOT / 'inside/masthead/seats.json'
+        try:
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+                rcs = bi.main(['--check']), bi.main([])
+            ok('the check and the build both stop on finance figures that are not a sample (ADR-0061)', rcs == (1, 1) and 'not a sample' in buf.getvalue(), buf.getvalue().strip())
+        finally:
+            bi.bf.DATA, bi.bm.DATA = saved_f, saved_seats
         bad = json.loads(bi.bm.DATA.read_text(encoding='utf-8'))
         bad['seats'][0]['areas'] = ['sales']
         bi.bm.DATA.write_text(json.dumps(bad), encoding='utf-8')

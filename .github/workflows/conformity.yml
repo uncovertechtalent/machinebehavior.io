@@ -71,7 +71,8 @@ jobs:
       - name: Inside landing seat tabs match seats.json, cockpit.json, ledger.json and pipeline.json
         # ADR-0034: the seat cards and dashboards on /inside/ come from inside/masthead/seats.json and the committed
         # inside/cockpit/cockpit.json, each checked against its own contract (ADR-0032, ADR-0031), and since ADR-0050 from
-        # inside/board/ledger.json and inside/publisher/pipeline.json, each checked against its own. No network.
+        # inside/board/ledger.json and inside/publisher/pipeline.json, each checked against its own. Since ADR-0063 the
+        # seat boards' sample cards, inside/boards/sample.json, are checked against the card contract too. No network.
         run: python3 scripts/build_inside_seats.py --check
 
       - name: Company processes match processes.json
@@ -149,6 +150,9 @@ jobs:
       id-token: write   # the OIDC token deploy-pages needs
       actions: read     # the deploy feed snapshot for Inside; the wait for the Pages artifact (#252)
       issues: read      # the issue snapshot for the board
+      pull-requests: read  # the seat boards: whether an open pull request is a draft, and its head (ADR-0063)
+      checks: read      # the seat boards: whether the checks on that head are green (ADR-0063)
+      statuses: read    # the seat boards: the commit status on that head (ADR-0063)
     outputs:
       sha: ${{ steps.deployed.outputs.sha }}
     steps:
@@ -219,30 +223,14 @@ jobs:
         run: python3 scripts/site_chrome.py --deploy
 
       - name: Snapshot the deploy feed for Inside (artifact only, never committed)
-        # Inside reads /inside/deploys.json instead of calling the GitHub API from each visitor's browser.
+        # Inside reads /inside/deploys.json instead of calling the GitHub API from each visitor's browser. Besides the
+        # last 15 runs it records the newest deploy on main per site, judged by its Deploy to Pages job, so the status
+        # page never reads a red advisory job or a pull request run as a failed deploy; this run counts as the live build.
         continue-on-error: true
         timeout-minutes: 2
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          python3 - <<'PY'
-          import datetime, json, os, urllib.error, urllib.request
-          keep = ('name', 'status', 'conclusion', 'event', 'run_number', 'display_title', 'html_url', 'run_started_at', 'updated_at')
-          out = {'generated': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'repos': {}}
-          for repo in ('uncovertechtalent/machinebehavior.io', 'uncovertechtalent/tychat.io'):
-              url = f'https://api.github.com/repos/{repo}/actions/runs?per_page=15'
-              for auth in (True, False):
-                  h = {'Accept': 'application/vnd.github+json'}
-                  if auth: h['Authorization'] = 'Bearer ' + os.environ['GH_TOKEN']
-                  try:
-                      runs = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=20))['workflow_runs']
-                      out['repos'][repo] = [{k: r.get(k) for k in keep} for r in runs]
-                      break
-                  except (urllib.error.URLError, KeyError, ValueError) as e:
-                      print(f'::warning::deploy feed for {repo} (auth={auth}) failed: {e}')
-          json.dump(out, open('inside/deploys.json', 'w'), indent=1)
-          print('deploy feed', {k: len(v) for k, v in out['repos'].items()})
-          PY
+        run: python3 scripts/deploy_feed.py inside/deploys.json
 
       - name: Snapshot the issues for the board (artifact only, never committed)
         # /inside/board/ reads /inside/board/issues.json instead of calling the GitHub API from each visitor's browser.
@@ -282,6 +270,18 @@ jobs:
         continue-on-error: true
         timeout-minutes: 1
         run: python3 scripts/build_masthead.py
+
+      - name: Read the state of the open pull requests for the seat boards (artifact only, never committed)
+        # ADR-0063: the real cards of the seat boards on /inside/ from the cockpit data read in the step above, the house
+        # ledger and the publishing pipeline, into inside/boards/real.json. The read adds what the cockpit does not keep, all
+        # public: whether an open pull request is a draft, whether a change review names its current head, whether its
+        # checks are green, and whether an open item has a security label. Open security work stays off the boards. A failed
+        # read or a card that breaks the contract writes nothing, and the page keeps its committed copy without real cards.
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/build_boards.py --fetch
 
       - name: Rebuild the seat tabs of the Inside landing page from the fresh cockpit data (artifact only, never committed)
         # ADR-0034: the seat cards and dashboards on /inside/ count the items of inside/cockpit/cockpit.json; after the
@@ -485,6 +485,31 @@ jobs:
           export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
           site-infra/scripts/deploy-site.sh "$RUNNER_TEMP/site" "$SITE_BUCKET" "$DISTRIBUTION_ID"
 
+  powersuit-pin:
+    name: Powersuit pin issue
+    # ADR-0062: on main (push, manual and weekly runs), keep one open issue on the board while site/powersuit.yml pins a
+    # release older than the newest powersuit tag, and close it when the pin moves. This closes the gap ADR-0057 left: a
+    # stale pin with no pull request open showed only as a warning on green runs. The workflow token only, no stored
+    # credential; an issue opened with it starts no workflow. The job never fails the run.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 3
+    permissions:
+      contents: read    # check out site/powersuit.yml
+      issues: write     # open, update and close the one pin issue
+    steps:
+      - name: Checkout (main, so a re-run of an older run reads the current pin)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Open, update or close the pin issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/powersuit_pin_issue.py
+
   zizmor:
     name: Workflow security (zizmor)
     # Static analysis of .github (#65): template injection, permissions, credential persistence, pins.
@@ -518,16 +543,21 @@ jobs:
     # scripts/test_build_inside_seats.py checks the seat cards and dashboards of the Inside landing page and --check (ADR-0034, ADR-0036);
     # scripts/test_build_ledger.py and scripts/test_build_pipeline.py check the house ledger and publishing pipeline contracts and blocks (ADR-0050);
     # scripts/test_seat_tabs.mjs drives inside/seat-tabs.js over a minimal DOM (node --test) for the keyboard moves and ARIA state;
+    # scripts/test_build_boards.py checks the seat boards' card rules and block, and scripts/test_seat_boards.mjs their switch (ADR-0063);
     # scripts/test_bar.mjs runs inside/bar.js with a stub DOM for the section sidebar's open state across the 1100 px width;
     # scripts/test_docs_tree.mjs runs inside/docs/docs.js with a stub DOM for the page tree's open state across the 820 px width;
     # scripts/test_build_powersuit.py checks the parsers and the stops of the powersuit page generator, and
     # build_powersuit.py --check compares the committed powersuit pages with the pinned release (it clones the public
     # repository and writes nothing; ADR-0030); scripts/test_build_cockpit.py checks the cockpit's contract, its GitHub read, and its page blocks;
     # scripts/test_build_oncall.py checks the on-call snapshot's rotation evaluator, its record filter, and its contract (#36).
+    # scripts/test_deploy_feed.py checks which run the deploy feed names as a site's last deploy: the Deploy to Pages job, never a pull request, this run as the live build;
+    # scripts/test_status.mjs runs inside/status/status.js with a stub DOM: a site is Operational or Degraded by its last deploy, never by a red advisory job or a pull request run.
+    # scripts/test_powersuit_pin_issue.py checks when the pin issue opens, follows a newer tag, closes, and that only the workflow's own issue is touched (ADR-0062).
     # scripts/test_build_llms_full.py checks the HTML to markdown pass, the twins, llms-full.txt, the passage index, the private-terms scan, and the licence named in the twins, llms-full.txt and llms.txt (ADR-0055);
     # scripts/test_conformity_law.py checks the law_asks data and that the law_asks key adds only the table and its CSS, so a requirements file without it renders the rest of the page unchanged (#142).
     # scripts/test_build_redirects.py checks the redirect-stub writer (ADR-0038): the stub shape, the refusal to mask an un-moved page, the missing-target error, --check, and an empty list.
     # scripts/test_conformity_redirect_skip.py checks that the gate skips a stub only when its path is a `from` in site/redirects.yml and the file is stub-shaped; a rogue sentinel at an unlisted path is still scanned (ADR-0038).
+    # scripts/test_conformity_agent_autorun.py checks that the gate runs the check for planted agent and editor settings on the repository, in the tier the site config names, and only the recorded copy (#365).
     # scripts/test_import_redaction.py checks that scripts/import_vault_docs.py refuses to run without VAULT_PRIVATE_USER, and that VAULT_PRIVATE_USER=- clears the guard, so the private user name is never published by a silent miss (ADR-0009).
     # scripts/test_site_chrome_theme.py checks the theme by URL, the table numbers and references, and the reading time of paper pages (ADR-0039, ADR-0040, ADR-0041, ADR-0047).
     # scripts/test_site_chrome_side.py checks the licence line, head link and JSON-LD licence of every page (ADR-0055), and the section sidebar on the real site/nav.yml: the accordion groups, the open group, the red-team pages on the research sidebar, sidebar-only links, the page count, and no Topics block (ADR-0044); each group's All link, newest-first order, the five-page cap, the date and one-index rules, the breadcrumbs and the generated index pages (ADR-0045); and the research index and the group indexes as contents lists (ADR-0048).
@@ -557,6 +587,9 @@ jobs:
 
       - name: Gate skips only listed redirect stubs (ADR-0038)
         run: python3 scripts/test_conformity_redirect_skip.py
+
+      - name: Gate check for planted agent and editor settings (#365)
+        run: python3 scripts/test_conformity_agent_autorun.py
 
       - name: Powersuit page generator
         run: python3 scripts/test_build_powersuit.py
@@ -589,6 +622,13 @@ jobs:
         # live piece's address and window) and the publisher's block, and --check on the committed file.
         run: python3 scripts/test_build_pipeline.py
 
+      - name: Finance desk figures contract and sums
+        # ADR-0061: scripts/test_build_finance.py checks the figures contract, that the public file is plainly a sample, and
+        # that a private page never lands in this repository; scripts/test_finance_desk.mjs checks the sums of the desk.
+        run: |
+          python3 scripts/test_build_finance.py
+          node --test scripts/test_finance_desk.mjs
+
       - name: Full text for language models (twins, llms-full.txt, passage index)
         # The unit cases, then a build of every page of this checkout in memory, so a page the HTML pass cannot read
         # fails here on the pull request instead of in the deploy job.
@@ -598,6 +638,14 @@ jobs:
 
       - name: Inside seat tabs script (keyboard and ARIA)
         run: node --test scripts/test_seat_tabs.mjs
+
+      - name: Seat boards (ADR-0063)
+        # scripts/test_build_boards.py checks the card rules (Approve only for a ready pull request with a change review on
+        # its current head and green checks, open security work left out, no ledger id, private patterns held back) and the
+        # board block; scripts/test_seat_boards.mjs checks the switch script over a minimal DOM.
+        run: |
+          python3 scripts/test_build_boards.py
+          node --test scripts/test_seat_boards.mjs
 
       - name: Report theme, exhibits and reading time (site_chrome)
         run: python3 scripts/test_site_chrome_theme.py
@@ -613,6 +661,15 @@ jobs:
 
       - name: Docs page tree open state (docs.js)
         run: node --test scripts/test_docs_tree.mjs
+
+      - name: Deploy feed (deploy_feed)
+        run: python3 scripts/test_deploy_feed.py
+
+      - name: Status page judges the last deploy (status.js)
+        run: node --test scripts/test_status.mjs
+
+      - name: Powersuit pin issue (powersuit_pin_issue, ADR-0062)
+        run: python3 scripts/test_powersuit_pin_issue.py
 
       - name: Powersuit pages match the pinned release
         # A newer powersuit tag fails a pull request, so a stale pin shows on every pull request. On a push to main, a

@@ -4,12 +4,12 @@ order: 20
 labels: deploy, github-actions, pipeline
 owner: Stefan Coetzee
 created: 2026-10-16
-updated: 2026-12-13
+updated: 2026-12-18
 reviewed: 2026-10-13
 review_by: 2027-01-11
 type: explanation
 ---
-Every push to `main` of machinebehavior.io starts the workflow `.github/workflows/conformity.yml`; since [ADR-0029](doc:eng/adr-0029-changes-through-pull-requests) that push is a merged pull request or a bot commit. The workflow also runs every Monday at 06:17 UTC, by hand, and on every pull request to `main`. It has six jobs. Job 2 runs only if job 1 passes; jobs 3 and 5 run beside them and the deploy does not wait for them; jobs 4 and 6 run after each successful deploy from `main`. A pull request run is the required check before the merge: it runs job 1 on the merge result of the pull request, commits nothing and skips job 2. The workflow grants no permissions itself; each job asks for its own, listed under its heading.
+Every push to `main` of machinebehavior.io starts the workflow `.github/workflows/conformity.yml`; since [ADR-0029](doc:eng/adr-0029-changes-through-pull-requests) that push is a merged pull request or a bot commit. The workflow also runs every Monday at 06:17 UTC, by hand, and on every pull request to `main`. It has seven jobs. Job 2 runs only if job 1 passes; jobs 3 and 5 run beside them and the deploy does not wait for them; jobs 4 and 6 run after each successful deploy from `main`; job 7 runs beside them on `main` only. A pull request run is the required check before the merge: it runs job 1 on the merge result of the pull request, commits nothing and skips job 2. The workflow grants no permissions itself; each job asks for its own, listed under its heading.
 
 ## Job 1: conformity checks
 
@@ -22,14 +22,15 @@ Permissions: `contents: write`, for the bot commit when the deploy key is missin
 
 ## Job 2: deploy to Pages
 
-Permissions: `contents: read`, `pages: write` and `id-token: write` for the deploy, and `actions: read` and `issues: read` for the two snapshots in steps 4 and 5; `actions: read` also serves the wait in step 6.
+Permissions: `contents: read`, `pages: write` and `id-token: write` for the deploy, `actions: read` and `issues: read` for the two snapshots in steps 4 and 5, and `pull-requests: read`, `checks: read` and `statuses: read` for the seat boards' read in step 6; `actions: read` also serves the wait in step 7.
 
 1. Check out `main` again, after the bot commit, without persisting the credentials.
 2. Refresh the map: download the live `map/graph.json`, take the newer of it and the committed snapshot as the baseline, and run `scripts/crawl_map.py` against the live sites under a 10-minute limit, seeded with the baseline. The crawl is deployed only if it has at least as many nodes and links as the baseline; a partial or timed-out crawl deploys the baseline (`scripts/map_guard.py pick`). This step may fail without failing the job, and its result is never committed. Then the map guard (`scripts/map_guard.py check`) fails the job when the deployed map has more than 5% fewer nodes than the live one, an older `generated`, or the live map cannot be read, unless the pushed commit carries `[map-rollback-intended]` or a manual run sets `map_rollback_intended`. See [ADR-0056](doc:eng/adr-0056-deploy-never-rolls-the-map-back).
 3. Rebuild the search index: `scripts/build_search.py` merges the refreshed map with the docs and services into `inside/search.json`, so search matches the deployed map. It may fail without failing the job (the committed index is deployed) and is never committed. See [Top bar and search](doc:eng/top-bar-and-search).
-4. Snapshot the deploy feed: read the last 15 Actions runs of machinebehavior.io and tychat.io and write `inside/deploys.json` for [Inside](/inside/). Like the map refresh, it may fail without failing the job and is never committed.
+4. Snapshot the deploy feed: `scripts/deploy_feed.py` reads the last 15 Actions runs of machinebehavior.io and tychat.io, and per site the newest run on main whose Deploy to Pages job ran, with that job's result (this run counts as the live build), and writes `inside/deploys.json` for [Inside](/inside/) and the [status page](doc:eng/status-page). Like the map refresh, it may fail without failing the job and is never committed.
 5. Snapshot the issues: `scripts/board_snapshot.py` reads the open and recently closed GitHub Issues and writes `inside/board/issues.json` for the [board](/inside/board/). It may fail without failing the job and is never committed. See [Ticket board](doc:eng/board).
-6. Upload the repository as the Pages artifact, wait, and deploy it. The deploy action lists the run's artifacts once, through the artifact service, and stops when the upload is not among them; on 2026-11-25 that list lagged the upload (#252). So a step between the two polls the run's REST artifact list every 5 seconds for up to 150 seconds as a stand-in; a failed API call counts as not listed yet, the log line says how many calls failed, and on timeout it warns, with the last error, and lets the deploy make its own check. The deploy itself then retries once: the first attempt does not fail job 2, a short wait follows, and the retry runs only if the first failed, so the deploy stops only when both attempts fail (#252).
+6. Read the seat boards: `scripts/build_boards.py --fetch` reads the pull requests the cockpit leaves out for lack of an area label (merged within the Done window, and open ones only when an issue they close has an area; the file lists of merged ones where a folder rule of `inside/boards/routes.json` applies) and routes them by that file (ADR-0063); then, for those and the open items in the cockpit data, it reads whether a pull request is a draft, whether a change review names its current head, whether its checks are green, and whether an item has a security label, and writes `inside/boards/real.json` for the seat boards on [Inside](/inside/). An open item GitHub no longer lists as open, or a cockpit older than an hour, stops it. It may fail without failing the job and is never committed. See [ADR-0063](doc:eng/adr-0063-seat-boards).
+7. Upload the repository as the Pages artifact, wait, and deploy it. The deploy action lists the run's artifacts once, through the artifact service, and stops when the upload is not among them; on 2026-11-25 that list lagged the upload (#252). So a step between the two polls the run's REST artifact list every 5 seconds for up to 150 seconds as a stand-in; a failed API call counts as not listed yet, the log line says how many calls failed, and on timeout it warns, with the last error, and lets the deploy make its own check. The deploy itself then retries once: the first attempt does not fail job 2, a short wait follows, and the retry runs only if the first failed, so the deploy stops only when both attempts fail (#252).
 
 ## Job 3: workflow security (zizmor)
 
@@ -65,6 +66,12 @@ Permissions: `id-token: write`, for the OIDC token the deploy role trusts. Runs 
 3. Exchange the job's OIDC token for a 15-minute session of the deploy role (role ARN, bucket and distribution are repository secrets, masked in the log), sync the build to the bucket with the content types and `Cache-Control` GitHub Pages sends, and invalidate the distribution.
 
 Until the cutover, GitHub Pages serves the site. A failed job 6 then leaves Pages live and up to date, though the [deploy exporter](doc:obs/deploy-exporter) records the run as failed: there is nothing to roll back; start a fresh run on `main`. A re-run of the old run either uploads a second Pages artifact and stops ([Pages deploy finds no artifact](doc:eng/runbook-pages-artifact)) or, for the S3 job alone, syncs an artifact older than the live site once a later run has deployed. After the cutover CloudFront serves the site, and a failed job 6 means the live site did not change.
+
+## Job 7: powersuit pin issue
+
+Permissions: `contents: read`, `issues: write`. Runs on `main` only (push, manual and weekly runs), beside the other jobs ([ADR-0062](doc:eng/adr-0062-powersuit-pin-keeps-one-open-issue)).
+
+The job checks out `main`, so a re-run of an older run reads the current pin. `scripts/powersuit_pin_issue.py` compares the release pinned in `site/powersuit.yml` with the release tags of the powersuit repository. While a newer tag exists it keeps one open issue on the [board](/inside/board/) that says which release to move to; when the pin is the newest release it comments and closes that issue. It finds its issue by a marker in the body and the workflow's own author, so it never touches an issue a person opened. When the tags cannot be read it changes nothing. The job is `continue-on-error` and never fails the run. `python3 scripts/test_powersuit_pin_issue.py` tests it; job 5 runs it.
 
 ## What happens around a deploy
 

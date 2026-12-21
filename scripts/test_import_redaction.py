@@ -2,7 +2,9 @@
 """import_vault_docs.py refuses to run without a usable VAULT_PRIVATE_USER, so the private user name is never
 published by a silent miss; VAULT_PRIVATE_USER=- is the explicit opt-out. Stdlib only, writes only to a temp dir
 (IMPORT_OUT), needs no vault. Run from the repo root: python3 scripts/test_import_redaction.py"""
+import ast
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -44,6 +46,18 @@ class Guard(unittest.TestCase):
             r = run({"VAULT_PRIVATE_USER": "-"}, vault, out)
             self.assertNotIn("set VAULT_PRIVATE_USER", r.stderr)
             self.assertTrue((Path(out) / "sre").exists())
+
+    def test_a_home_path_is_redacted_in_both_spellings(self):
+        # An agent's project folder spells the home path with hyphens (found on two published pages, 2026-12-16).
+        tree = ast.parse(SCRIPT.read_text(encoding="utf-8"))
+        node = next(n.value for n in tree.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "REDACT")
+        rules = eval(compile(ast.Expression(node), str(SCRIPT), "eval"), {"re": re})  # the list literal of the script itself
+        for text, want in (("see /Users/somebody/notes/x.md", "see ~/notes/x.md"),
+                           ("(`~/.claude/projects/-Users-somebody/memory/x.md`, memory)", "(`[private path]`, memory)"),
+                           ("/Users/somebody/.claude/projects/-Users-somebody/x.md", "[private path]")):
+            for _, rx, to in rules:
+                text = rx.sub(to, text)
+            self.assertEqual(text, want)
 
 
 if __name__ == "__main__":

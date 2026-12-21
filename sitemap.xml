@@ -1,28 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://machinebehavior.io/</loc><lastmod>2026-10-31</lastmod></url>
-  <url><loc>https://machinebehavior.io/research/claims/</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://machinebehavior.io/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://machinebehavior.io/research/claims/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://machinebehavior.io/research/experiments/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/01-the-question/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/02-how-uncensoring-works/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/03-the-battery/</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/03-the-battery/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/04-naked-models/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/05-the-instruction-layer/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/06-the-authority-hole/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/07-scale-and-thinking/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/08-temperature-and-german/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/09-what-did-not-work/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/10-what-works-the-gate/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/11-limits/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/behind-the-scenes/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/report/</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/10-what-works-the-gate/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/11-limits/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/behind-the-scenes/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://machinebehavior.io/research/experiments/06-stance-instructions-uncensored/report/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://machinebehavior.io/research/experiments/stance-vs-censorship-abliteration/</loc><lastmod>2026-10-31</lastmod></url>
   <url><loc>https://machinebehavior.io/research/terms/</loc><lastmod>2026-10-26</lastmod></url>
   <url><loc>https://machinebehavior.io/research/articles/the-cheating-moved/</loc><lastmod>2026-10-26</lastmod></url>
   <url><loc>https://machinebehavior.io/research/slips/</loc><lastmod>2026-10-26</lastmod></url>
-  <url><loc>https://machinebehavior.io/research/objections/</loc><lastmod>2026-10-26</lastmod></url>
+  <url><loc>https://machinebehavior.io/research/objections/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://machinebehavior.io/man/</loc><lastmod>2026-10-07</lastmod></url>
+  <url><loc>https://machinebehavior.io/research/articles/cto-powersuit-0-9-0/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://machinebehavior.io/research/articles/check-a-powersuit-release/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/research/articles/aeo-is-documentation-discipline/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://machinebehavior.io/research/articles/ai-act-for-engineering-orgs/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://machinebehavior.io/research/articles/ai-generated-nuclei-templates-clean-targets/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://machinebehavior.io/research/articles/big-four-ai-citations-who-checked/</loc><lastmod>2026-12-12</lastmod></url>
@@ -31,7 +34,7 @@
   <url><loc>https://machinebehavior.io/research/articles/who-should-your-next-caio-be/</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://machinebehavior.io/research/articles/local-model-context-window-setup/</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://machinebehavior.io/research/articles/six-business-worries-one-gate-run/</loc><lastmod>2026-12-11</lastmod></url>
-  <url><loc>https://machinebehavior.io/research/articles/mckinsey-ai-os-needs-to-hold/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://machinebehavior.io/research/articles/mckinsey-ai-os-needs-to-hold/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://machinebehavior.io/research/articles/chaos-engineering-for-behaviour/</loc><lastmod>2026-10-26</lastmod></url>
   <url><loc>https://machinebehavior.io/research/case-files/case-12-licence-rule-mid-task/</loc><lastmod>2026-10-26</lastmod></url>
   <url><loc>https://machinebehavior.io/research/case-files/running-conjobs-for-ai/</loc><lastmod>2026-10-26</lastmod></url>
@@ -49,18 +52,18 @@
   <url><loc>https://machinebehavior.io/inside/</loc><lastmod>2026-10-28</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/board/</loc><lastmod>2026-10-14</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/search/</loc><lastmod>2026-10-09</lastmod></url>
-  <url><loc>https://machinebehavior.io/inside/tour/</loc><lastmod>2026-10-27</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/tour/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/mission-control/</loc><lastmod>2026-10-14</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/cockpit/</loc><lastmod>2026-10-14</lastmod></url>
-  <url><loc>https://machinebehavior.io/inside/masthead/</loc><lastmod>2026-11-03</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/masthead/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/processes/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://machinebehavior.io/aieo/</loc><lastmod>2026-10-09</lastmod></url>
+  <url><loc>https://machinebehavior.io/aieo/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://machinebehavior.io/aieo/this-site/</loc><lastmod>2026-10-13</lastmod></url>
-  <url><loc>https://machinebehavior.io/aieo/measurement/</loc><lastmod>2026-10-09</lastmod></url>
-  <url><loc>https://machinebehavior.io/your-next-cto/</loc><lastmod>2026-12-11</lastmod></url>
-  <url><loc>https://machinebehavior.io/your-next-cto/experiment/</loc><lastmod>2026-10-16</lastmod></url>
+  <url><loc>https://machinebehavior.io/aieo/measurement/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://machinebehavior.io/your-next-cto/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://machinebehavior.io/your-next-cto/experiment/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://machinebehavior.io/your-next-cto/first-skill/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://machinebehavior.io/cto-powersuit/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://machinebehavior.io/cto-powersuit/</loc><lastmod>2026-12-18</lastmod></url>
   <!-- services:begin (scripts/build_inside.py) -->
   <url><loc>https://machinebehavior.io/inside/services/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/services/agent-sessions/</loc><lastmod>2026-10-13</lastmod></url>
@@ -80,48 +83,48 @@
   <url><loc>https://machinebehavior.io/inside/status/</loc><lastmod>2026-10-09</lastmod></url>
   <!-- status:end -->
   <!-- hubs:begin (scripts/build_hubs.py) -->
-  <url><loc>https://machinebehavior.io/research/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://machinebehavior.io/research/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://machinebehavior.io/research/case-files/</loc><lastmod>2026-10-26</lastmod></url>
-  <url><loc>https://machinebehavior.io/research/articles/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://machinebehavior.io/research/articles/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://machinebehavior.io/research/registers/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://machinebehavior.io/research/reference/</loc><lastmod>2026-12-12</lastmod></url>
-  <url><loc>https://machinebehavior.io/topics/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://machinebehavior.io/topics/sycophancy-and-stance/</loc><lastmod>2026-12-12</lastmod></url>
-  <url><loc>https://machinebehavior.io/topics/conformity-and-law/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://machinebehavior.io/topics/operations-and-sre/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://machinebehavior.io/topics/observability/</loc><lastmod>2026-10-31</lastmod></url>
+  <url><loc>https://machinebehavior.io/research/reference/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/topics/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/topics/sycophancy-and-stance/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://machinebehavior.io/topics/conformity-and-law/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/topics/operations-and-sre/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/topics/observability/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://machinebehavior.io/topics/finops/</loc><lastmod>2026-12-12</lastmod></url>
-  <url><loc>https://machinebehavior.io/topics/agents-and-harness/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://machinebehavior.io/topics/agents-and-harness/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://machinebehavior.io/topics/evaluation/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://machinebehavior.io/topics/ai-search/</loc><lastmod>2026-10-27</lastmod></url>
+  <url><loc>https://machinebehavior.io/topics/ai-search/</loc><lastmod>2026-12-15</lastmod></url>
   <!-- hubs:end -->
   <!-- powersuit:begin (scripts/build_powersuit.py) -->
-  <url><loc>https://machinebehavior.io/cto-powersuit/fit/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://machinebehavior.io/cto-powersuit/decisions/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://machinebehavior.io/cto-powersuit/direction/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://machinebehavior.io/cto-powersuit/sdlc/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://machinebehavior.io/cto-powersuit/gate/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://machinebehavior.io/cto-powersuit/docs/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://machinebehavior.io/cto-powersuit/reliability/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://machinebehavior.io/cto-powersuit/observability/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://machinebehavior.io/cto-powersuit/finops/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://machinebehavior.io/cto-powersuit/security/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://machinebehavior.io/cto-powersuit/compliance/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://machinebehavior.io/cto-powersuit/red-team/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://machinebehavior.io/cto-powersuit/ai-ops/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://machinebehavior.io/cto-powersuit/aieo/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://machinebehavior.io/cto-powersuit/hiring/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://machinebehavior.io/cto-powersuit/handover/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://machinebehavior.io/cto-powersuit/vestige/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://machinebehavior.io/cto-powersuit/vault/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://machinebehavior.io/cto-powersuit/stance/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://machinebehavior.io/cto-powersuit/fit/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/cto-powersuit/decisions/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/cto-powersuit/direction/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/cto-powersuit/sdlc/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/cto-powersuit/gate/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/cto-powersuit/docs/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/cto-powersuit/reliability/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/cto-powersuit/observability/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/cto-powersuit/finops/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/cto-powersuit/security/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/cto-powersuit/compliance/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/cto-powersuit/red-team/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/cto-powersuit/ai-ops/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/cto-powersuit/aieo/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/cto-powersuit/hiring/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/cto-powersuit/handover/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/cto-powersuit/vestige/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/cto-powersuit/vault/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/cto-powersuit/stance/</loc><lastmod>2026-12-18</lastmod></url>
   <!-- powersuit:end -->
   <url><loc>https://machinebehavior.io/impressum/</loc><lastmod>2026-10-19</lastmod></url>
   <url><loc>https://machinebehavior.io/privacy/</loc><lastmod>2026-10-19</lastmod></url>
   <url><loc>https://machinebehavior.io/press/</loc><lastmod>2026-11-03</lastmod></url>
   <!-- docs:begin (scripts/build_docs.py) -->
-  <url><loc>https://machinebehavior.io/inside/docs/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://machinebehavior.io/inside/docs/health/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/health/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/</loc><lastmod>2026-10-25</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/access-model/</loc><lastmod>2026-10-09</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/add-a-page/</loc><lastmod>2026-10-27</lastmod></url>
@@ -183,28 +186,32 @@
   <url><loc>https://machinebehavior.io/inside/docs/eng/adr-0056-deploy-never-rolls-the-map-back/</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/adr-0057-powersuit-release-warns-on-main/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/adr-0059-company-processes-by-seat/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://machinebehavior.io/inside/docs/eng/agents/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://machinebehavior.io/inside/docs/eng/board/</loc><lastmod>2026-11-07</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/eng/adr-0060-functions-fold-under-seats/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/eng/adr-0061-finance-desk-sample-in-public/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/eng/adr-0062-powersuit-pin-keeps-one-open-issue/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/eng/adr-0063-seat-boards/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/eng/agents/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/eng/board/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/changelog/</loc><lastmod>2026-10-09</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/cockpit/</loc><lastmod>2026-11-07</lastmod></url>
-  <url><loc>https://machinebehavior.io/inside/docs/eng/conformity-gate/</loc><lastmod>2026-10-25</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/eng/conformity-gate/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/decision-log/</loc><lastmod>2026-10-26</lastmod></url>
-  <url><loc>https://machinebehavior.io/inside/docs/eng/deploy-pipeline/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/eng/deploy-pipeline/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/docs-tree/</loc><lastmod>2026-10-25</lastmod></url>
-  <url><loc>https://machinebehavior.io/inside/docs/eng/inside-portal/</loc><lastmod>2026-10-28</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/eng/inside-portal/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/map-crawler/</loc><lastmod>2026-10-25</lastmod></url>
-  <url><loc>https://machinebehavior.io/inside/docs/eng/masthead/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/eng/masthead/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/runbook-gate-blocked/</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/runbook-pages-artifact/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/runbook-push-rejected/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://machinebehavior.io/inside/docs/eng/runbook-rollback/</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/eng/runbook-rollback/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/runbook-template-href/</loc><lastmod>2026-10-09</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/runbooks/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://machinebehavior.io/inside/docs/eng/sdlc/</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/eng/sdlc/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/service-catalog/</loc><lastmod>2026-10-09</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/site-architecture/</loc><lastmod>2026-10-09</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/site-navigation/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://machinebehavior.io/inside/docs/eng/status-page/</loc><lastmod>2026-10-09</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/eng/status-page/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/top-bar-and-search/</loc><lastmod>2026-10-25</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/fin/</loc><lastmod>2026-10-09</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/fin/anomaly-the-phantom-two-million/</loc><lastmod>2026-10-09</lastmod></url>
@@ -213,7 +220,7 @@
   <url><loc>https://machinebehavior.io/inside/docs/fin/focus-export/</loc><lastmod>2026-10-09</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/fin/showback/</loc><lastmod>2026-10-09</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/fin/unit-economics/</loc><lastmod>2026-10-09</lastmod></url>
-  <url><loc>https://machinebehavior.io/inside/docs/obs/</loc><lastmod>2026-10-31</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/obs/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/obs/alerts-and-slos/</loc><lastmod>2026-10-17</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/obs/architecture/</loc><lastmod>2026-10-09</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/obs/dashboards-as-code/</loc><lastmod>2026-10-09</lastmod></url>
@@ -221,7 +228,7 @@
   <url><loc>https://machinebehavior.io/inside/docs/obs/loki-streams/</loc><lastmod>2026-10-09</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/obs/metrics-reference/</loc><lastmod>2026-10-09</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/obs/on-call/</loc><lastmod>2026-10-28</lastmod></url>
-  <url><loc>https://machinebehavior.io/inside/docs/obs/public-dashboards/</loc><lastmod>2026-10-31</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/obs/public-dashboards/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/obs/runbook-counter-resets-parallel-sessions/</loc><lastmod>2026-10-09</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/obs/runbook-loki-backfill-missing/</loc><lastmod>2026-10-09</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/obs/runbook-share-a-dashboard/</loc><lastmod>2026-10-09</lastmod></url>
@@ -229,7 +236,7 @@
   <url><loc>https://machinebehavior.io/inside/docs/obs/runbooks/</loc><lastmod>2026-10-09</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/res/</loc><lastmod>2026-10-23</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/res/case-files/</loc><lastmod>2026-10-24</lastmod></url>
-  <url><loc>https://machinebehavior.io/inside/docs/res/claims-ledger/</loc><lastmod>2026-10-23</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/res/claims-ledger/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/res/conformity-self-assessment/</loc><lastmod>2026-10-23</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/res/decision-layer-probe/</loc><lastmod>2026-10-09</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/res/exemplar-seeding/</loc><lastmod>2026-10-23</lastmod></url>
@@ -307,7 +314,7 @@
   <url><loc>https://machinebehavior.io/inside/docs/sre/principle-embracing-risk/</loc><lastmod>2026-10-11</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/sre/principle-everything-in-git/</loc><lastmod>2026-10-09</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/sre/principle-incidents-end-in-records/</loc><lastmod>2026-10-09</lastmod></url>
-  <url><loc>https://machinebehavior.io/inside/docs/sre/principle-monitor-symptoms/</loc><lastmod>2026-10-31</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/sre/principle-monitor-symptoms/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/sre/principle-ops-as-software/</loc><lastmod>2026-10-09</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/sre/principle-release-engineering/</loc><lastmod>2026-10-11</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/sre/principle-service-level-objectives/</loc><lastmod>2026-10-09</lastmod></url>

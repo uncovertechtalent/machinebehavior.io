@@ -530,11 +530,15 @@ def check_actions_owners():
             "evidence": [f"{h['file']}:{h['line']} {h['snippet']}" for h in hits], "hits": hits}
 
 
-# Compliance checks from the CTO powersuit (plugins/compliance/checks/), vendored unchanged into compliance/ next to this
-# file; the source commit is in the site config key "compliance". They follow the powersuit gate's rule contract, so
+# Checks from the CTO powersuit (plugins/compliance/checks/ and plugins/ai-ops/checks/), vendored unchanged into compliance/
+# next to this file; the source commits are in the site config key "compliance". They follow the powersuit gate's rule contract, so
 # ComplianceCtx gives them the parts of that contract they read. Off unless the site config names a tier: "warn" logs a
 # hit and blocks nothing, "block" fails the run and needs a recorded false-positive test. No requirement row lists them.
-COMPLIANCE = {"compliance.security-txt": "security_txt.py", "compliance.no-third-party": "no_third_party.py"}
+COMPLIANCE = {"compliance.security-txt": "security_txt.py", "compliance.no-third-party": "no_third_party.py",
+              "ai-ops.agent-autorun": "agent_autorun.py"}
+# These read the repository (--git-dir, default the current directory) like actions.pinned, never --root: a build output
+# holds no agent or editor settings.
+COMPLIANCE_ON_REPO = ("ai-ops.agent-autorun",)
 
 
 def compliance_shipped(relpath):
@@ -544,20 +548,26 @@ def compliance_shipped(relpath):
 
 
 class ComplianceCtx:
-    def __init__(self, options):
-        self.root, self.options, self.now, self.today = ROOT, options, NOW, NOW.date()
+    def __init__(self, options, root=None):
+        self.root, self.options, self.now, self.today = root or ROOT, options, NOW, NOW.date()
 
     def files(self, globs, exclude=()):
         out = set()
         for g in globs:
-            out.update(p for p in ROOT.glob(g) if p.is_file() and compliance_shipped(self.rel(p)))
+            out.update(p for p in self.root.glob(g) if p.is_file() and compliance_shipped(self.rel(p)))
         return sorted(out)
 
     def rel(self, p):
-        return Path(p).resolve().relative_to(ROOT).as_posix()
+        return Path(p).resolve().relative_to(self.root).as_posix()
 
     def read(self, p):
         return Path(p).read_text(encoding="utf-8", errors="replace")
+
+    def excluded(self, relpath):
+        return any(("/" + x) in ("/" + relpath) for x in (".git/", "node_modules/"))
+
+    def git(self, *args):
+        return git(*args)
 
 
 def check_compliance(cid):
@@ -573,12 +583,13 @@ def check_compliance(cid):
     path = HERE / "compliance" / COMPLIANCE[cid]
     want = SITE.get("compliance", {}).get("sha256", {}).get(COMPLIANCE[cid])
     if want and path.exists() and sha256(path) != want:
-        return {"result": "fail" if tier == "block" else "warn", "detail": f"{tier} tier: compliance/{COMPLIANCE[cid]} differs from the sha256 recorded in the site config (vendored unchanged from the commit in compliance.source); not run", "evidence": [], "hits": []}
+        return {"result": "fail" if tier == "block" else "warn", "detail": f"{tier} tier: compliance/{COMPLIANCE[cid]} differs from the sha256 recorded in the site config (vendored unchanged from {conf.get('source') or 'the commit in compliance.source'}); not run", "evidence": [], "hits": []}
     try:
         spec = importlib.util.spec_from_file_location(cid.replace(".", "_").replace("-", "_"), path)
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        r = mod.check(ComplianceCtx({**mod.DEFAULTS, **conf.get("options", {})}))
+        root = Path(ARGS.git_dir or ".").resolve() if cid in COMPLIANCE_ON_REPO else ROOT
+        r = mod.check(ComplianceCtx({**mod.DEFAULTS, **conf.get("options", {})}, root))
     except Exception as e:  # a broken check shows on the page; on warn it never stops the deploy
         return {"result": "fail" if tier == "block" else "warn", "detail": f"{tier} tier: {cid} raised {type(e).__name__}: {e}", "evidence": [], "hits": []}
     hits = r.get("hits") or []
@@ -586,7 +597,7 @@ def check_compliance(cid):
     fp_text = (f"false-positive test {fp.get('date', '?')}: {fp.get('hits', '?')} hits, {fp.get('legitimate', '?')} legitimate, decision {fp.get('decision', '?')}"
                if isinstance(fp, dict) else "no false-positive test recorded")
     return {"result": result, "detail": f"{tier} tier: {r.get('detail', '')}; {fp_text}",
-            "evidence": [f"{h.get('file')}:{h.get('line', 1)} {h.get('snippet')}" for h in hits], "hits": hits}
+            "evidence": [f"{h.get('file')}{':' + str(h['line']) if 'line' in h else ''} {h.get('snippet')}" for h in hits], "hits": hits}
 
 
 # Same rule as security.private-terms in the CTO powersuit (plugins/security/checks/private_terms.py). The term list (names of

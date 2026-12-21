@@ -3,8 +3,8 @@ summary: How /inside/masthead/ is built from inside/masthead/seats.json, what th
 order: 67
 labels: inside, masthead, seats, generated-pages, how-to
 owner: Stefan Coetzee
-reviewed: 2026-10-16
-review_by: 2027-01-14
+reviewed: 2026-12-16
+review_by: 2027-03-16
 type: how-to
 ---
 The [masthead](/inside/masthead/) shows the seats of the house, the holder of each, the machinery that runs the seat's staff work, and the gates that apply with where each one runs, plus the editorial standards. The seats come from one data file, `inside/masthead/seats.json`; `scripts/build_masthead.py` writes the page's blocks from it ([ADR-0032](doc:eng/adr-0032-masthead-from-a-seats-file)).
@@ -30,10 +30,11 @@ Per seat:
 | `areas` | a non-empty list of distinct keys from the cockpit's eight | The areas the seat reads; each links to the cockpit |
 | `bundle` | `null` or a slug | The bundle of the seat in the CTO powersuit, once one exists |
 | `lens` | 2 to 6 questions of up to 160 characters | The questions the seat asks of a finding; shown at the top of the seat's tab |
+| `functions` | 0 to 6 rows of `name`, `what`, and `split` | The functions folded into the seat, each with the condition that makes it a seat of its own; one function sits in one seat only ([ADR-0060](doc:eng/adr-0060-functions-fold-under-seats)) |
 | `machinery` | 1 to 20 rows of `name` and `what` | The modules and skills that do the seat's staff work |
 | `gates` | 1 to 20 rows of `check`, `where`, and `what` | The checks a change in the seat's scope passes, each with where it runs |
 
-Free text (`what`, `source`, the values of `where`, and each lens question) is at most 400 characters (160 for a lens question) with no angle bracket, no control or format character (bidi overrides and zero-width characters included), and no URL. Names, titles, holders, and `where` keys allow letters, digits, spaces, and `. , & / : ( ) -`.
+Free text (`what`, `source`, the values of `where`, and each lens question) is at most 400 characters (160 for a lens question or a `split`) with no angle bracket, no control or format character (bidi overrides and zero-width characters included), and no URL. Names, titles, holders, and `where` keys allow letters, digits, spaces, and `. , & / : ( ) -`.
 
 ## Build and check
 
@@ -49,7 +50,7 @@ The build writes five blocks between `<!-- static:masthead-… -->` markers in `
 
 ## Editing
 
-1. Edit `inside/masthead/seats.json`. A seat that moves to another person is one changed `holder`. A new gate needs a `where` from the map; a gate this site does not run cannot carry `site gate`.
+1. Edit `inside/masthead/seats.json`. A seat that moves to another person is one changed `holder`. A folded function that becomes a seat leaves its `functions` row and gets an entry of its own, a key in `SEATS`, and its tab rules in `masthead.css`. A new gate needs a `where` from the map; a gate this site does not run cannot carry `site gate`.
 2. Set `updated` to today.
 3. Run the build, then `python3 scripts/site_chrome.py --check` and the gate dry run from `CLAUDE.md`.
 4. After a refresh of the committed `inside/cockpit/cockpit.json` or a move of the powersuit pin, run `python3 scripts/build_masthead.py` as well: the seat tabs and the area titles come from there, and the required check compares the page with both files (`scripts/build_powersuit.py` runs it after the cockpit build).

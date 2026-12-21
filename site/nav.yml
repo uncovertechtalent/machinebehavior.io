@@ -268,6 +268,15 @@ sections:
               - title: "Continuous Duties Need Continuous Evidence: The EU AI Act for Engineering Organisations"
                 url: /research/articles/ai-act-for-engineering-orgs/
                 published: 2026-12-13
+              - title: AEO Is Documentation Discipline
+                url: /research/articles/aeo-is-documentation-discipline/
+                published: 2026-12-16
+              - title: "CTO Powersuit 0.9.0: controls for pentesting your own systems, and a read-only GitHub connector"
+                url: /research/articles/cto-powersuit-0-9-0/
+                published: 2026-12-18
+              - title: Check a CTO Powersuit release in two commands
+                url: /research/articles/check-a-powersuit-release/
+                published: 2026-12-18
       - group: Red team
         include: red-team  # the red-team section's overview and pages; its pages show this sidebar
       - group: Registers
@@ -408,8 +417,8 @@ sections:
   - key: cto
     title: CTO
     url: /your-next-cto/
-    about: What Stefan Coetzee builds for a company of 10 to 200 people as a fractional CTO, the engagement shapes, the CTO powersuit, and the live pages that show each part.
-    door: "Fractional CTO for companies of 10 to 200 people, with the CTO powersuit."  # the one line on the front page (ADR-0041)
+    about: What Stefan Coetzee builds for a company of about 10 to 1,000 people as a fractional CTO, the engagement shapes, the CTO powersuit, and the live pages that show each part.
+    door: "Fractional CTO for companies of about 10 to 1,000 people. The CTO powersuit is open source, for any size."  # the one line on the front page (ADR-0041)
     pages:
       - title: CTO powersuit
         url: /cto-powersuit/
