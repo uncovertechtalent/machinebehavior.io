@@ -21,398 +21,545 @@
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/vendor/d3-7.9.0.min.js"></script>
 <style>
-  /* colours from /design/tokens.css; the page background and the canvas behind the graph are dark (ADR-0043, drawn in the script
-     below), and the boxes on top (panel, tip, preview sheet) are light */
+  /* Colours from /design/tokens.css. The map is dark graph art in every setting (ADR-0043): its canvas has the top bar's colour,
+     so the two read as one field, and the boxes on top (panel, tip, preview) are light. The node colours are drawn by the script. */
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--mb-bar-bg); color: var(--mb-bar-text); overflow: hidden;
-    font-family: 'Space Grotesk', system-ui, sans-serif; }
-  canvas { display: block; cursor: grab; }
+  html { height: 100%; }
+  /* The page is a column: the site's bar, then the map. The canvas fills what the bar leaves, whatever the bar's height. */
+  body.mb-s-map { margin: 0; display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden;
+    background: var(--mb-bar-bg); color: var(--mb-bar-text); font-family: var(--mb-font-sans); }
+  .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #main { flex: 1 1 auto; min-height: 0; position: relative; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; outline: none; touch-action: none; }
+  canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--mb-amber-fill); }
   canvas.dragging { cursor: grabbing; }
-  .mb-bar { position: fixed; left: 0; right: 0; top: 0; }
-  .panel { position: fixed; left: 16px; top: calc(var(--ib-h) + 14px); max-height: calc(100vh - var(--ib-h) - 28px); overflow: auto; width: 300px; max-width: calc(100vw - 32px); background: var(--mb-surface-raised); color: var(--ink);
-    border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
-  .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 3px; color: var(--dim); text-transform: uppercase; }
-  h1 { margin: 6px 0 4px; font-size: 26px; line-height: 1.05; letter-spacing: -0.5px; }
-  .sub { font-size: 13px; color: var(--dim); line-height: 1.4; margin-bottom: 12px; }
-  .stats { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink); margin-bottom: 12px; }
-  .stats b { color: var(--amber); }
-  input[type=search] { width: 100%; background: var(--mb-surface-sunken); border: 1px solid var(--line); border-radius: 8px; color: var(--ink);
-    padding: 8px 10px; font-family: 'JetBrains Mono', monospace; font-size: 13px; margin-bottom: 12px; outline: none; }
-  input[type=search]:focus { border-color: var(--amber); }
-  .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-bottom: 10px; }
-  label.f { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; user-select: none; }
-  label.f input { display: none; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mb-bar-bg) 55%, transparent); }
-  label.f.off { color: var(--dim); }
-  label.f.off .dot { background: transparent !important; border: 1px solid var(--dim); }
-  .toggle { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; color: var(--dim); }
-  .toggle input { accent-color: var(--amber); }
-  .collapse { position: absolute; right: 12px; top: 12px; background: none; border: 0; color: var(--dim); font-size: 18px; cursor: pointer; }
+  .status { position: absolute; left: 16px; right: 16px; top: 46%; margin: 0; text-align: center; font-size: 15px; color: var(--mb-bar-soft); pointer-events: none; }
+  .panel { position: absolute; left: 16px; top: 14px; max-height: calc(100% - 28px); overflow: auto; width: 324px; max-width: calc(100% - 32px);
+    background: var(--mb-surface-raised); color: var(--mb-text); border: 1px solid var(--mb-line); border-radius: 12px; padding: 16px 18px; z-index: 4; }
+  main .eyebrow { font-family: var(--mb-font-mono); font-size: 11px; letter-spacing: 2.5px; color: var(--mb-text-dim); text-transform: uppercase; }
+  main .eyebrow.amber { color: var(--mb-amber); }
+  .panel h1 { margin: 6px 0 4px; font-size: 26px; line-height: 1.05; letter-spacing: -0.5px; }
+  .sub { font-size: 13px; color: var(--mb-text-dim); line-height: 1.4; margin: 10px 0 12px; }
+  .stats { font-family: var(--mb-font-mono); font-size: 12px; margin-bottom: 12px; }
+  .stats b { color: var(--mb-amber); }
+  .panel button:focus-visible, .panel input[type=search]:focus-visible, .sheet a:focus-visible, .sheet button:focus-visible { outline: 2px solid var(--mb-amber); outline-offset: 2px; }
+  .panel input[type=search] { width: 100%; background: var(--mb-surface-sunken); border: 1px solid var(--mb-line); border-radius: 8px; color: var(--mb-text);
+    padding: 8px 10px; font-family: var(--mb-font-mono); font-size: 13px; margin: 0 0 6px; }
+  .listhead { font-family: var(--mb-font-mono); font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--mb-text-dim); margin: 4px 0; }
+  .list { list-style: none; margin: 0 0 12px; padding: 0; max-height: 168px; overflow: auto; border: 1px solid var(--mb-line); border-radius: 8px; }
+  .list button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; background: none; border: 0; border-bottom: 1px solid var(--mb-surface-sunken);
+    color: var(--mb-text); font: 500 13px var(--mb-font-sans); text-align: left; cursor: pointer; }
+  .list li:last-child button { border-bottom: 0; }
+  .list button:hover, .list button:focus-visible { background: var(--mb-surface-sunken); outline-offset: -2px; }
+  .list .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .list .m { font-family: var(--mb-font-mono); font-size: 11px; color: var(--mb-text-dim); }
+  .filters { border: 0; margin: 0 0 10px; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  label.f { display: flex; align-items: center; gap: 7px; font-size: 13px; cursor: pointer; user-select: none; min-width: 0; border-radius: 6px; padding: 1px 2px; }
+  label.f:focus-within { outline: 2px solid var(--mb-amber); outline-offset: 1px; }
+  label.f .ft { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  label.f .fc { font-family: var(--mb-font-mono); font-size: 11px; color: var(--mb-text-dim); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mb-bar-bg) 35%, transparent); }
+  .dot.ring { background: transparent !important; border: 2px solid; box-shadow: none; }
+  label.f.off { color: var(--mb-text-dim); }
+  label.f.off .dot { background: transparent !important; border: 1px solid var(--mb-text-dim); box-shadow: none; }
+  .sizekey { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--mb-text-dim); margin: 2px 0 10px; }
+  .toggle { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; color: var(--mb-text-soft); margin-bottom: 10px; }
+  .toggle input { accent-color: var(--mb-amber); }
+  .btn { width: 100%; font: 600 13px var(--mb-font-sans); padding: 8px 10px; border: 1px solid var(--mb-text); background: var(--mb-surface-raised); color: var(--mb-text);
+    border-radius: 8px; cursor: pointer; }
+  .btn:hover { background: var(--mb-surface-sunken); }
+  .collapse { position: absolute; right: 10px; top: 8px; width: 34px; height: 34px; background: none; border: 0; color: var(--mb-text-dim); font-size: 20px; cursor: pointer; border-radius: 8px; }
   .panel.min .body { display: none; }
-  .tip { position: fixed; pointer-events: none; background: var(--mb-surface-raised); color: var(--ink); border: 1px solid var(--line); border-radius: 10px;
-    padding: 10px 12px; max-width: 320px; font-size: 14px; line-height: 1.3; display: none; }
-  .k { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 2px; color: var(--dim); text-transform: uppercase; margin-top: 4px; }
+  .tip { position: fixed; pointer-events: none; background: var(--mb-surface-raised); color: var(--mb-text); border: 1px solid var(--mb-line); border-radius: 10px; padding: 10px 12px;
+    max-width: 340px; font-size: 14px; line-height: 1.3; display: none; z-index: 6; box-shadow: var(--mb-shadow); }
+  .tip .d { font-size: 13px; color: var(--mb-text-soft); margin-top: 6px; }
+  .k { font-family: var(--mb-font-mono); font-size: 11px; letter-spacing: 1.5px; color: var(--mb-text-dim); text-transform: uppercase; margin-top: 4px; }
+  .foot { position: absolute; right: 16px; bottom: 10px; font-family: var(--mb-font-mono); font-size: 11px; color: var(--mb-bar-dim); text-align: right;
+    background: color-mix(in srgb, var(--mb-bar-bg) 78%, transparent); padding: 3px 8px; border-radius: 6px; max-width: calc(100% - 32px); }
   .foot a, noscript a { color: var(--mb-bar-soft); }
-  .foot { position: fixed; right: 16px; bottom: 12px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--mb-bar-dim); text-align: right; }
-  /* preview sheet */
-  .sheet { position: fixed; left: 50%; bottom: 0; z-index: 10; width: min(1120px, calc(100vw - 32px)); height: 74vh;
-    display: flex; flex-direction: column; background: var(--mb-surface-raised); color: var(--ink); border: 1px solid var(--line); border-bottom: 0;
-    border-radius: 14px 14px 0 0; box-shadow: var(--mb-shadow); visibility: hidden;
-    transform: translate(-50%, 104%); transition: transform .42s cubic-bezier(.2,.8,.2,1), visibility 0s linear .42s; }
-  .sheet.open { transform: translate(-50%, 0); visibility: visible; transition: transform .42s cubic-bezier(.2,.8,.2,1); }
+  /* preview: our own sites and the public dashboards load in a frame; a site that refuses framing gets a card */
+  .sheet { position: fixed; left: 50%; bottom: 0; z-index: 10; width: min(1120px, calc(100vw - 32px)); height: 62vh; display: flex; flex-direction: column;
+    background: var(--mb-surface-raised); color: var(--mb-text); border: 1px solid var(--mb-line); border-bottom: 0; border-radius: 14px 14px 0 0; box-shadow: var(--mb-shadow);
+    visibility: hidden; transform: translate(-50%, 104%); transition: transform .42s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .42s; }
+  .sheet.open { transform: translate(-50%, 0); visibility: visible; transition: transform .42s cubic-bezier(.2, .8, .2, 1); }
   .sheet.drag { transition: none; }
-  .sheet-bar { display: flex; align-items: center; gap: 12px; padding: 16px 14px 11px 18px; border-bottom: 1px solid var(--line);
-    position: relative; cursor: grab; touch-action: none; }
-  .sheet-bar::before { content: ''; position: absolute; top: 6px; left: 50%; width: 42px; height: 4px; margin-left: -21px;
-    border-radius: 2px; background: var(--mb-line); }
+  .sheet-bar { display: flex; align-items: center; gap: 12px; padding: 16px 14px 11px 18px; border-bottom: 1px solid var(--mb-line); position: relative; cursor: grab; touch-action: none; }
+  .sheet-bar::before { content: ''; position: absolute; top: 6px; left: 50%; width: 42px; height: 4px; margin-left: -21px; border-radius: 2px; background: var(--mb-line); }
   .s-meta { flex: 1; min-width: 0; }
   .s-title { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .s-btn { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink); background: none; border: 1px solid var(--line);
-    border-radius: 8px; padding: 7px 11px; cursor: pointer; text-decoration: none; white-space: nowrap; }
-  .s-btn:hover, .s-btn:focus-visible { border-color: var(--amber); color: var(--amber); outline: none; }
+  .s-btn { font-family: var(--mb-font-mono); font-size: 12px; color: var(--mb-text); background: none; border: 1px solid var(--mb-line); border-radius: 8px; padding: 9px 12px;
+    cursor: pointer; text-decoration: none; white-space: nowrap; min-width: 40px; min-height: 36px; }
+  .s-btn:hover { border-color: var(--mb-amber); color: var(--mb-amber); }
   .sheet-body { position: relative; flex: 1; min-height: 0; }
   .sheet-body iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .3s; }
   .sheet-body iframe.ready { opacity: 1; }
-  .s-load { position: absolute; inset: 0; display: none; place-items: center; font-family: 'JetBrains Mono', monospace;
-    font-size: 12px; letter-spacing: 2px; color: var(--dim); text-transform: uppercase; }
+  .s-load { position: absolute; inset: 0; display: none; place-items: center; font-family: var(--mb-font-mono); font-size: 12px; letter-spacing: 2px; color: var(--mb-text-dim); text-transform: uppercase; }
   .s-load.on { display: grid; }
-  .s-load::before { content: ''; position: absolute; top: 0; left: 0; height: 2px; width: 30%; background: var(--amber);
-    animation: sweep 1.1s ease-in-out infinite; }
+  .s-load::before { content: ''; position: absolute; top: 0; left: 0; height: 2px; width: 30%; background: var(--mb-amber); animation: sweep 1.1s ease-in-out infinite; }
   @keyframes sweep { from { left: -30%; } to { left: 100%; } }
-  .s-card { position: absolute; inset: 0; overflow: auto; padding: 26px 28px 40px; display: none; }
+  .s-card { position: absolute; inset: 0; overflow: auto; padding: 22px 28px 36px; display: none; }
   .s-card.on { display: block; }
   .s-card h2 { margin: 6px 0 10px; font-size: 26px; line-height: 1.12; letter-spacing: -0.4px; max-width: 760px; }
-  .s-card p { color: var(--mb-text-soft); font-size: 16px; line-height: 1.5; max-width: 680px; margin: 0 0 18px; }
-  .s-cta { display: inline-block; background: var(--mb-amber-fill); color: var(--mb-on-fill); font-weight: 700; text-decoration: none;
-    border-radius: 9px; padding: 10px 16px; font-size: 14px; margin-bottom: 26px; }
-  .s-near { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 18px; }
-  .s-near button { display: flex; gap: 9px; align-items: center; width: 100%; background: none; border: 0; color: var(--ink);
-    text-align: left; font: 500 14px 'Space Grotesk', sans-serif; padding: 5px 0; cursor: pointer; }
-  .s-near button:hover { color: var(--amber); }
+  .s-card p { color: var(--mb-text-soft); font-size: 16px; line-height: 1.5; max-width: 680px; margin: 0 0 16px; }
+  .s-card p.flag { font-size: 14px; border-left: 3px solid var(--mb-amber-fill); padding-left: 10px; }
+  .s-card p.why { font-size: 13px; color: var(--mb-text-dim); margin-top: 22px; }
+  .s-cta { display: inline-block; background: var(--mb-amber-fill); color: var(--mb-on-fill); font-weight: 700; text-decoration: none; border-radius: 9px; padding: 10px 16px;
+    font-size: 14px; margin-bottom: 22px; }
+  .s-near { list-style: none; padding: 0; margin: 8px 0 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 18px; }
+  .s-near button { display: flex; gap: 9px; align-items: center; width: 100%; background: none; border: 0; color: var(--mb-text); text-align: left;
+    font: 500 14px var(--mb-font-sans); padding: 6px 0; cursor: pointer; }
+  .s-near button:hover { color: var(--mb-amber); }
   .s-near span.t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  @media (max-width: 600px) { .sheet { width: 100vw; height: 86vh; } .sheet-bar { padding-left: 14px; } .s-card { padding: 20px 16px 32px; }
-    .s-card h2 { font-size: 22px; } }
+  @media (min-width: 901px) { body.panel-open .sheet { left: calc(348px + (100vw - 348px) / 2); width: min(1120px, calc(100vw - 364px)); } }
+  @media (max-width: 600px) { .panel { width: auto; right: 16px; } .sheet { width: 100vw; height: 70vh; } .sheet-bar { padding-left: 14px; }
+    .s-card { padding: 18px 16px 30px; } .s-card h2 { font-size: 22px; } .foot { left: 16px; text-align: left; } }
   @media (prefers-reduced-motion: reduce) { .sheet, .sheet.open { transition: none; } .s-load::before { animation: none; } }
-  @media (max-width: 600px) { .panel { width: auto; right: 16px; } .filters { grid-template-columns: 1fr 1fr; } }
 </style>
-<!-- mb:head --><link rel="stylesheet" href="/design/tokens.css"><link rel="stylesheet" href="/design/chrome.css"><link rel="stylesheet" href="/design/components.css"><link rel="license" href="https://creativecommons.org/licenses/by/4.0/"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "@id": "https://machinebehavior.io/map/#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://machinebehavior.io/"}, {"@type": "ListItem", "position": 2, "name": "Second brain", "item": "https://machinebehavior.io/map/"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://machinebehavior.io/#stefan", "name": "Stefan Coetzee", "url": "https://machinebehavior.io/", "sameAs": ["https://www.linkedin.com/in/coetzeestefan/", "https://coetzeestefan.substack.com/", "https://github.com/uncovertechtalent", "https://machinebehavior.io/", "https://tychat.io/", "https://uncovertechtalent.com/", "https://x.com/scoetzeede"], "jobTitle": "Site Reliability Engineer"}, {"@type": "WebSite", "@id": "https://machinebehavior.io/#website", "name": "Machine Behavior", "url": "https://machinebehavior.io/", "inLanguage": "en", "author": {"@id": "https://machinebehavior.io/#stefan"}, "publisher": {"@id": "https://machinebehavior.io/#stefan"}, "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": "https://machinebehavior.io/inside/search/?q={search_term_string}"}, "query-input": "required name=search_term_string"}, "license": "https://creativecommons.org/licenses/by/4.0/"}, {"@type": "WebPage", "@id": "https://machinebehavior.io/map/#page", "url": "https://machinebehavior.io/map/", "name": "Second brain: Stefan Coetzee", "inLanguage": "en", "isPartOf": {"@id": "https://machinebehavior.io/#website"}, "breadcrumb": {"@id": "https://machinebehavior.io/map/#breadcrumb"}, "author": {"@id": "https://machinebehavior.io/#stefan"}, "publisher": {"@id": "https://machinebehavior.io/#stefan"}, "license": "https://creativecommons.org/licenses/by/4.0/", "description": "The public part of Stefan Coetzee's second brain as a graph: every page on machinebehavior.io, tychat.io and uncovertechtalent.com, the Substack posts, repos and threads, and the links between them.", "dateModified": "2026-10-27", "image": "https://machinebehavior.io/map/og.png"}]}</script><!-- /mb:head --></head>
-<body class="mb-app mb-s-map"><!-- mb:bar --><a class="mb-skip" href="#main">Skip to content</a><header class="mb-bar"><a class="mb-brand" href="/"><span class="mb-mark" aria-hidden="true">🛋️</span><span class="mb-name">Machine Behavior</span></a><nav class="mb-nav" aria-label="Sections"><ul class="mb-nav-list"><li class="mb-nav-group"><details class="mb-drop"><summary>Research</summary><ul class="mb-drop-panel"><li><a href="/research/">Research overview</a></li><li><a href="/research/red-team/">Red team</a></li></ul></details></li><li><a href="/conformity/">Conformity</a></li><li><a href="/inside/">Inside</a></li><li><a href="/inside/docs/">Docs</a></li><li class="mb-nav-group"><details class="mb-drop"><summary class="is-current">More<span class="mb-sr"> (current section)</span></summary><ul class="mb-drop-panel"><li><a href="/aieo/">AIEO</a></li><li><a href="/topics/">Topics</a></li><li><a href="/map/" aria-current="page">Second brain</a></li></ul></details></li></ul></nav><form class="mb-search" role="search" action="/inside/search/" method="get"><label class="mb-sr" for="ib-q">Search the site</label><input type="search" id="ib-q" name="q" placeholder="Search pages, docs, services" autocomplete="off" aria-controls="ib-hits" aria-describedby="ib-help"><span class="mb-sr" id="ib-help">Enter opens the results page. Arrow down moves into the suggestions.</span><kbd class="mb-key" aria-hidden="true">/</kbd><ul id="ib-hits" class="ib-hits" aria-label="Suggestions"></ul></form><a class="mb-cta" href="/your-next-cto/">CTO</a><details class="mb-menu"><summary><span class="mb-menu-icon" aria-hidden="true"></span>Menu</summary><nav class="mb-menu-panel" aria-label="All sections"><ul><li class="mb-menu-group"><span class="mb-menu-label">Research</span><ul><li><a href="/research/">Research overview</a></li><li><a href="/research/red-team/">Red team</a></li></ul></li><li><a href="/conformity/">Conformity</a></li><li><a href="/inside/">Inside</a></li><li><a href="/inside/docs/">Docs</a></li><li class="mb-menu-group"><span class="mb-menu-label">More</span><ul><li><a href="/aieo/">AIEO</a></li><li><a href="/topics/">Topics</a></li><li><a href="/map/" aria-current="page">Second brain</a></li></ul></li><li><a href="/your-next-cto/">CTO</a></li></ul></nav></details></header><script>(function(){var q=function(){return document.querySelectorAll(".mb-bar details[open]")};document.addEventListener("click",function(e){q().forEach(function(d){if(!d.contains(e.target))d.removeAttribute("open")})});document.addEventListener("keydown",function(e){if(e.key==="Escape")q().forEach(function(d){d.removeAttribute("open");var s=d.querySelector("summary");if(s)s.focus()})})})();</script><!-- /mb:bar -->
+<!-- mb:head --><link rel="stylesheet" href="/design/tokens.css"><link rel="stylesheet" href="/design/chrome.css"><link rel="stylesheet" href="/design/components.css"><link rel="license" href="https://creativecommons.org/licenses/by/4.0/"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "@id": "https://machinebehavior.io/map/#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://machinebehavior.io/"}, {"@type": "ListItem", "position": 2, "name": "Second brain", "item": "https://machinebehavior.io/map/"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://machinebehavior.io/#stefan", "name": "Stefan Coetzee", "url": "https://machinebehavior.io/", "sameAs": ["https://www.linkedin.com/in/coetzeestefan/", "https://coetzeestefan.substack.com/", "https://github.com/uncovertechtalent", "https://machinebehavior.io/", "https://tychat.io/", "https://uncovertechtalent.com/", "https://x.com/scoetzeede"], "jobTitle": "Site Reliability Engineer"}, {"@type": "WebSite", "@id": "https://machinebehavior.io/#website", "name": "Machine Behavior", "url": "https://machinebehavior.io/", "inLanguage": "en", "author": {"@id": "https://machinebehavior.io/#stefan"}, "publisher": {"@id": "https://machinebehavior.io/#stefan"}, "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": "https://machinebehavior.io/inside/search/?q={search_term_string}"}, "query-input": "required name=search_term_string"}, "license": "https://creativecommons.org/licenses/by/4.0/"}, {"@type": "WebPage", "@id": "https://machinebehavior.io/map/#page", "url": "https://machinebehavior.io/map/", "name": "Second brain: Stefan Coetzee", "inLanguage": "en", "isPartOf": {"@id": "https://machinebehavior.io/#website"}, "breadcrumb": {"@id": "https://machinebehavior.io/map/#breadcrumb"}, "author": {"@id": "https://machinebehavior.io/#stefan"}, "publisher": {"@id": "https://machinebehavior.io/#stefan"}, "license": "https://creativecommons.org/licenses/by/4.0/", "description": "The public part of Stefan Coetzee's second brain as a graph: every page on machinebehavior.io, tychat.io and uncovertechtalent.com, the Substack posts, repos and threads, and the links between them.", "dateModified": "2026-12-25", "image": "https://machinebehavior.io/map/og.png"}]}</script><!-- /mb:head --></head>
+<body class="panel-open mb-app mb-s-map"><!-- mb:bar --><a class="mb-skip" href="#main">Skip to content</a><header class="mb-bar"><a class="mb-brand" href="/"><span class="mb-mark" aria-hidden="true">🛋️</span><span class="mb-name">Machine Behavior</span></a><nav class="mb-nav" aria-label="Sections"><ul class="mb-nav-list"><li class="mb-nav-group"><details class="mb-drop"><summary>Research</summary><ul class="mb-drop-panel"><li><a href="/research/">Research overview</a></li><li><a href="/research/red-team/">Red team</a></li></ul></details></li><li><a href="/conformity/">Conformity</a></li><li><a href="/inside/">Inside</a></li><li><a href="/inside/docs/">Docs</a></li><li class="mb-nav-group"><details class="mb-drop"><summary class="is-current">More<span class="mb-sr"> (current section)</span></summary><ul class="mb-drop-panel"><li><a href="/aieo/">AIEO</a></li><li><a href="/topics/">Topics</a></li><li><a href="/map/" aria-current="page">Second brain</a></li></ul></details></li></ul></nav><form class="mb-search" role="search" action="/inside/search/" method="get"><label class="mb-sr" for="ib-q">Search the site</label><input type="search" id="ib-q" name="q" placeholder="Search pages, docs, services" autocomplete="off" aria-controls="ib-hits" aria-describedby="ib-help"><span class="mb-sr" id="ib-help">Enter opens the results page. Arrow down moves into the suggestions.</span><kbd class="mb-key" aria-hidden="true">/</kbd><ul id="ib-hits" class="ib-hits" aria-label="Suggestions"></ul></form><a class="mb-cta" href="/your-next-cto/">CTO</a><details class="mb-menu"><summary><span class="mb-menu-icon" aria-hidden="true"></span>Menu</summary><nav class="mb-menu-panel" aria-label="All sections"><ul><li class="mb-menu-group"><span class="mb-menu-label">Research</span><ul><li><a href="/research/">Research overview</a></li><li><a href="/research/red-team/">Red team</a></li></ul></li><li><a href="/conformity/">Conformity</a></li><li><a href="/inside/">Inside</a></li><li><a href="/inside/docs/">Docs</a></li><li class="mb-menu-group"><span class="mb-menu-label">More</span><ul><li><a href="/aieo/">AIEO</a></li><li><a href="/topics/">Topics</a></li><li><a href="/map/" aria-current="page">Second brain</a></li></ul></li><li><a href="/your-next-cto/">CTO</a></li></ul></nav></details></header><script>(function(){var q=function(){return document.querySelectorAll(".mb-bar details[open]")};document.addEventListener("click",function(e){q().forEach(function(d){if(!d.contains(e.target))d.removeAttribute("open")})});document.addEventListener("keydown",function(e){if(e.key==="Escape")q().forEach(function(d){d.removeAttribute("open");var s=d.querySelector("summary");if(s)s.focus()})})})();</script><!-- /mb:bar -->
 
 <main id="main">
-<canvas id="c" aria-label="Graph of the published work"></canvas>
-<div class="panel" id="panel">
-  <button class="collapse" id="collapse" aria-label="Collapse panel">–</button>
-  <!-- mb:crumbs --><nav class="mb-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/map/" aria-current="page">Second brain</a></li></ol></nav><!-- /mb:crumbs -->
-  <h1>Second brain</h1>
-  <div class="eyebrow" style="margin-bottom:8px">Stefan Coetzee</div>
-  <div class="body">
-    <div class="sub">The public part of the second brain: every published page, post, repo and thread, and the links between them. Hover to see neighbours, click to read, drag to rearrange.</div>
-    <div class="stats" id="stats"></div>
-    <input type="search" id="q" placeholder="Filter the map by title" aria-label="Filter the map by title" autocomplete="off">
-    <div class="filters" id="filters"></div>
-    <label class="toggle"><input type="checkbox" id="nav"> Show navigation links</label>
-    <!-- mb:foot --><footer class="mb-foot"><div class="mb-foot-in"><p class="mb-foot-site"><a href="/"><span aria-hidden="true">🛋️</span> Machine Behavior</a> · Stefan Coetzee</p><p class="mb-foot-conf"><span class="conf mono" data-conformity>conformity: <a class="mono" href="/conformity/">latest run</a></span> · self-assessment, not a certification</p><p class="mb-foot-licence">Text, images, and data: <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, credit "Stefan Coetzee, machinebehavior.io" with a link to the page. Quotations from other works keep their authors&#x27; rights, and model output keeps any terms its provider sets. Code: <a href="https://github.com/uncovertechtalent/machinebehavior.io/blob/main/LICENSE">MIT</a>.</p><nav class="mb-foot-links" aria-label="This page"><a href="https://github.com/uncovertechtalent/machinebehavior.io/blob/main/map/index.html">Page source</a><a href="https://github.com/uncovertechtalent/machinebehavior.io/commits/main/map/index.html">History</a><a href="https://github.com/uncovertechtalent/machinebehavior.io/issues/new?title=Page%20%2Fmap%2F%3A%20">Report an issue</a></nav><nav class="mb-foot-legal" aria-label="Legal"><a href="/impressum/">Impressum</a><a href="/privacy/">Privacy</a></nav></div></footer><script src="/conformity/footer.js" defer></script><script src="/inside/bar.js" defer></script><!-- /mb:foot -->
-  </div>
-</div>
-<div class="tip" id="tip"></div>
-<section class="sheet" id="sheet" role="dialog" aria-modal="false" aria-labelledby="s-title" aria-hidden="true">
-  <div class="sheet-bar" id="s-bar">
-    <span class="dot" id="s-dot"></span>
-    <div class="s-meta"><div class="s-title" id="s-title"></div><div class="k" id="s-kind"></div></div>
-    <a class="s-btn" id="s-open" target="_blank" rel="noopener">Open ↗</a>
-    <button class="s-btn" id="s-close" aria-label="Close preview">✕</button>
-  </div>
-  <div class="sheet-body" id="s-body">
-    <div class="s-load" id="s-load"></div>
-    <div class="s-card" id="s-card"></div>
-  </div>
-</section>
-<div class="foot"><span id="foot"></span> · <a href="/map/graph.json">graph.json</a></div>
-<noscript><p style="padding:24px;max-width:640px">The second brain is an interactive graph of Stefan Coetzee's published work across machinebehavior.io, tychat.io, uncovertechtalent.com, Substack, GitHub and Reddit. The data is at <a href="/map/graph.json">/map/graph.json</a>; the index for models is at <a href="/llms.txt">/llms.txt</a>.</p></noscript>
+  <canvas id="c" tabindex="0" role="img" aria-label="Graph of the published work" aria-describedby="mapdesc"></canvas>
+  <p id="mapdesc" class="vh"></p>
+  <div id="live" class="vh" aria-live="polite"></div>
+  <p class="status" id="status" role="status" hidden></p>
+  <aside class="panel" id="panel" aria-label="Map controls">
+    <button type="button" class="collapse" id="collapse" aria-expanded="true" aria-controls="pbody" aria-label="Collapse panel">–</button>
+    <!-- mb:crumbs --><nav class="mb-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/map/" aria-current="page">Second brain</a></li></ol></nav><!-- /mb:crumbs -->
+    <h1>Second brain</h1>
+    <div class="eyebrow amber">Stefan Coetzee</div>
+    <div class="body" id="pbody">
+      <p class="sub">The public part of the second brain: every published page, post, repo and thread, and the links between them. Click a circle to read it.</p>
+      <div class="stats" id="stats"></div>
+      <label class="vh" for="q">Filter the map by title or description</label>
+      <input id="q" type="search" placeholder="Filter by title or description" autocomplete="off">
+      <div class="listhead" id="listhead"></div>
+      <ul class="list" id="list"></ul>
+      <fieldset class="filters" id="filters"><legend class="vh">Show on the map</legend></fieldset>
+      <div class="sizekey"><svg width="62" height="22" viewBox="0 0 62 22" aria-hidden="true" fill="currentColor"><circle cx="5" cy="11" r="3"/><circle cx="22" cy="11" r="6"/><circle cx="48" cy="11" r="10"/></svg><span>A bigger circle has more links</span></div>
+      <label class="toggle"><input type="checkbox" id="nav"> Show navigation links</label>
+      <button type="button" class="btn" id="fit">Fit the map to the window</button>
+      <!-- mb:foot --><footer class="mb-foot"><div class="mb-foot-in"><p class="mb-foot-site"><a href="/"><span aria-hidden="true">🛋️</span> Machine Behavior</a> · Stefan Coetzee</p><p class="mb-foot-conf"><span class="conf mono" data-conformity>conformity: <a class="mono" href="/conformity/">latest run</a></span> · self-assessment, not a certification</p><p class="mb-foot-licence">Text, images, and data: <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, credit "Stefan Coetzee, machinebehavior.io" with a link to the page. Quotations from other works keep their authors&#x27; rights, and model output keeps any terms its provider sets. Code: <a href="https://github.com/uncovertechtalent/machinebehavior.io/blob/main/LICENSE">MIT</a>.</p><nav class="mb-foot-links" aria-label="This page"><a href="https://github.com/uncovertechtalent/machinebehavior.io/blob/main/map/index.html">Page source</a><a href="https://github.com/uncovertechtalent/machinebehavior.io/commits/main/map/index.html">History</a><a href="https://github.com/uncovertechtalent/machinebehavior.io/issues/new?title=Page%20%2Fmap%2F%3A%20">Report an issue</a></nav><nav class="mb-foot-legal" aria-label="Legal"><a href="/impressum/">Impressum</a><a href="/privacy/">Privacy</a></nav></div></footer><script src="/conformity/footer.js" defer></script><script src="/inside/bar.js" defer></script><!-- /mb:foot -->
+    </div>
+  </aside>
+  <div class="tip" id="tip" role="tooltip"></div>
+  <div class="foot"><span id="foot"></span> · <a href="/map/graph.json">graph.json</a></div>
+  <section class="sheet" id="sheet" role="dialog" aria-modal="false" aria-hidden="true" aria-labelledby="s-title">
+    <div class="sheet-bar" id="s-bar"><span class="dot" id="s-dot"></span>
+      <div class="s-meta"><div class="s-title" id="s-title"></div><div class="k" id="s-kind"></div></div>
+      <a class="s-btn" id="s-open" target="_blank" rel="noopener">Open ↗</a><button type="button" class="s-btn" id="s-close" aria-label="Close preview">✕</button></div>
+    <div class="sheet-body" id="s-body">
+      <div class="s-load" id="s-load"></div>
+      <div class="s-card" id="s-card"></div>
+    </div>
+  </section>
+  <noscript><p style="padding:24px;max-width:640px">The second brain is an interactive graph of Stefan Coetzee's published work across machinebehavior.io, tychat.io, uncovertechtalent.com, Substack, GitHub and Reddit. The data is at <a href="/map/graph.json">/map/graph.json</a>; the index for models is at <a href="/llms.txt">/llms.txt</a>.</p></noscript>
 </main>
 <script>
-// node colour per kind, bright enough to hold on the dark canvas (ADR-0043)
-const KINDS = [
-  {key: 'mb', label: 'machinebehavior.io', color: '#FFB547'},
-  {key: 'tychat', label: 'tychat.io', color: '#3DDC97'},
-  {key: 'utt', label: 'uncovertechtalent', color: '#6FA8FF'},
-  {key: 'substack', label: 'Substack', color: '#FF8FD8'},
-  {key: 'github', label: 'GitHub', color: '#EFE6D2'},
-  {key: 'reddit', label: 'Reddit', color: '#FF4D5E'},
-  {key: 'docs', label: 'Inside docs', color: '#B79CFF'},
-  {key: 'services', label: 'Services', color: '#E8E26A'},
-  {key: 'dashboard', label: 'Dashboards', color: '#5EEAD4'},
-  {key: 'topics', label: 'Topic hubs', color: '#FF7A45'},
-  {key: 'tag', label: 'Tags', color: '#7D8792'},
-];
-// The canvas is dark graph art in every setting (ADR-0043); its colour is the top bar's, so the two read as one field.
-let COLOR = {}, INK = {};
-function palette() {
-  COLOR = Object.fromEntries(KINDS.map(k => [k.key, k.color]));
-  const bg = getComputedStyle(document.documentElement).getPropertyValue('--mb-bar-bg').trim() || '#0E1216';
-  INK = {bg, nav: 'rgba(150,160,172,0.20)', body: 'rgba(196,204,214,0.36)', sel: '#FFB547', hover: '#EEEDE8', halo: bg, label: 'rgba(238,237,232,0.84)', focus: '#EEEDE8'};
-  document.querySelectorAll('[data-kind]').forEach(e => { e.style.background = COLOR[e.dataset.kind]; });
-}
-palette();
-const groupOf = n => n.kind === 'tag' ? 'tag' : n.kind === 'doc' ? 'docs' : n.kind === 'service' ? 'services' : n.kind === 'topic' ? 'topics' : n.site;
-const on = Object.fromEntries(KINDS.map(k => [k.key, true]));
-let showNav = false, query = '', hover = null, selected = null;
+(async () => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const canvas = $('c'), ctx = canvas.getContext('2d'), panel = $('panel'), sheet = $('sheet'), tip = $('tip');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const ms = v => reduced.matches ? 0 : v;
+  const coarse = window.matchMedia('(pointer: coarse)').matches;
+  const TAU = Math.PI * 2;
+  const BG = getComputedStyle(document.documentElement).getPropertyValue('--mb-bar-bg').trim() || '#0E1216';
+  const FAMILY = getComputedStyle(document.body).fontFamily;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const say = s => { $('live').textContent = s; };
+  const status = s => { $('status').textContent = s; $('status').hidden = !s; };
 
-const canvas = document.getElementById('c');
-const ctx = canvas.getContext('2d');
-let W, H, DPR;
-function resize() {
-  DPR = window.devicePixelRatio || 1; W = window.innerWidth; H = window.innerHeight;
-  canvas.width = W * DPR; canvas.height = H * DPR; canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-}
-resize();
+  // One legend, bright enough to hold on the dark canvas (ADR-0043). A doc carries the colour of its docs space, every other
+  // node the colour of its source; a repository of someone else (cited in graph.json) is drawn as a ring.
+  const LEGEND = [
+    { key: 'mb', label: 'machinebehavior.io', color: '#FFB547' }, { key: 'tychat', label: 'tychat.io', color: '#3DDC97' },
+    { key: 'utt', label: 'uncovertechtalent', color: '#6FA8FF' }, { key: 'substack', label: 'Substack', color: '#FF8FD8' },
+    { key: 'github', label: 'GitHub, own', color: '#EFE6D2' }, { key: 'cited', label: 'Cited repositories', color: '#AEB7C0', ring: true },
+    { key: 'reddit', label: 'Reddit', color: '#FF4D5E' }, { key: 'services', label: 'Services', color: '#E8E26A' },
+    { key: 'dashboard', label: 'Dashboards', color: '#5EEAD4' }, { key: 'topics', label: 'Topic hubs', color: '#FF7A45' }, { key: 'tag', label: 'Tags', color: '#7D8792' },
+    { key: 'sp:std', label: 'Docs: standards', color: '#B79CFF' }, { key: 'sp:sre', label: 'Docs: SRE handbook', color: '#7CE0A3' },
+    { key: 'sp:eng', label: 'Docs: engineering', color: '#2DD4BF' }, { key: 'sp:obs', label: 'Docs: observability', color: '#FFD166' },
+    { key: 'sp:res', label: 'Docs: research', color: '#FF9F6B' }, { key: 'sp:fin', label: 'Docs: FinOps', color: '#F08CE8' },
+    { key: 'docs', label: 'Docs: other', color: '#D9D2EC' },   // a doc without a space, or with a space this table does not know yet
+  ];
+  // names drawn on the map while the whole map is in view, for a group of twelve nodes or more
+  const AREA_NAME = { 'sp:std': 'Standards and compliance', 'sp:sre': 'SRE handbook', 'sp:eng': 'Engineering', 'sp:obs': 'Observability', 'sp:res': 'Research docs',
+    mb: 'Pages and research', utt: 'Blog', substack: 'Substack', tag: 'Tags' };
+  const COLOR = Object.fromEntries(LEGEND.map(k => [k.key, k.color]));
+  const LABEL = Object.fromEntries(LEGEND.map(k => [k.key, k.label]));
+  const SITE_NAME = { mb: 'machinebehavior.io', tychat: 'tychat.io', utt: 'uncovertechtalent.com', substack: 'Substack', github: 'GitHub', reddit: 'Reddit', dashboard: 'Grafana' };
+  const keyOf = n => n.cited ? 'cited' : n.kind === 'doc' ? (COLOR['sp:' + n.space] ? 'sp:' + n.space : 'docs')
+    : n.kind === 'tag' ? 'tag' : n.kind === 'service' ? 'services' : n.kind === 'topic' ? 'topics' : n.site;
 
-fetch('/map/graph.json').then(r => r.json()).then(g => {
-  const nodes = g.nodes.map(n => ({...n}));
+  // ---- data: map/graph.json, written by scripts/crawl_map.py at each deploy, with the layout from scripts/layout_map.cjs
+  let graph;
+  try { graph = await fetch('/map/graph.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
+  catch { status('The map data could not be loaded. Reload the page to try again.'); return; }
+
+  // Fields read from a node: id, title, kind, site, space, date, desc, cited (a repository of someone else),
+  // same_as (the first address of the same piece), and x, y (the layout, when the deploy has computed it).
+  const nodes = graph.nodes.map((n, i) => ({ i, id: n.id, title: n.title || n.id, kind: n.kind, site: n.site, space: n.space || '', date: n.date || '', desc: n.desc || '',
+    cited: !!n.cited, sameAs: n.same_as || '', x: n.x, y: n.y, lt: (n.title || '').toLowerCase(), ld: (n.desc || '').toLowerCase(), deg: 0, r: 2.5 }));
   const byId = new Map(nodes.map(n => [n.id, n]));
-  const allLinks = g.links.filter(l => byId.has(l.source) && byId.has(l.target)).map(l => ({...l}));
-  // degree on body links drives size
-  for (const n of nodes) n.deg = 0;
-  for (const l of allLinks) if (l.kind !== 'nav') { byId.get(l.source).deg++; byId.get(l.target).deg++; }
-  for (const n of nodes) n.r = 2.5 + Math.sqrt(n.deg) * 1.6;
-  document.getElementById('foot').textContent = `crawled ${g.generated} · ${nodes.length} nodes · drag, scroll to zoom`;
+  const links = [];
+  for (const l of graph.links) { const a = byId.get(l.source), b = byId.get(l.target); if (a && b && a !== b) links.push({ source: a, target: b, kind: l.kind }); }
+  for (const n of nodes) { const first = byId.get(n.sameAs); if (first && first !== n) links.push({ source: n, target: first, kind: 'same' }); }
+  for (const l of links) if (l.kind === 'body') { l.source.deg++; l.target.deg++; }
+  for (const n of nodes) { n.r = 2.5 + Math.sqrt(n.deg) * 1.6; n.key = keyOf(n); n.color = COLOR[n.key] || '#9AA3AD'; }
 
-  // filters UI
-  const fwrap = document.getElementById('filters');
-  for (const k of KINDS) {
-    const count = nodes.filter(n => groupOf(n) === k.key).length;
-    if (!count) continue;
-    const lab = document.createElement('label'); lab.className = 'f';
-    lab.innerHTML = `<input type="checkbox" checked><span class="dot" data-kind="${k.key}" style="background:${COLOR[k.key]}"></span>${k.label} <span style="color:var(--dim);font-family:'JetBrains Mono';font-size:11px">${count}</span>`;
-    lab.onclick = (e) => { e.preventDefault(); on[k.key] = !on[k.key]; lab.classList.toggle('off', !on[k.key]); restart(); };
-    fwrap.appendChild(lab);
-  }
-  document.getElementById('nav').onchange = e => { showNav = e.target.checked; restart(); };
-  document.getElementById('q').oninput = e => { query = e.target.value.trim().toLowerCase(); draw(); };
-  const setPanel = open => {
-    document.getElementById('panel').classList.toggle('min', !open);
-    document.getElementById('collapse').textContent = open ? '–' : '+';
-  };
-  document.getElementById('collapse').onclick = () => setPanel(document.getElementById('panel').classList.contains('min'));
+  const on = Object.fromEntries(LEGEND.map(k => [k.key, true]));
+  let showNav = false, query = '', ready = false;
+  let hover = null, selected = null, lastPointer = 'mouse', userMoved = false, opener = null;
+  let savedView = null, savedMoved = false, movedInSheet = false, panelWasOpen = true;
+  let W = 0, H = 0, DPR = 1, t = d3.zoomIdentity, layoutRun = 0;
+  let vis = [], vlinks = [], neigh = new Map(), match = null, areas = [];
+  const rad = n => Math.max(n.r, 1.8 / t.k);
 
-  let vis = [], links = [], neigh = new Map();
-  const sim = d3.forceSimulation()
-    .force('charge', d3.forceManyBody().strength(n => -70 - n.r * 14).distanceMax(700))
-    .force('link', d3.forceLink().id(n => n.id).distance(l => l.kind === 'nav' ? 120 : 34 + 9 * Math.sqrt((l.source.deg || 1) + (l.target.deg || 1))).strength(l => l.kind === 'nav' ? 0.02 : 0.18))
-    .force('x', d3.forceX(0).strength(n => n.deg ? 0.025 : 0.12))
-    .force('y', d3.forceY(0).strength(n => n.deg ? 0.03 : 0.12))
-    .force('collide', d3.forceCollide(n => n.r + 4))
-    .on('tick', () => { draw(); if (!fitted && ++ticks >= 260) { fitted = true; fit(); setTimeout(openFromHash, 950); } })
-    .on('end', () => { if (!fitted) { fitted = true; fit(); setTimeout(openFromHash, 950); } });
-  let fitted = false, ticks = 0;
-  function fit() {
-    if (!vis.length) return;
-    const core = vis.filter(n => neigh.get(n.id).size > 0);
-    const q = (arr, p) => arr.slice().sort((a, b) => a - b)[Math.floor(p * (arr.length - 1))];
-    const xs = core.map(n => n.x), ys = core.map(n => n.y);
-    const x0 = q(xs, 0.02), x1 = q(xs, 0.98), y0 = q(ys, 0.02), y1 = q(ys, 0.98);
-    const ibh = (document.querySelector('.mb-bar') || {}).offsetHeight || 0;
-    const left = W > 900 ? 340 : 0, top = ibh + (W > 900 ? 0 : 120);
-    const k = Math.min(3, 0.92 * Math.min((W - left - 40) / (x1 - x0 + 1), (H - top - 60) / (y1 - y0 + 1)));
-    const tx = left + (W - left) / 2 - k * (x0 + x1) / 2, ty = top + (H - top) / 2 - k * (y0 + y1) / 2;
-    d3.select(canvas).transition().duration(900).call(zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(k));
+  function recompute() {
+    vis = nodes.filter(n => on[n.key] !== false);
+    const vs = new Set(vis);
+    vlinks = links.filter(l => (showNav || l.kind !== 'nav') && vs.has(l.source) && vs.has(l.target));
+    neigh = new Map(vis.map(n => [n, new Set()]));
+    for (const l of vlinks) { neigh.get(l.source).add(l.target); neigh.get(l.target).add(l.source); }
+    const groups = new Map();
+    for (const n of vis) { if (!AREA_NAME[n.key]) continue; if (!groups.has(n.key)) groups.set(n.key, []); groups.get(n.key).push(n); }
+    areas = [...groups].filter(([, v]) => v.length >= 12).map(([key, v]) => ({ key, nodes: v })).sort((a, b) => b.nodes.length - a.nodes.length);
+    const body = vlinks.filter(l => l.kind === 'body').length, nav = vlinks.filter(l => l.kind === 'nav').length;
+    $('stats').innerHTML = `<b>${vis.length}</b> nodes · <b>${body}</b> links${showNav ? ` · ${nav} navigation` : ''}`;
+    $('mapdesc').textContent = `A graph of ${vis.length} published pages, posts, repositories, and threads with ${body} links between them. The list in the panel names the most linked pieces. Type in the filter to list others. Each entry of the list opens a preview.`;
+    $('foot').textContent = `crawl of ${graph.generated} · ${vis.length} nodes · drag to move, ${coarse ? 'pinch' : 'scroll'} to zoom`;
+    applyQuery();
   }
 
-  function restart() {
-    vis = nodes.filter(n => on[groupOf(n)]);
-    const vset = new Set(vis.map(n => n.id));
-    links = allLinks.filter(l => (showNav || l.kind !== 'nav') &&
-      vset.has(typeof l.source === 'object' ? l.source.id : l.source) &&
-      vset.has(typeof l.target === 'object' ? l.target.id : l.target));
-    neigh = new Map(vis.map(n => [n.id, new Set()]));
-    for (const l of links) {
-      const s = l.source.id || l.source, t = l.target.id || l.target;
-      neigh.get(s).add(t); neigh.get(t).add(s);
+  // ---- legend: one entry per colour that the data holds, each a checkbox
+  for (const k of LEGEND) {
+    const count = nodes.filter(n => n.key === k.key).length; if (!count) continue;
+    const lab = document.createElement('label'); lab.className = 'f'; lab.title = k.label;
+    lab.innerHTML = `<input class="vh" type="checkbox" checked><span class="dot${k.ring ? ' ring' : ''}"></span><span class="ft">${esc(k.label)}</span><span class="fc">${count}</span>`;
+    lab.querySelector('.dot').style[k.ring ? 'borderColor' : 'background'] = k.color;
+    lab.querySelector('input').addEventListener('change', e => { on[k.key] = e.target.checked; lab.classList.toggle('off', !e.target.checked); recompute(); relayout(); });
+    $('filters').appendChild(lab);
+  }
+  const dotHtml = n => `<span class="dot${n.cited ? ' ring' : ''}" data-i="${n.i}"></span>`;
+  const paintDots = root => root.querySelectorAll('.dot[data-i]').forEach(d => { const n = nodes[+d.dataset.i]; d.style[n.cited ? 'borderColor' : 'background'] = n.color; });
+
+  // ---- list: the most linked pieces, or the matches of the filter. It is also the way in by keyboard and screen reader.
+  function applyQuery() {
+    const q = query; let items, head;
+    if (!q) { match = null; items = vis.slice().sort((a, b) => b.deg - a.deg).slice(0, 30); head = 'Most linked'; }
+    else {
+      const m = vis.filter(n => n.lt.includes(q) || n.ld.includes(q)); match = new Set(m);
+      items = m.sort((a, b) => (b.lt.includes(q) - a.lt.includes(q)) || b.deg - a.deg).slice(0, 80);
+      head = m.length ? `${m.length} ${m.length === 1 ? 'match' : 'matches'}${m.length > 80 ? ', first 80 shown' : ''}` : 'Nothing matches';
     }
-    sim.nodes(vis); sim.force('link').links(links);
-    sim.alpha(0.6).restart();
-    const body = links.filter(l => l.kind !== 'nav').length;
-    document.getElementById('stats').innerHTML = `<b>${vis.length}</b> nodes · <b>${body}</b> links${showNav ? ` · ${links.length - body} navigation` : ''}`;
+    $('listhead').textContent = head; say(q ? head : '');
+    const ul = $('list'); ul.hidden = !items.length;
+    ul.innerHTML = items.map((n, j) => `<li><button type="button" tabindex="${j ? -1 : 0}" data-i="${n.i}">${dotHtml(n)}<span class="t">${esc(n.title)}</span><span class="m">${n.deg}</span></button></li>`).join('');
+    paintDots(ul);
+  }
+  const nodeOfButton = b => b ? nodes[+b.dataset.i] : null;
+  $('list').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) { opener = b; openSheet(nodeOfButton(b)); } });
+  const listHover = e => { const b = e.target.closest && e.target.closest('button[data-i]'); const n = e.type === 'mouseout' || e.type === 'focusout' ? null : nodeOfButton(b); if (n !== hover) { hover = n; draw(); } };
+  for (const ev of ['mouseover', 'mouseout', 'focusin', 'focusout']) $('list').addEventListener(ev, listHover);
+  $('list').addEventListener('keydown', e => {
+    const all = [...$('list').querySelectorAll('button')], at = all.indexOf(document.activeElement); if (at < 0) return;
+    const to = e.key === 'ArrowDown' ? at + 1 : e.key === 'ArrowUp' ? at - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : -1;
+    if (to < 0 || to >= all.length) return;
+    e.preventDefault(); all[at].tabIndex = -1; all[to].tabIndex = 0; all[to].focus();
+  });
+
+  // ---- layout: computed off screen in short slices, then shown in one move.
+  // scripts/layout_map.cjs runs the same forces in the deploy job; keep the two in step.
+  const makeSim = (ns, ls) => d3.forceSimulation(ns)
+    .force('charge', d3.forceManyBody().strength(n => -70 - n.r * 14).distanceMax(700))
+    .force('link', d3.forceLink(ls).distance(l => l.kind === 'nav' ? 120 : l.kind === 'same' ? 22 : 34 + 9 * Math.sqrt((l.source.deg || 1) + (l.target.deg || 1)))
+      .strength(l => l.kind === 'nav' ? 0.02 : l.kind === 'same' ? 0.5 : 0.18))
+    .force('x', d3.forceX(0).strength(n => n.deg ? 0.025 : 0.06)).force('y', d3.forceY(0).strength(n => n.deg ? 0.03 : 0.06))
+    .force('collide', d3.forceCollide(n => n.r + 4)).stop();
+  function arrange(alpha, ticks, done) {
+    const run = ++layoutRun, ns = vis;
+    const shadow = new Map(ns.map(n => [n, { x: n.x, y: n.y, r: n.r, deg: n.deg }]));
+    const sim = makeSim([...shadow.values()], vlinks.map(l => ({ source: shadow.get(l.source), target: shadow.get(l.target), kind: l.kind })));
+    sim.alpha(alpha); let left = ticks;
+    const step = () => {
+      if (run !== layoutRun) return;
+      const t0 = performance.now(); while (left > 0 && performance.now() - t0 < 14) { sim.tick(); left--; }
+      if (left > 0) return void setTimeout(step, 0);
+      done(ns, ns.map(n => [shadow.get(n).x, shadow.get(n).y]));
+    };
+    step();
+  }
+  // first picture: the layout that came with the data, or one computed here before anything is drawn
+  function boot() {
+    if (!vis.length || vis.every(n => Number.isFinite(n.x) && Number.isFinite(n.y))) return begin();
+    status('Arranging the map');
+    arrange(0.6, 280, (ns, to) => { ns.forEach((n, i) => { n.x = to[i][0]; n.y = to[i][1]; }); begin(); });
+  }
+  function begin() { ready = true; status(''); fit(false); draw(); if (location.hash) openFromHash(); }
+  // after a change of what is shown: the nodes move to their new places, and the map fits again unless the reader has moved it
+  function relayout() {
+    if (!ready) return boot();
+    if (!vis.length) return draw();
+    say('Arranging the map'); draw();
+    arrange(0.5, 150, (ns, to) => morph(ns, to, () => { say(''); if (!userMoved) fit(); else draw(); }));
+  }
+  function morph(ns, to, done) {
+    const d = ms(450), from = ns.map((n, i) => Number.isFinite(n.x) && Number.isFinite(n.y) ? [n.x, n.y] : to[i]); let finished = false;
+    const end = () => { if (finished) return; finished = true; ns.forEach((n, i) => { n.x = to[i][0]; n.y = to[i][1]; }); draw(); done(); };
+    if (!d) return end();
+    const t0 = performance.now();
+    const frame = now => { if (finished) return; const u = Math.min(1, (now - t0) / d), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      ns.forEach((n, i) => { n.x = from[i][0] + (to[i][0] - from[i][0]) * e; n.y = from[i][1] + (to[i][1] - from[i][1]) * e; });
+      draw(); if (u < 1) requestAnimationFrame(frame); else end(); };
+    requestAnimationFrame(frame); setTimeout(end, d + 400);
   }
 
-  // view transform
-  let t = d3.zoomIdentity.translate(W / 2, H / 2).scale(window.innerWidth < 600 ? 0.4 : 0.7);
-  const zoom = d3.zoom().scaleExtent([0.2, 6])
-    .filter(e => e.type === 'wheel' || (!e.button && !nodeAt(...pt(e))))
-    .on('zoom', e => { t = e.transform; draw(); });
-  d3.select(canvas).call(zoom).call(zoom.transform, t);
-
-  function nodeAt(px, py) {
-    const [x, y] = t.invert([px, py]);
-    let best = null, bd = Infinity;
-    for (const n of vis) { const d = Math.hypot(n.x - x, n.y - y); if (d < n.r + 6 / t.k && d < bd) { bd = d; best = n; } }
+  // ---- view
+  function resize() {
+    DPR = window.devicePixelRatio || 1; W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+  }
+  // the part of the canvas that the panel and the preview leave free
+  function freeArea() {
+    const c = canvas.getBoundingClientRect(), p = panel.getBoundingClientRect(), min = panel.classList.contains('min');
+    let left = 0, top = 0, right = W, bottom = H;
+    if (!min && W - (p.right - c.left) >= 420) left = p.right - c.left + 8;
+    else if (min && W <= 900) top = Math.max(0, p.bottom - c.top + 4);
+    if (sheet.classList.contains('open')) bottom = Math.max(top + 80, window.innerHeight - sheet.offsetHeight - c.top - 6);
+    return { left, top, right, bottom };
+  }
+  const zoom = d3.zoom().scaleExtent([0.1, 8]).clickDistance(6)
+    .filter(e => e.type === 'wheel' || e.type.startsWith('touch') || (!e.button && !nodeAt(...d3.pointer(e, canvas), 6)))
+    .on('zoom', e => { t = e.transform; if (e.sourceEvent) { userMoved = true; if (selected) movedInSheet = true; } draw(); });
+  function apply(T, d) { const s = d3.select(canvas); s.interrupt(); if (d) s.transition().duration(d).call(zoom.transform, T); else s.call(zoom.transform, T); }
+  function fit(anim = true) {
+    if (!ready || !vis.length) return draw();
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const n of vis) { x0 = Math.min(x0, n.x - n.r); x1 = Math.max(x1, n.x + n.r); y0 = Math.min(y0, n.y - n.r); y1 = Math.max(y1, n.y + n.r); }
+    const a = freeArea(), pad = W < 600 ? 14 : 30, aw = Math.max(60, a.right - a.left - 2 * pad), ah = Math.max(60, a.bottom - a.top - 2 * pad - 16);
+    const k = Math.max(0.02, Math.min(3, aw / (x1 - x0 || 1), ah / (y1 - y0 || 1)));
+    zoom.scaleExtent([Math.min(0.2, k * 0.7), 8]);
+    apply(d3.zoomIdentity.translate(a.left + pad + aw / 2 - k * (x0 + x1) / 2, a.top + pad + ah / 2 - k * (y0 + y1) / 2).scale(k), anim ? ms(500) : 0);
+    userMoved = false;
+  }
+  function nodeAt(px, py, tol) {
+    if (!ready) return null;
+    const [x, y] = t.invert([px, py]); let best = null, bd = Infinity;
+    for (const n of vis) { const d = Math.hypot(n.x - x, n.y - y), r = rad(n); if (d < r + tol / t.k && d - r < bd) { bd = d - r; best = n; } }
     return best;
   }
 
-  // Older Safari cannot parse this script at all (the ?. below needs 13.1).
+  // ---- drawing
   function draw() {
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    ctx.fillStyle = INK.bg; ctx.fillRect(0, 0, W, H);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+    if (!ready) return;
     ctx.translate(t.x, t.y); ctx.scale(t.k, t.k);
-    const focus = hover || selected;
-    const hl = focus ? neigh.get(focus.id) || new Set() : null;
-    const match = query ? new Set(vis.filter(n => n.title.toLowerCase().includes(query)).map(n => n.id)) : null;
-    const lit = n => (!focus || n === focus || hl.has(n.id)) && (!match || match.has(n.id));
-    // links
-    for (const l of links) {
-      const a = l.source, b = l.target;
-      const active = focus && (a === focus || b === focus);
-      const dimmed = (focus && !active) || (match && !(match.has(a.id) || match.has(b.id)));
-      ctx.strokeStyle = active ? COLOR[groupOf(focus)] : l.kind === 'nav' ? INK.nav : INK.body;
-      ctx.globalAlpha = dimmed ? 0.25 : 1;
-      ctx.lineWidth = (active ? 1.6 : 0.9) / Math.sqrt(t.k);
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    const focus = hover || selected, hl = focus ? neigh.get(focus) || new Set() : null;
+    const lit = n => (!focus || n === focus || hl.has(n)) && (!match || match.has(n));
+    const P = { body: new Path2D(), nav: new Path2D(), tree: new Path2D(), same: new Path2D(), dim: new Path2D(), active: new Path2D() };
+    for (const l of vlinks) {
+      const a = l.source, b = l.target, active = focus && (a === focus || b === focus);
+      const dimmed = (focus && !active) || (match && !(match.has(a) || match.has(b)));
+      const p = active ? P.active : dimmed ? P.dim : P[l.kind] || P.body; p.moveTo(a.x, a.y); p.lineTo(b.x, b.y);
     }
-    ctx.globalAlpha = 1;
-    // nodes
+    ctx.lineWidth = 0.9 / Math.sqrt(t.k); ctx.strokeStyle = 'rgba(196,204,214,0.10)'; ctx.stroke(P.dim);
+    ctx.strokeStyle = 'rgba(150,160,172,0.20)'; ctx.stroke(P.nav);
+    ctx.strokeStyle = 'rgba(196,204,214,0.44)'; ctx.stroke(P.body);
+    ctx.setLineDash([4 / t.k, 3 / t.k]); ctx.strokeStyle = 'rgba(196,204,214,0.55)'; ctx.stroke(P.tree);                         // a doc and its parent: dashed
+    ctx.setLineDash([1.5 / t.k, 3 / t.k]); ctx.lineWidth = 1.5 / Math.sqrt(t.k); ctx.strokeStyle = '#FFB547'; ctx.stroke(P.same);   // copies of one piece: dotted
+    ctx.setLineDash([]);
+    if (focus) { ctx.lineWidth = 1.6 / Math.sqrt(t.k); ctx.strokeStyle = focus.color; ctx.stroke(P.active); }
     for (const n of vis) {
-      const isLit = lit(n);
-      ctx.globalAlpha = isLit ? 1 : 0.15;
-      ctx.fillStyle = COLOR[groupOf(n)];
-      ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
-      if (n === selected) { ctx.strokeStyle = INK.sel; ctx.lineWidth = 2 / t.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 5 / t.k, 0, Math.PI * 2); ctx.stroke(); }
-      if (n === hover) { ctx.strokeStyle = INK.hover; ctx.lineWidth = 1.5 / t.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 3 / t.k, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.globalAlpha = lit(n) ? 1 : 0.15;
+      const r = rad(n); ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, TAU);
+      if (n.cited) { ctx.fillStyle = BG; ctx.fill(); ctx.lineWidth = 1.5 / t.k; ctx.strokeStyle = n.color; ctx.stroke(); } else { ctx.fillStyle = n.color; ctx.fill(); }
+      if (n === selected) { ctx.lineWidth = 2 / t.k; ctx.strokeStyle = '#FFB547'; ctx.beginPath(); ctx.arc(n.x, n.y, r + 5 / t.k, 0, TAU); ctx.stroke(); }
+      if (n === hover) { ctx.lineWidth = 1.5 / t.k; ctx.strokeStyle = '#EEEDE8'; ctx.beginPath(); ctx.arc(n.x, n.y, r + 3 / t.k, 0, TAU); ctx.stroke(); }
     }
-    // labels: biggest first, skip any that would collide on screen
-    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.globalAlpha = 1; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     const placed = [];
-    const rank = n => n === focus ? 3 : (match && match.has(n.id)) ? 2 : (focus && hl.has(n.id)) ? 1 : 0;
-    const order = vis.slice().sort((a, b) => rank(b) - rank(a) || b.r - a.r);
-    for (const n of order) {
-      const forced = n === focus || (match && match.has(n.id));
-      const show = forced || (focus && hl.has(n.id)) || n.r * t.k > 7 || t.k > 2.2;
-      if (!show || (!lit(n) && !(match && match.has(n.id)))) continue;
+    // names of the areas, while the whole map is in view
+    if (!focus && !match && t.k < 1.5) {
+      for (const g of areas) {
+        let sx = 0, sy = 0; for (const n of g.nodes) { sx += n.x; sy += n.y; }
+        const text = AREA_NAME[g.key].toUpperCase(), px = W < 600 ? 11 : 13;
+        ctx.font = `700 ${px / t.k}px ${FAMILY}`;
+        const w = ctx.measureText(text).width * t.k; let [x, y] = t.apply([sx / g.nodes.length, sy / g.nodes.length]);
+        x = Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, x));
+        let box = null;
+        for (const dy of [0, 18, -18, 36, -36]) {
+          const b = { x0: x - w / 2 - 6, x1: x + w / 2 + 6, y0: y + dy - 4, y1: y + dy + px + 6 };
+          if (!placed.some(q => b.x0 < q.x1 && q.x0 < b.x1 && b.y0 < q.y1 && q.y0 < b.y1)) { box = b; y += dy; break; }
+        }
+        if (!box) continue;
+        placed.push(box);
+        const [gx, gy] = t.invert([x, y]);
+        ctx.lineWidth = 4 / t.k; ctx.strokeStyle = BG; ctx.strokeText(text, gx, gy);
+        ctx.fillStyle = COLOR[g.key]; ctx.fillText(text, gx, gy);
+      }
+    }
+    // titles: the focused node, the matches, the neighbours, then the biggest circles, as long as a title has room
+    const rank = n => n === focus ? 3 : (match && match.has(n)) ? 2 : (focus && hl.has(n)) ? 1 : 0;
+    for (const n of vis.slice().sort((a, b) => rank(b) - rank(a) || b.r - a.r)) {
+      const isMatch = !!(match && match.has(n)), forced = n === focus;
+      const show = forced || isMatch || (focus && hl.has(n)) || n.r * t.k > 5.2 || t.k > 1.8;
+      if (!show || (!lit(n) && !isMatch)) continue;
       const px = 11 + Math.min(4, n.r * 0.25);
-      ctx.font = `${n === focus ? 700 : 500} ${px / t.k}px 'Space Grotesk', sans-serif`;
-      const label = n.title.length > 46 ? n.title.slice(0, 44) + '…' : n.title;
+      ctx.font = `${forced ? 700 : 500} ${px / t.k}px ${FAMILY}`;
+      const label = n.title.length > 48 ? n.title.slice(0, 46) + '…' : n.title;
       const wS = ctx.measureText(label).width * t.k, [sx, sy] = t.apply([n.x, n.y + n.r]);
-      const box = {x0: sx - wS / 2 - 3, x1: sx + wS / 2 + 3, y0: sy + 2, y1: sy + px + 6};
+      const box = { x0: sx - wS / 2 - 3, x1: sx + wS / 2 + 3, y0: sy + 2, y1: sy + px + 6 };
       if (!forced && placed.some(b => box.x0 < b.x1 && b.x0 < box.x1 && box.y0 < b.y1 && b.y0 < box.y1)) continue;
       placed.push(box);
-      ctx.globalAlpha = 1;
-      ctx.lineWidth = 3 / t.k; ctx.strokeStyle = INK.halo; ctx.strokeText(label, n.x, n.y + n.r + 3 / t.k);
-      ctx.fillStyle = n === focus ? INK.focus : INK.label; ctx.fillText(label, n.x, n.y + n.r + 3 / t.k);
+      ctx.lineWidth = 3 / t.k; ctx.strokeStyle = BG; ctx.strokeText(label, n.x, n.y + n.r + 3 / t.k);
+      ctx.fillStyle = forced ? '#FFFFFF' : 'rgba(238,237,232,0.88)'; ctx.fillText(label, n.x, n.y + n.r + 3 / t.k);
     }
-    ctx.globalAlpha = 1;
   }
 
-  // interaction: hover, click, drag
-  const tip = document.getElementById('tip');
-  const kindLabel = Object.fromEntries(KINDS.map(k => [k.key, k.label]));
-  canvas.addEventListener('mousemove', e => {
-    if (dragging) return;
-    const n = nodeAt(e.offsetX, e.offsetY);
-    if (n !== hover) { hover = n; draw(); }
-    if (n) {
-      tip.style.display = 'block';
-      tip.innerHTML = `<div>${esc(n.title)}</div><div class="k">${kindLabel[groupOf(n)]} · ${neigh.get(n.id).size} linked</div>`;
-      const x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
-      tip.style.left = x + 'px'; tip.style.top = (e.clientY + 14) + 'px';
-      canvas.style.cursor = 'pointer';
-    } else { tip.style.display = 'none'; canvas.style.cursor = 'grab'; }
+  // ---- pointer and keyboard on the map
+  d3.select(canvas).call(zoom);
+  d3.select(canvas).call(d3.drag().container(canvas).touchable(() => false).clickDistance(4)     // a finger always moves the map; only a mouse drags a node
+    .filter(e => !e.button && !e.ctrlKey && !!nodeAt(...d3.pointer(e, canvas), 6))
+    .subject(e => { const n = nodeAt(e.x, e.y, 6); return n ? { node: n, x: e.x, y: e.y } : null; })
+    .on('start', () => { canvas.classList.add('dragging'); tip.style.display = 'none'; })
+    .on('drag', e => { const [x, y] = t.invert([e.x, e.y]); e.subject.node.x = x; e.subject.node.y = y; draw(); })
+    .on('end', () => canvas.classList.remove('dragging')));
+  canvas.addEventListener('pointerdown', e => { lastPointer = e.pointerType || 'mouse'; }, true);
+  canvas.addEventListener('click', e => {
+    const n = nodeAt(e.offsetX, e.offsetY, lastPointer === 'touch' ? 22 : 6);     // a tap opens the nearest circle within 22 px
+    if (n) { opener = canvas; openSheet(n); } else if (selected) closeSheet();
   });
-  canvas.addEventListener('mouseleave', () => { hover = null; tip.style.display = 'none'; draw(); });
-  let dragging = null, moved = false;
-  const pt = e => (e.touches ? d3.pointers(e, canvas)[0] : d3.pointer(e, canvas)) || [NaN, NaN];
-  d3.select(canvas).call(d3.drag()
-    .container(canvas)
-    .filter(e => !e.button && !!nodeAt(...pt(e)))
-    .subject(e => { const n = nodeAt(e.x, e.y); return n ? {node: n, x: e.x, y: e.y} : null; })
-    .on('start', e => { const n = e.subject.node; dragging = n; moved = false; canvas.classList.add('dragging');
-      sim.alphaTarget(0.25).restart(); n.fx = n.x; n.fy = n.y; })
-    .on('drag', e => { moved = true; const [x, y] = t.invert([e.x, e.y]); const n = e.subject.node; n.fx = x; n.fy = y; })
-    .on('end', e => { const n = e.subject.node; canvas.classList.remove('dragging'); sim.alphaTarget(0); n.fx = null; n.fy = null;
-      if (!moved) openSheet(n); dragging = null; }));
-  canvas.addEventListener('click', e => { if (selected && !nodeAt(e.offsetX, e.offsetY)) closeSheet(); });
+  function showTip(n, x, y) {
+    if (!n) { tip.style.display = 'none'; canvas.style.cursor = 'grab'; return; }
+    tip.innerHTML = `<div>${esc(n.title)}</div><div class="k">${esc(LABEL[n.key] || '')} · ${(neigh.get(n) || new Set()).size} linked${n.date ? ' · ' + esc(n.date) : ''}</div>` +
+      (n.desc ? `<div class="d">${esc(n.desc.length > 150 ? n.desc.slice(0, 148) + '…' : n.desc)}</div>` : '');
+    tip.style.display = 'block';
+    tip.style.left = Math.max(8, Math.min(x + 14, window.innerWidth - tip.offsetWidth - 8)) + 'px';
+    tip.style.top = Math.min(y + 14, window.innerHeight - tip.offsetHeight - 8) + 'px';
+    canvas.style.cursor = 'pointer';
+  }
+  canvas.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || canvas.classList.contains('dragging')) return;
+    const n = nodeAt(e.offsetX, e.offsetY, 6); if (n !== hover) { hover = n; draw(); } showTip(n, e.clientX, e.clientY);
+  });
+  canvas.addEventListener('pointerleave', () => { tip.style.display = 'none'; if (hover) { hover = null; draw(); } });
+  canvas.addEventListener('keydown', e => {
+    const s = d3.select(canvas), step = 70; let used = true;
+    if (e.key === 'ArrowLeft') zoom.translateBy(s, step / t.k, 0); else if (e.key === 'ArrowRight') zoom.translateBy(s, -step / t.k, 0);
+    else if (e.key === 'ArrowUp') zoom.translateBy(s, 0, step / t.k); else if (e.key === 'ArrowDown') zoom.translateBy(s, 0, -step / t.k);
+    else if (e.key === '+' || e.key === '=') zoom.scaleBy(s, 1.3); else if (e.key === '-') zoom.scaleBy(s, 1 / 1.3);
+    else if (e.key === '0' || e.key === 'f' || e.key === 'F') { fit(); e.preventDefault(); return; } else used = false;
+    if (used) { userMoved = true; e.preventDefault(); }
+  });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
-  // preview sheet: our own sites and the public Grafana dashboards load in a frame; Substack, GitHub and Reddit refuse framing, so they get a card
+  // ---- preview: our own sites and the public Grafana dashboards load in a frame; Substack, GitHub and Reddit refuse framing, so they get a card
   const FRAMEABLE = new Set(['machinebehavior.io', 'tychat.io', 'uncovertechtalent.com', 'grafana.scoetzee.de']);  // Grafana allows embedding
-  const SITE_NAME = {dashboard: 'Grafana', mb: 'machinebehavior.io', tychat: 'tychat.io', utt: 'uncovertechtalent.com', substack: 'Substack', github: 'GitHub', reddit: 'Reddit'};
-  const sheet = document.getElementById('sheet'), sBody = document.getElementById('s-body'), sLoad = document.getElementById('s-load'),
-    sCard = document.getElementById('s-card'), sOpen = document.getElementById('s-open');
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const sBody = $('s-body'), sLoad = $('s-load'), sCard = $('s-card');
   const isMapPage = id => { try { const u = new URL(id); return u.hostname === 'machinebehavior.io' && u.pathname === '/map/'; } catch { return false; } };
-  let frame = null, panelWasOpen = false;
-  // framed in another page: the top bar's links and search go to the top window, not into the frame
-  if (window.self !== window.top) document.querySelectorAll('.mb-bar a, .mb-bar form').forEach(x => { x.target = '_top'; });
+  let frame = null;
+  // framed in another page (the CKO seat on /inside/): the top bar's links and search go to the top window, not into the frame
+  const framed = window.self !== window.top;
+  if (framed) document.querySelectorAll('.mb-bar a, .mb-bar form').forEach(x => { x.target = '_top'; });
   function openSheet(n, fromHash) {
-    // framed in another page (the CKO seat on /inside/): open a page of this site in the top window, not a frame in a frame
-    if (window.self !== window.top && !fromHash && !isMapPage(n.id)) {
+    if (!n || !ready) return;
+    // framed in another page: open a page of this site in the top window, not a frame in a frame
+    if (framed && !fromHash && !isMapPage(n.id)) {
       if (new URL(n.id).hostname === location.hostname) window.open(n.id, '_top'); else window.open(n.id, '_blank', 'noopener');
       return;
     }
+    if (!selected) { savedView = t; savedMoved = userMoved; movedInSheet = false; panelWasOpen = !panel.classList.contains('min'); if (W <= 900) setPanel(false, true); }
     selected = n; hover = null; tip.style.display = 'none';
-    const host = new URL(n.id).hostname.replace(/^www\./, '');
-    document.getElementById('s-dot').style.background = COLOR[groupOf(n)];
-    document.getElementById('s-title').textContent = n.title;
-    document.getElementById('s-kind').textContent = `${kindLabel[groupOf(n)]} · ${neigh.get(n.id)?.size || 0} linked`;
-    sOpen.href = n.id;
+    const dot = $('s-dot'); dot.className = 'dot' + (n.cited ? ' ring' : ''); dot.style.background = n.cited ? 'transparent' : n.color; dot.style.borderColor = n.color;
+    $('s-title').textContent = n.title;
+    const nb = [...(neigh.get(n) || [])];
+    $('s-kind').textContent = `${LABEL[n.key] || n.kind} · ${nb.length} linked${n.date ? ' · ' + n.date : ''}`;
+    $('s-open').href = n.id;
+    const host = new URL(n.id).hostname.replace(/^www\./, ''), name = SITE_NAME[n.site] || host;
     if (frame) { frame.remove(); frame = null; }  // a fresh frame each time keeps the page history clean
     sCard.classList.remove('on'); sLoad.classList.remove('on');
     if (FRAMEABLE.has(host) && !isMapPage(n.id)) {
       sLoad.textContent = `loading ${host}`; sLoad.classList.add('on');
       frame = document.createElement('iframe');
       frame.title = n.title; frame.referrerPolicy = 'strict-origin-when-cross-origin';
-      frame.addEventListener('load', () => { sLoad.classList.remove('on'); frame && frame.classList.add('ready'); });
+      frame.addEventListener('load', () => { sLoad.classList.remove('on'); if (frame) frame.classList.add('ready'); });
       frame.src = n.id; sBody.appendChild(frame);
     } else {
-      const near = [...(neigh.get(n.id) || [])].map(id => byId.get(id)).filter(Boolean).sort((a, b) => b.deg - a.deg);
-      const why = isMapPage(n.id) ? 'This page.' : `${SITE_NAME[n.site] || host} does not allow its pages inside other sites, so here is the summary.`;
-      sCard.innerHTML = `<div class="eyebrow">${esc(why)}</div><h2>${esc(n.title)}</h2>` +
+      const copies = vlinks.filter(l => l.kind === 'same' && (l.source === n || l.target === n)).map(l => l.source === n ? l.target : l.source);
+      const near = nb.filter(m => !copies.includes(m)).sort((a, b) => b.deg - a.deg);
+      const item = m => `<li><button type="button" data-i="${m.i}">${dotHtml(m)}<span class="t">${esc(m.title)}</span></button></li>`;
+      const why = isMapPage(n.id) ? 'This page.' : `${name} does not allow its pages inside other sites, so here is the summary.`;
+      sCard.innerHTML = `<div class="eyebrow">${esc(name)}${n.date ? ' · ' + esc(n.date) : ''}</div><h2>${esc(n.title)}</h2>` +
         (n.desc ? `<p>${esc(n.desc)}</p>` : '') +
-        (isMapPage(n.id) ? '' : `<a class="s-cta" target="_blank" rel="noopener">Read on ${esc(SITE_NAME[n.site] || host)} ↗</a>`) +
-        (near.length ? `<div class="eyebrow">Linked in the map · ${near.length}</div><ul class="s-near">` +
-          near.map(m => `<li><button data-id="${esc(m.id)}"><span class="dot" style="background:${COLOR[groupOf(m)]}"></span><span class="t">${esc(m.title)}</span></button></li>`).join('') + '</ul>' : '');
+        (n.cited ? '<p class="flag">A repository of someone else, cited in the work. It is not part of the published work.</p>' : '') +
+        (isMapPage(n.id) ? '' : `<a class="s-cta" target="_blank" rel="noopener">Read on ${esc(name)} ↗</a>`) +
+        (copies.length ? `<div class="eyebrow">Also published at</div><ul class="s-near">${copies.map(item).join('')}</ul>` : '') +
+        (near.length ? `<div class="eyebrow">Linked in the map · ${near.length}</div><ul class="s-near">${near.map(item).join('')}</ul>` : '') +
+        `<p class="why">${esc(why)}</p>`;
       const cta = sCard.querySelector('.s-cta'); if (cta) cta.href = n.id;
+      paintDots(sCard);
       sCard.classList.add('on'); sCard.scrollTop = 0;
     }
     const wasOpen = sheet.classList.contains('open');
-    const panel = document.getElementById('panel');
-    if (!wasOpen) { panelWasOpen = !panel.classList.contains('min'); setPanel(false); }
     sheet.classList.add('open'); sheet.setAttribute('aria-hidden', 'false');
-    if (!wasOpen) document.getElementById('s-close').focus({preventScroll: true});
+    if (!wasOpen) $('s-close').focus({ preventScroll: true });
     history.replaceState(null, '', '#open=' + encodeURIComponent(n.id));
-    centreOn(n); draw();
+    const a = freeArea(), wasMoved = movedInSheet;
+    apply(d3.zoomIdentity.translate((a.left + a.right) / 2 - t.k * n.x, (a.top + a.bottom) / 2 - t.k * n.y).scale(t.k), ms(450));
+    movedInSheet = wasMoved; draw();
   }
+  // closing gives back the view the reader had before the preview, unless they moved the map while it was open
   function closeSheet() {
     if (!sheet.classList.contains('open')) return;
-    sheet.classList.remove('open'); sheet.setAttribute('aria-hidden', 'true');
-    selected = null; history.replaceState(null, '', location.pathname + location.search);
-    if (panelWasOpen) setPanel(true);
+    sheet.classList.remove('open'); sheet.setAttribute('aria-hidden', 'true'); selected = null;
+    history.replaceState(null, '', location.pathname + location.search);
     setTimeout(() => { if (!sheet.classList.contains('open') && frame) { frame.remove(); frame = null; } }, 450);
+    if (panelWasOpen && W <= 900) setPanel(true, true);
+    if (!movedInSheet && savedView) { apply(savedView, ms(450)); userMoved = savedMoved; }
+    savedView = null;
+    const back = opener && document.contains(opener) && opener.offsetParent !== null ? opener : canvas; back.focus({ preventScroll: true });
     draw();
   }
-  // pan so the chosen node sits in the middle of the strip of graph left above the sheet
-  function centreOn(n) {
-    if (n.x == null) return;
-    const sheetH = sheet.getBoundingClientRect().height || H * 0.74;
-    const left = W > 900 ? 340 : 0;
-    const sx = left + (W - left) / 2, sy = Math.max(60, (H - sheetH) / 2);
-    d3.select(canvas).transition().duration(600).call(zoom.transform, d3.zoomIdentity.translate(sx - t.k * n.x, sy - t.k * n.y).scale(t.k));
-  }
-  sCard.addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b && byId.get(b.dataset.id)) openSheet(byId.get(b.dataset.id)); });
-  document.getElementById('s-close').onclick = closeSheet;
-  window.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+  $('s-close').addEventListener('click', closeSheet);
+  sCard.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) openSheet(nodes[+b.dataset.i]); });
   // pull the bar down to close
-  const bar = document.getElementById('s-bar'); let pull = null;
-  bar.addEventListener('pointerdown', e => { if (e.target.closest('a,button')) return; pull = {y: e.clientY, id: e.pointerId}; bar.setPointerCapture(e.pointerId); sheet.classList.add('drag'); });
+  const bar = $('s-bar'); let pull = null;
+  bar.addEventListener('pointerdown', e => { if (e.target.closest('a,button')) return; pull = { y: e.clientY, id: e.pointerId }; bar.setPointerCapture(e.pointerId); sheet.classList.add('drag'); });
   bar.addEventListener('pointermove', e => { if (!pull) return; const dy = Math.max(0, e.clientY - pull.y); sheet.style.transform = `translate(-50%, ${dy}px)`; });
   const endPull = e => { if (!pull) return; const dy = e.clientY - pull.y; pull = null; sheet.classList.remove('drag'); sheet.style.transform = ''; if (dy > 90) closeSheet(); };
   bar.addEventListener('pointerup', endPull); bar.addEventListener('pointercancel', endPull);
-  window.addEventListener('hashchange', () => openFromHash());
   function openFromHash() {
     const m = location.hash.match(/^#open=(.+)$/); if (!m) return closeSheet();
-    const n = byId.get(decodeURIComponent(m[1])); if (n && n !== selected) openSheet(n, true);
+    let id; try { id = decodeURIComponent(m[1]); } catch { return say('That address is not on the map.'); }
+    const n = byId.get(id); if (!n || !vis.includes(n)) return say('That address is not on the map.');
+    if (n !== selected) { opener = canvas; openSheet(n, true); }
   }
-  window.addEventListener('resize', () => { resize(); draw(); });
-  if (window.innerWidth < 600) setPanel(false);
-  restart();
-});
+  window.addEventListener('hashchange', openFromHash);
+
+  // ---- panel
+  function setPanel(open, quiet) {
+    panel.classList.toggle('min', !open); document.body.classList.toggle('panel-open', open);
+    const b = $('collapse'); b.textContent = open ? '–' : '+'; b.setAttribute('aria-expanded', String(open)); b.setAttribute('aria-label', open ? 'Collapse panel' : 'Open panel');
+    if (!quiet && !userMoved) fit();
+  }
+  $('collapse').addEventListener('click', () => setPanel(panel.classList.contains('min')));
+  $('nav').addEventListener('change', e => { showNav = e.target.checked; recompute(); relayout(); });
+  $('fit').addEventListener('click', () => fit());
+  $('q').addEventListener('input', e => { query = e.target.value.trim().toLowerCase(); applyQuery(); draw(); });
+
+  let rt = 0;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { resize(); if (!userMoved) fit(false); else draw(); }, 120); });
+  if (document.fonts) document.fonts.ready.then(() => draw());   // the titles on the canvas use the site's font once it has loaded
+  resize();
+  if (window.innerWidth <= 900) setPanel(false, true);     // below 900 px the panel starts closed, so that it does not cover the map
+  recompute();
+  boot();
+
+  // read-only hook for browser tests
+  window.__map = { state: () => ({ ready, showNav, query, k: t.k, x: t.x, y: t.y, userMoved, selected: selected && selected.id, vis: vis.length, links: vlinks.length }),
+    points: () => { const cr = canvas.getBoundingClientRect(); return vis.map(n => { const [x, y] = t.apply([n.x, n.y]); return [x + cr.left, y + cr.top, n.r * t.k, n.i]; }); } };
+})();
 </script>
 </body>
 </html>

@@ -5,7 +5,9 @@ Body links and navigation links are kept apart (kind 'body' vs 'nav'); a docs or
 Service pages (/inside/services/<id>/) are kind 'service'; public Grafana dashboards they link become 'dashboard' nodes.
 Topic hubs (/topics/ and /topics/<key>/, scripts/build_hubs.py) are kind 'topic'; their listings are body links.
 The site's own frame (top bar, demo strip, page note, footer) is navigation, never content. On the three sites only
-addresses ending in '/' or '.html' are pages, and old machinebehavior.io addresses map to their new ones (site/redirects.yml)."""
+addresses ending in '/' or '.html' are pages, and old machinebehavior.io addresses map to their new ones (site/redirects.yml).
+A GitHub repository of an account that is not the owner's is marked 'cited'. A later copy of a piece on another host (the same
+title on a page, doc or Substack post) names the first copy in 'same_as'."""
 import json, os, re, sys, urllib.request, html, datetime
 from urllib.parse import urljoin, urlparse
 
@@ -15,6 +17,10 @@ import mini_yaml  # noqa: E402
 
 SITES = {'machinebehavior.io': 'mb', 'tychat.io': 'tychat', 'uncovertechtalent.com': 'utt'}
 SUBSTACK = 'coetzeestefan.substack.com'
+# the owner's GitHub accounts; a repository of any other account is cited work, not published work ('cited' on its node)
+OWN_GITHUB = {'uncovertechtalent', 'uncovertechtalent-git'}
+# copies of one piece: the first copy is on the host ranked first here (the site the piece is written for, then the cross-posts)
+COPY_RANK = {'mb': 0, 'utt': 1, 'tychat': 2, 'substack': 3}
 GRAFANA = 'grafana.scoetzee.de'  # public dashboards only: /public-dashboards/<token>
 UA = {'User-Agent': 'Mozilla/5.0 (site-map crawler; uncovertechtalent)'}
 # old machinebehavior.io address -> new one, from the file that feeds the redirect stubs and the edge 301s (ADR-0038)
@@ -308,6 +314,29 @@ for u in [u for u, n in nodes.items() if n['kind'] == 'tag' and u not in has_bod
     del nodes[u]
 edges = {(a, b): k for (a, b), k in edges.items() if a in nodes and b in nodes}
 
+# repositories of other people are cited work: the map draws them apart from the owner's own repositories
+for n in nodes.values():
+    if n['kind'] == 'github' and urlparse(n['id']).path.strip('/').split('/')[0].lower() not in OWN_GITHUB:
+        n['cited'] = True
+
+# copies of one piece on two or more hosts: the same title, three words or more, on pages, docs and Substack posts.
+# Each later copy names the first copy in same_as. Conservative: a group where one host holds the title twice is left out,
+# and so is a group whose first copy, by COPY_RANK, carries a later date than a copy.
+def copy_title(n):
+    t = ' '.join((n.get('title') or '').lower().split())
+    return t if len(t.split()) >= 3 else None
+copy_groups = {}
+for n in nodes.values():
+    if n['kind'] in ('page', 'doc', 'substack') and copy_title(n):
+        copy_groups.setdefault(copy_title(n), []).append(n)
+for group in copy_groups.values():
+    hosts = [urlparse(n['id']).netloc for n in group]
+    if len(set(hosts)) < 2 or len(set(hosts)) != len(hosts): continue
+    group.sort(key=lambda n: (COPY_RANK.get(n['site'], 9), n['id']))
+    first = group[0]
+    if any(first.get('date') and n.get('date') and n['date'] < first['date'] for n in group[1:]): continue
+    for n in group[1:]: n['same_as'] = first['id']
+
 out = {
     'generated': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
     'nodes': list(nodes.values()),
@@ -317,4 +346,5 @@ os.makedirs(os.path.dirname(OUT) or '.', exist_ok=True)
 json.dump(out, open(OUT, 'w'), indent=1)
 from collections import Counter
 print('nodes', len(out['nodes']), Counter(n['kind'] for n in out['nodes']))
+print('cited', sum(1 for n in out['nodes'] if n.get('cited')), 'same_as', sum(1 for n in out['nodes'] if n.get('same_as')))
 print('links', len(out['links']), Counter(l['kind'] for l in out['links']))

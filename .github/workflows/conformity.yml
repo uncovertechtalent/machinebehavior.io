@@ -203,6 +203,14 @@ jobs:
           if printf '%s\n' "$HEAD_MESSAGE" | tr -d '\r' | sed 's/[[:space:]]*$//' | grep -qxF '[map-rollback-intended]' || [ "$ROLLBACK_INPUT" = "true" ]; then intended="--intended"; fi
           python3 scripts/map_guard.py check map/graph.json "$RUNNER_TEMP/graph.live.json" $intended
 
+      - name: Lay out the map (artifact only, never committed)
+        # x and y for every node of the picked graph, with the force settings of the map page, so /map/ draws its first
+        # picture at once. It runs after the guard and changes no node or link. The runner's own Node runs it, as in the
+        # Script tests job; d3 comes from vendor/. A failed run writes nothing, and the page then computes the layout itself.
+        continue-on-error: true
+        timeout-minutes: 1
+        run: node scripts/layout_map.cjs map/graph.json
+
       - name: Rebuild the search index from the refreshed map (artifact only, never committed)
         # /inside/search.json merges the docs, the services and map/graph.json; rebuilt here so search matches the deployed map.
         continue-on-error: true
@@ -534,7 +542,9 @@ jobs:
     # Tests of the site's scripts (#85, #90, #99, ADR-0031): scripts/test_indexnow.py checks which URLs the indexnow job submits;
     # scripts/test_map_guard.py checks that a deploy never rolls the map back (the crawl, committed and live graphs);
     # scripts/test_crawl_map.py runs the map crawler over a fake site (urlopen replaced, no network): frame links are no content
-    # links, content links stay, files are no nodes, an old address counts for its new page (site/redirects.yml);
+    # links, content links stay, files are no nodes, an old address counts for its new page (site/redirects.yml), other
+    # people's repositories are cited, and a later copy of a piece names its first copy in same_as;
+    # scripts/test_layout_map.mjs runs the map layout (node --test): x and y on every node, nothing else changed, the same output each run;
     # scripts/test_build_masthead.py checks the seats.json contract, the masthead page blocks, and --check (#99);
     # scripts/test_build_inside_seats.py checks the seat cards and dashboards of the Inside landing page and --check (ADR-0034, ADR-0036);
     # scripts/test_build_ledger.py and scripts/test_build_pipeline.py check the house ledger and publishing pipeline contracts and blocks (ADR-0050);
@@ -575,8 +585,11 @@ jobs:
       - name: Map guard tests (the deploy never rolls the map back)
         run: python3 scripts/test_map_guard.py
 
-      - name: Map crawler tests (frame links, file nodes, old addresses)
+      - name: Map crawler tests (frame links, file nodes, old addresses, cited repositories, copies)
         run: python3 scripts/test_crawl_map.py
+
+      - name: Map layout tests
+        run: node --test scripts/test_layout_map.mjs
 
       - name: Vault import refuses without VAULT_PRIVATE_USER
         run: python3 scripts/test_import_redaction.py
