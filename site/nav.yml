@@ -277,6 +277,9 @@ sections:
               - title: Check a CTO Powersuit release in two commands
                 url: /research/articles/check-a-powersuit-release/
                 published: 2026-12-18
+              - title: "Find your allow_negative: FTX, Binance, and the work of 2027"
+                url: /research/articles/find-your-allow-negative/
+                published: 2026-12-25
       - group: Red team
         include: red-team  # the red-team section's overview and pages; its pages show this sidebar
       - group: Registers
