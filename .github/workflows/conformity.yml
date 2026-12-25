@@ -533,6 +533,8 @@ jobs:
     name: Script tests
     # Tests of the site's scripts (#85, #90, #99, ADR-0031): scripts/test_indexnow.py checks which URLs the indexnow job submits;
     # scripts/test_map_guard.py checks that a deploy never rolls the map back (the crawl, committed and live graphs);
+    # scripts/test_crawl_map.py runs the map crawler over a fake site (urlopen replaced, no network): frame links are no content
+    # links, content links stay, files are no nodes, an old address counts for its new page (site/redirects.yml);
     # scripts/test_build_masthead.py checks the seats.json contract, the masthead page blocks, and --check (#99);
     # scripts/test_build_inside_seats.py checks the seat cards and dashboards of the Inside landing page and --check (ADR-0034, ADR-0036);
     # scripts/test_build_ledger.py and scripts/test_build_pipeline.py check the house ledger and publishing pipeline contracts and blocks (ADR-0050);
@@ -572,6 +574,9 @@ jobs:
 
       - name: Map guard tests (the deploy never rolls the map back)
         run: python3 scripts/test_map_guard.py
+
+      - name: Map crawler tests (frame links, file nodes, old addresses)
+        run: python3 scripts/test_crawl_map.py
 
       - name: Vault import refuses without VAULT_PRIVATE_USER
         run: python3 scripts/test_import_redaction.py
