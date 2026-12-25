@@ -28,7 +28,7 @@ topics:
   - key: conformity-and-law
     title: Conformity and law
     about: Continuous conformity for deployed AI systems, the gate that checks this site on every push, and the standards and regulations the requirements map to, from the EU AI Act to ISO 42001.
-    pages: [/conformity/standard/, /conformity/standard/why-test-the-running-system/, /conformity/standard/the-six-month-problem/, /conformity/self-assessment/, /conformity/, /research/evidence/, /research/case-files/case-12-licence-rule-mid-task/, /inside/services/conformity-gate/, /research/articles/mckinsey-ai-os-needs-to-hold/, /research/articles/who-should-your-next-caio-be/, /research/articles/six-business-worries-one-gate-run/, /research/articles/big-four-ai-citations-who-checked/, /research/articles/ai-act-for-engineering-orgs/, /research/articles/ai-generated-nuclei-templates-clean-targets/, /research/articles/cto-powersuit-0-9-0/, /research/articles/check-a-powersuit-release/, /research/articles/find-your-allow-negative/]
+    pages: [/conformity/standard/, /conformity/standard/why-test-the-running-system/, /conformity/standard/the-six-month-problem/, /conformity/self-assessment/, /conformity/, /research/evidence/, /research/case-files/case-12-licence-rule-mid-task/, /inside/services/conformity-gate/, /research/articles/mckinsey-ai-os-needs-to-hold/, /research/articles/who-should-your-next-caio-be/, /research/articles/six-business-worries-one-gate-run/, /research/articles/big-four-ai-citations-who-checked/, /research/articles/ai-act-for-engineering-orgs/, /research/articles/ai-generated-nuclei-templates-clean-targets/, /research/articles/cto-powersuit-0-9-0/, /research/articles/check-a-powersuit-release/, /research/articles/find-your-allow-negative/, /research/articles/close-your-allow-negative/]
     docs_labels: [conformity, gate, self-assessment]
     docs_spaces: [std]
     post_words: [conformity, regulation]
@@ -66,7 +66,7 @@ topics:
   - key: agents-and-harness
     title: Agents and harness
     about: Language models at work inside a harness of instruction files, hooks, memory and a knowledge vault, and what the harness holds where an instruction alone fails.
-    pages: [/man/, /research/case-files/case-12-licence-rule-mid-task/, /research/case-files/running-conjobs-for-ai/, /research/slips/, /inside/services/agent-sessions/, /inside/services/local-llm/, /research/articles/mckinsey-ai-os-needs-to-hold/, /research/articles/local-model-context-window-setup/, /research/articles/logistics-of-state-nato-sustainment-doctrine/, /research/articles/harness-ran-the-experiment/, /research/articles/find-your-allow-negative/]
+    pages: [/man/, /research/case-files/case-12-licence-rule-mid-task/, /research/case-files/running-conjobs-for-ai/, /research/slips/, /inside/services/agent-sessions/, /inside/services/local-llm/, /research/articles/mckinsey-ai-os-needs-to-hold/, /research/articles/local-model-context-window-setup/, /research/articles/logistics-of-state-nato-sustainment-doctrine/, /research/articles/harness-ran-the-experiment/, /research/articles/find-your-allow-negative/, /research/articles/close-your-allow-negative/]
     docs_labels: [ai-agents, claude-code, llm, graph-rag, rag, retrieval, ai-era-ops]
     map_tags: [AI Agents, Claude Code, Claude, Context Engineering, Knowledge Graph, Knowledge Infrastructure, Local LLM, TYChat]
     post_words: [agent, golem, trap, codec, claudish, compaction, knowledge infrastructure, llm user]

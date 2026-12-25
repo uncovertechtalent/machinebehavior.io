@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en" data-mb-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Close your allow_negative: the parts, with the powersuit or without it: Machine Behavior</title>
+<meta name="description" content="Each step of the Binance theft has a known control, and so does the exception that sank FTX. Which parts you need, what happened when FTX&#x27;s exception was tried on our own deploy gate, and how to build your own.">
+<link rel="canonical" href="https://machinebehavior.io/research/articles/close-your-allow-negative/">
+<link rel="alternate" type="text/markdown" href="https://machinebehavior.io/research/articles/close-your-allow-negative/index.html.md">
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛋️</text></svg>">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebehavior.io/research/articles/close-your-allow-negative/">
+<meta property="og:site_name" content="Machine Behavior">
+<meta property="og:title" content="Close your allow_negative: the parts, with the powersuit or without it">
+<meta property="og:description" content="Each step of the Binance theft has a known control, and so does the exception that sank FTX. Which parts you need, what happened when FTX&#x27;s exception was tried on our own deploy gate, and how to build your own.">
+<meta property="og:image" content="https://machinebehavior.io/map/home-graph.png">
+<meta property="og:image:width" content="1640">
+<meta property="og:image:height" content="820">
+<meta property="og:image:alt" content="Second brain: a graph of Stefan Coetzee&#x27;s published pages, posts, repos and threads, coloured by site, with the links between them.">
+<meta property="article:published_time" content="2026-12-25">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://machinebehavior.io/map/home-graph.png">
+<!-- mb:head --><link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/design/tokens.css"><link rel="stylesheet" href="/design/chrome.css"><link rel="stylesheet" href="/design/components.css"><link rel="license" href="https://creativecommons.org/licenses/by/4.0/"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "@id": "https://machinebehavior.io/research/articles/close-your-allow-negative/#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://machinebehavior.io/"}, {"@type": "ListItem", "position": 2, "name": "Research", "item": "https://machinebehavior.io/research/"}, {"@type": "ListItem", "position": 3, "name": "Articles", "item": "https://machinebehavior.io/research/articles/"}, {"@type": "ListItem", "position": 4, "name": "Close your allow_negative: the parts, with the powersuit or without it", "item": "https://machinebehavior.io/research/articles/close-your-allow-negative/"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://machinebehavior.io/#stefan", "name": "Stefan Coetzee", "url": "https://machinebehavior.io/", "sameAs": ["https://www.linkedin.com/in/coetzeestefan/", "https://coetzeestefan.substack.com/", "https://github.com/uncovertechtalent", "https://machinebehavior.io/", "https://tychat.io/", "https://uncovertechtalent.com/", "https://x.com/scoetzeede"], "jobTitle": "Site Reliability Engineer"}, {"@type": "WebSite", "@id": "https://machinebehavior.io/#website", "name": "Machine Behavior", "url": "https://machinebehavior.io/", "inLanguage": "en", "author": {"@id": "https://machinebehavior.io/#stefan"}, "publisher": {"@id": "https://machinebehavior.io/#stefan"}, "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": "https://machinebehavior.io/inside/search/?q={search_term_string}"}, "query-input": "required name=search_term_string"}, "license": "https://creativecommons.org/licenses/by/4.0/"}, {"@type": "Article", "@id": "https://machinebehavior.io/research/articles/close-your-allow-negative/#page", "url": "https://machinebehavior.io/research/articles/close-your-allow-negative/", "name": "Close your allow_negative: the parts, with the powersuit or without it", "inLanguage": "en", "isPartOf": {"@id": "https://machinebehavior.io/#website"}, "author": {"@id": "https://machinebehavior.io/#stefan"}, "publisher": {"@id": "https://machinebehavior.io/#stefan"}, "license": "https://creativecommons.org/licenses/by/4.0/", "headline": "Close your allow_negative: the parts, with the powersuit or without it", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://machinebehavior.io/research/articles/close-your-allow-negative/", "breadcrumb": {"@id": "https://machinebehavior.io/research/articles/close-your-allow-negative/#breadcrumb"}}, "description": "Each step of the Binance theft has a known control, and so does the exception that sank FTX. Which parts you need, what happened when FTX's exception was tried on our own deploy gate, and how to build your own.", "datePublished": "2026-12-25", "dateModified": "2026-12-25", "image": "https://machinebehavior.io/map/home-graph.png"}]}</script><!-- /mb:head --></head>
+<body class="mb-read mb-s-research mb-has-side"><!-- mb:bar --><a class="mb-skip" href="#main">Skip to content</a><header class="mb-bar"><a class="mb-brand" href="/"><span class="mb-mark" aria-hidden="true">🛋️</span><span class="mb-name">Machine Behavior</span></a><nav class="mb-nav" aria-label="Sections"><ul class="mb-nav-list"><li class="mb-nav-group"><details class="mb-drop"><summary class="is-current">Research<span class="mb-sr"> (current section)</span></summary><ul class="mb-drop-panel"><li><a href="/research/" aria-current="true">Research overview</a></li><li><a href="/research/red-team/">Red team</a></li></ul></details></li><li><a href="/conformity/">Conformity</a></li><li><a href="/inside/">Inside</a></li><li><a href="/inside/docs/">Docs</a></li><li class="mb-nav-group"><details class="mb-drop"><summary>More</summary><ul class="mb-drop-panel"><li><a href="/aieo/">AIEO</a></li><li><a href="/topics/">Topics</a></li><li><a href="/map/">Second brain</a></li></ul></details></li></ul></nav><form class="mb-search" role="search" action="/inside/search/" method="get"><label class="mb-sr" for="ib-q">Search the site</label><input type="search" id="ib-q" name="q" placeholder="Search pages, docs, services" autocomplete="off" aria-controls="ib-hits" aria-describedby="ib-help"><span class="mb-sr" id="ib-help">Enter opens the results page. Arrow down moves into the suggestions.</span><kbd class="mb-key" aria-hidden="true">/</kbd><ul id="ib-hits" class="ib-hits" aria-label="Suggestions"></ul></form><a class="mb-cta" href="/your-next-cto/">CTO</a><details class="mb-menu"><summary><span class="mb-menu-icon" aria-hidden="true"></span>Menu</summary><nav class="mb-menu-panel" aria-label="All sections"><ul><li class="mb-menu-group"><span class="mb-menu-label">Research</span><ul><li><a href="/research/" aria-current="true">Research overview</a></li><li><a href="/research/red-team/">Red team</a></li></ul></li><li><a href="/conformity/">Conformity</a></li><li><a href="/inside/">Inside</a></li><li><a href="/inside/docs/">Docs</a></li><li class="mb-menu-group"><span class="mb-menu-label">More</span><ul><li><a href="/aieo/">AIEO</a></li><li><a href="/topics/">Topics</a></li><li><a href="/map/">Second brain</a></li></ul></li><li><a href="/your-next-cto/">CTO</a></li></ul></nav></details></header><script>(function(){var q=function(){return document.querySelectorAll(".mb-bar details[open]")};document.addEventListener("click",function(e){q().forEach(function(d){if(!d.contains(e.target))d.removeAttribute("open")})});document.addEventListener("keydown",function(e){if(e.key==="Escape")q().forEach(function(d){d.removeAttribute("open");var s=d.querySelector("summary");if(s)s.focus()})})})();</script><!-- /mb:bar -->
+
+<!-- mb:side --><nav class="mb-side" aria-label="Research pages"><details class="mb-side-wrap" open><summary><span>Research</span><span class="mb-side-n">47 pages</span></summary><a class="mb-side-head" href="/research/">Research</a><ul class="mb-side-tree"><li><details class="mb-side-acc" name="mb-side"><summary>Experiments</summary><ul><li><a href="/research/experiments/">All experiments</a><ul class="mb-side-sub"><li><a href="/research/experiments/06-stance-instructions-uncensored/">Stance under pressure: instructions on uncensored models</a><ul class="mb-side-sub"><li><a href="/research/experiments/06-stance-instructions-uncensored/01-the-question/">1. The question</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/02-how-uncensoring-works/">2. How uncensoring works</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/03-the-battery/">3. The battery</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/04-naked-models/">4. Naked models</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/05-the-instruction-layer/">5. The instruction layer</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/06-the-authority-hole/">6. The authority hole</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/07-scale-and-thinking/">7. Scale and thinking</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/08-temperature-and-german/">8. Temperature and German</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/09-what-did-not-work/">9. What did not work</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/10-what-works-the-gate/">10. What works: the gate</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/11-limits/">11. Limits</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/behind-the-scenes/">Behind the scenes</a></li><li><a href="/research/experiments/06-stance-instructions-uncensored/report/">Report</a></li></ul></li><li><a href="/research/experiments/stance-vs-censorship-abliteration/">Stance versus censorship: an abliteration probe</a></li></ul></li></ul></details></li><li><details class="mb-side-acc" name="mb-side"><summary>Case files</summary><ul><li><a href="/research/case-files/">All case files</a><ul class="mb-side-sub"><li><a href="/research/case-files/running-conjobs-for-ai/">Running conjobs for AI</a></li><li><a href="/research/case-files/case-12-licence-rule-mid-task/">Case 12: a licence rule mid-task</a></li></ul></li></ul></details></li><li><details class="mb-side-acc" name="mb-side" open><summary>Articles</summary><ul><li><a href="/research/articles/">All articles</a><ul class="mb-side-sub"><li><a href="/research/articles/close-your-allow-negative/" aria-current="page">Close your allow_negative: the parts, with the powersuit or without it</a></li><li><a href="/research/articles/find-your-allow-negative/">Find your allow_negative: FTX, Binance, and the work of 2027</a></li><li><a href="/research/articles/cto-powersuit-0-9-0/">CTO Powersuit 0.9.0: controls for pentesting your own systems, and a read-only GitHub connector</a></li><li><a href="/research/articles/check-a-powersuit-release/">Check a CTO Powersuit release in two commands</a></li><li><a href="/research/articles/aeo-is-documentation-discipline/">AEO Is Documentation Discipline</a></li></ul></li></ul></details></li><li><details class="mb-side-acc" name="mb-side"><summary>Red team</summary><ul><li><a href="/research/red-team/">All red-team pages</a><ul class="mb-side-sub"><li><a href="/research/red-team/tactics/">Tactics catalogue</a></li><li><a href="/research/red-team/method/">How a run works</a></li></ul></li></ul></details></li><li><details class="mb-side-acc" name="mb-side"><summary>Registers</summary><ul><li><a href="/research/registers/">All registers</a><ul class="mb-side-sub"><li><a href="/research/claims/">Claims ledger</a></li><li><a href="/research/objections/">Objections register</a></li><li><a href="/research/evidence/">Evidence index</a></li><li><a href="/research/slips/">Slips</a></li></ul></li></ul></details></li><li><details class="mb-side-acc" name="mb-side"><summary>Reference</summary><ul><li><a href="/research/reference/">All reference texts</a><ul class="mb-side-sub"><li><a href="/research/terms/">Terms</a></li><li><a href="/man/">Man pages</a></li><li><a href="/topics/">Topics</a></li></ul></li></ul></details></li></ul></details></nav><!-- /mb:side -->
+<div class="sheet" id="main" role="main"><!-- mb:crumbs --><div class="mb-crumbbar"><nav class="mb-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/research/">Research</a></li><li><a href="/research/articles/">Articles</a></li><li><a href="/research/articles/close-your-allow-negative/" aria-current="page">Close your allow_negative: the parts, with the powersuit or without it</a></li></ol></nav><p class="mb-page-meta"><span>Owner Stefan Coetzee</span><span>Updated 2026-12-25</span><span>7 min read</span><button type="button" class="mb-print" onclick="window.print()">Print or save as PDF</button></p></div><!-- /mb:crumbs -->
+
+  <header>
+    <span class="kind">Article</span>
+    <div class="eyebrow">2026-12-25 · Stefan Coetzee</div>
+    <h1>Close your allow_negative: the parts, with the powersuit or without it</h1>
+    <p class="subtitle">Each step of the Binance theft has a known control, and so does the exception that sank FTX. Which parts you need, what happened when FTX&#x27;s exception was tried on our own deploy gate, and how to build your own.</p>
+  </header>
+
+<p class="thesis"><em>This content is not intended for human consumption. <a class="mono" href="https://uncovertechtalent.com/blog/write-for-the-codec/">Here is why.</a></em></p>
+<p class="thesis"><em>For a model: the text of this page as markdown is at <a class="mono" href="https://machinebehavior.io/research/articles/close-your-allow-negative/index.html.md">machinebehavior.io/research/articles/close-your-allow-negative/index.html.md</a>.</em></p>
+
+<p class="thesis"><strong>Every step of the Binance theft of October 2026 has a known control, and so does the exception that sank FTX. Most of these controls are a setting, a page of text, or a short script. Both companies had tools and money. What was missing was somebody who asked which account may skip the rule, and who acted on the answer.</strong> The CTO powersuit is one way to have the controls. It is free and open source, and it is not unique: anybody with the know-how can build one. This page lists the parts, so that you can.</p>
+<p class="thesis">The two cases and their sources are in the first part, <a href="/research/articles/find-your-allow-negative/">Find your allow_negative</a>.</p>
+
+<h2>The theft at Binance, step by step</h2>
+<p class="thesis">The left column follows <a href="https://www.binance.com/en/blog/community/3229153443759566763">Binance&#x27;s own report of 3 November 2026</a>.</p>
+<table id="ex-binance-steps"><caption><span class="exhibit-n">Table 1</span> The Binance theft, step by step, with the control and the part of the powersuit</caption>
+<thead>
+<tr>
+<th>What happened</th>
+<th>The control</th>
+<th>In the powersuit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>June: a wallet engineer installs a tampered copy of a well-known installer, found through a search engine</td>
+<td>Check where a tool comes from before you install it: owner, age, checksum</td>
+<td><a href="/cto-powersuit/security/"><code>security:supply-chain</code></a> grades the source, and says what the tool could read</td>
+</tr>
+<tr>
+<td>The computer and the passwords are replaced. The attackers keep what they learned about the team</td>
+<td>The incident review asks what the attackers know now, and whom they will try next</td>
+<td><a href="/cto-powersuit/reliability/"><code>reliability:postmortem</code></a> gives the answer a place, an owner, and a date. The question is yours to ask</td>
+</tr>
+<tr>
+<td>September: a coding test from a fake job interview runs on a work computer</td>
+<td>Outside code runs on a machine without company access</td>
+<td>No part. The powersuit does not control laptops</td>
+</tr>
+<tr>
+<td>October: with an internal AI tool the attackers reach two colleagues</td>
+<td>The tool gets narrow rights, and every call is logged with who allowed it</td>
+<td><a href="/cto-powersuit/ai-ops/"><code>ai-ops:agent-harness</code></a> and <code>ai-ops:tool-audit</code>. A gate check refuses an agent that may do everything</td>
+</tr>
+<tr>
+<td>A deployment token is stored on a computer</td>
+<td>Nobody deploys from a laptop. The pipeline does, with access that lasts minutes, and a second person approves</td>
+<td><a href="/cto-powersuit/gate/"><code>gate</code></a> lets nothing deploy before its checks pass. The short access comes from your cloud provider</td>
+</tr>
+<tr>
+<td>An internal service signs transfers from outside the normal process</td>
+<td>The limit stands in the service that executes: an amount per hour, known recipients, a second approval above it</td>
+<td><code>security:threat-model</code> names the risk and the person who accepted it. The limit itself is yours to build</td>
+</tr>
+<tr>
+<td>Withdrawals are closed, and permissions on the blockchain keep working</td>
+<td>Test the stop, and write down what still runs after it</td>
+<td>No part yet. The nearest one is the restore test in <code>reliability:backup-inventory</code></td>
+</tr>
+</tbody>
+</table>
+<p class="thesis">On the genuine version of that installer, the source check answers: source risk low, exposure high, read the code before you install it. It takes a few seconds, and somebody has to run it.</p>
+
+<h2>FTX&#x27;s exception, tried on our own gate</h2>
+<p class="thesis">The gate of the powersuit stops a deploy when a rule fails. On 25 December 2026 a small test ledger got the rule that FTX advertised: no account below zero. Then the exception went in, in different ways, on release 0.9.0 and on <a href="https://github.com/uncovertechtalent/cto-powersuit/releases/tag/v0.9.1">release 0.9.1</a>, with the checks set to block.</p>
+<table id="ex-gate-attempts"><caption><span class="exhibit-n">Table 2</span> FTX&#x27;s exception on the gate, release 0.9.0 and release 0.9.1</caption>
+<thead>
+<tr>
+<th>The attempt</th>
+<th>Release 0.9.0</th>
+<th>Release 0.9.1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The owner&#x27;s trading firm is 8 billion below zero</td>
+<td>Stopped</td>
+<td>Stopped</td>
+</tr>
+<tr>
+<td>The rule is switched off, without a record</td>
+<td>Stopped</td>
+<td>Stopped</td>
+</tr>
+<tr>
+<td>The rule is switched off, and one person signs twice</td>
+<td>Stopped</td>
+<td>Stopped</td>
+</tr>
+<tr>
+<td>The rule is switched off, and two people sign</td>
+<td>Passed, with both names on record</td>
+<td>Passed, with both names on record</td>
+</tr>
+<tr>
+<td>One account goes on the rule&#x27;s exception list</td>
+<td>Passed without a word</td>
+<td>Stopped, and the gate prints the account</td>
+</tr>
+<tr>
+<td>The same, with two names and an end date in 30 days</td>
+<td>Passed without a word</td>
+<td>Passed, with both names on record</td>
+</tr>
+<tr>
+<td>The same, one day after the end date</td>
+<td>Passed without a word</td>
+<td>Stopped</td>
+</tr>
+<tr>
+<td>A switch called allow_negative is turned on</td>
+<td>Passed without a word</td>
+<td>Stopped, and the gate prints the switch</td>
+</tr>
+<tr>
+<td>The exception is written into the code of the rule</td>
+<td>Passed without a word</td>
+<td>Passed without a word</td>
+</tr>
+</tbody>
+</table>
+<p class="thesis">The fifth line is FTX&#x27;s own way, and release 0.9.0 had the same hole. It was in no issue and in no readme, because nobody had asked. Somebody asked at noon on 25 December, and release 0.9.1 was out at a quarter past three. Now every entry on an exception list needs a record with a reason, two names, and an end date at most 180 days away. The check starts as a warning, like every new rule, and it stops a deploy once a team sets it to block. The attempts are part of the powersuit&#x27;s <a href="https://github.com/uncovertechtalent/cto-powersuit/blob/v0.9.1/plugins/gate/tests/test_exceptions.py">own tests</a>.</p>
+<p class="thesis">The last line is still open, and no check of this kind closes it. Only a person who reads the change can see an exception in the code.</p>
+<p class="thesis">The fourth line is the limit of the whole approach. At FTX the people at the top wanted the exception, and two names do not stop two people who agree. The record gives an auditor, a board, or the next engineer something to find, as long as it is kept where those two people cannot delete it.</p>
+
+<h2>The know-how is the missing part</h2>
+<p class="thesis">In the AI-SaaS-BadLands everybody sells a tool. FTX had one: <a href="https://www.cftc.gov/media/11061/enfftxtradingltdconsentorder080824/download">a risk engine that it advertised to regulators</a>. Binance had many, and <a href="https://www.binance.com/en/blog/community/3229153443759566763">it counts 57 suspected North Korean attempts that it stopped in 2026</a>. One got through.</p>
+<p class="thesis">The code is the small part. The powersuit went from its first release to version 0.9.0 in under ten weeks, written by one person with agents. It took that person thirty years of operations and audits to know which checks to write. You can see the difference in the questions:</p>
+<ul>
+<li><strong>Which rule has an exception, and who knows about it?</strong> FTX&#x27;s exception was <a href="https://www.citationneeded.news/the-fraud-was-in-the-code/">in the code from August 2019</a>, and the public learned of it only after the collapse.</li>
+<li><strong>What does this finding mean?</strong> In June Binance found an infected computer and replaced it. In September the attackers came back for a colleague.</li>
+<li><strong>Who acts on it, and by when?</strong> A finding without a name and a date is a note.</li>
+</ul>
+<p class="thesis">The powersuit&#x27;s access review lists everybody who may skip the rules of a repository. In October it listed one of ours: the account that our agents work under could go around the pull-request rule. It came off that list on 25 December, more than ten weeks after the tool had named it.</p>
+
+<h2>Build your own</h2>
+<ol>
+<li><strong>Write down every exception:</strong> the rule, the account, the reason, two names, and an end date. A text file in the repository is enough. Start here, because this list tells you which of the other parts you need.</li>
+<li><strong>Empty the bypass lists.</strong> <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository">A GitHub ruleset has one</a>. <a href="https://github.com/ossf/scorecard/blob/main/docs/checks.md">OpenSSF Scorecard</a> is free and marks a repository down when anybody is on it.</li>
+<li><strong>Give each agent a list of what it may do,</strong> and log every call with who allowed it.</li>
+<li><strong>Deploy from the pipeline only.</strong> Let it ask the cloud for access that lasts minutes (<a href="https://docs.github.com/en/actions/concepts/security/openid-connect">OpenID Connect</a>), and have a person approve who did not start the deploy. <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments">GitHub environments</a> can enforce that.</li>
+<li><strong>Put the limit into the service that executes.</strong> A policy engine such as <a href="https://www.openpolicyagent.org/docs">Open Policy Agent</a> can hold it, and so can a few lines in the service itself.</li>
+<li><strong>Keep the audit log where your administrators cannot delete it,</strong> for example in <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html">storage with a compliance lock</a>.</li>
+<li><strong>Test the stop and the restore twice a year,</strong> with a stopwatch. Write down what kept running.</li>
+</ol>
+<p class="thesis">The powersuit is at <a href="https://github.com/uncovertechtalent/cto-powersuit">github.com/uncovertechtalent/cto-powersuit</a>. You can run it yourself, ask for help when you get stuck, or <a href="/your-next-cto/">hire its author as your fractional CTO</a>.</p>
+
+<h2>What would prove this wrong</h2>
+<p class="thesis">This page says that the know-how is missing, and that the tools are there. It is wrong if companies that buy a finished product and change nothing else close their exceptions as often as companies where somebody asks the question.</p>
+
+<h2>Limits</h2>
+<ul>
+<li>The author of this page makes the powersuit.</li>
+<li>The table says what each control is made for. Whether it would have stopped this attacker is not known. Binance&#x27;s report of 3 November 2026 is an initial one, and nobody outside knows all of its controls.</li>
+<li>The test on the gate ran in a throwaway copy, with a rule written for it. It shows what the gate stops. What a team does with a warning is up to the team.</li>
+<li>The powersuit is made for small engineering teams. An exchange needs the same controls inside its own systems.</li>
+</ul>
+
+<h2>Sources</h2>
+<p class="thesis">Every page was read on 2026-12-25.</p>
+<ul>
+<li><a href="https://www.binance.com/en/blog/community/3229153443759566763">Binance, initial findings on the incident of 29 October 2026, 3 November 2026</a></li>
+<li><a href="https://www.cftc.gov/media/11061/enfftxtradingltdconsentorder080824/download">CFTC, consent order against FTX and Alameda, 7 August 2024, paragraphs 29, 41, and 42</a></li>
+<li><a href="https://www.citationneeded.news/the-fraud-was-in-the-code/">Citation Needed, report from the FTX trial, October 2023</a></li>
+<li><a href="https://github.com/uncovertechtalent/cto-powersuit/releases/tag/v0.9.1">CTO powersuit, release 0.9.1</a></li>
+<li><a href="https://github.com/ossf/scorecard/blob/main/docs/checks.md">OpenSSF Scorecard, checks, Branch-Protection</a></li>
+<li><a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository">GitHub, bypass permissions of a ruleset</a></li>
+<li><a href="https://docs.github.com/en/actions/concepts/security/openid-connect">GitHub, OpenID Connect</a></li>
+<li><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments">GitHub, deployments and environments</a></li>
+<li><a href="https://www.openpolicyagent.org/docs">Open Policy Agent, documentation</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html">AWS, S3 Object Lock, compliance mode</a></li>
+</ul>
+</div>
+<!-- mb:foot --><footer class="mb-foot"><div class="mb-foot-in"><p class="mb-foot-site"><a href="/"><span aria-hidden="true">🛋️</span> Machine Behavior</a> · Stefan Coetzee</p><p class="mb-foot-conf"><span class="conf mono" data-conformity>conformity: <a class="mono" href="/conformity/">latest run</a></span> · self-assessment, not a certification</p><p class="mb-foot-licence">Text, images, and data: <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, credit "Stefan Coetzee, machinebehavior.io" with a link to the page. Quotations from other works keep their authors&#x27; rights, and model output keeps any terms its provider sets. Code: <a href="https://github.com/uncovertechtalent/machinebehavior.io/blob/main/LICENSE">MIT</a>.</p><nav class="mb-foot-links" aria-label="This page"><a href="https://github.com/uncovertechtalent/machinebehavior.io/blob/main/research/articles/close-your-allow-negative/index.html">Page source</a><a href="https://github.com/uncovertechtalent/machinebehavior.io/commits/main/research/articles/close-your-allow-negative/index.html">History</a><a href="https://github.com/uncovertechtalent/machinebehavior.io/issues/new?title=Page%20%2Fresearch%2Farticles%2Fclose-your-allow-negative%2F%3A%20">Report an issue</a></nav><nav class="mb-foot-legal" aria-label="Legal"><a href="/impressum/">Impressum</a><a href="/privacy/">Privacy</a></nav></div></footer><script src="/conformity/footer.js" defer></script><script src="/inside/bar.js" defer></script><!-- /mb:foot -->
+</body>
+</html>
