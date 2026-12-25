@@ -57,6 +57,7 @@
   <url><loc>https://machinebehavior.io/inside/mission-control/</loc><lastmod>2026-10-14</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/cockpit/</loc><lastmod>2026-10-14</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/masthead/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/processes/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://machinebehavior.io/aieo/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://machinebehavior.io/aieo/this-site/</loc><lastmod>2026-10-13</lastmod></url>
   <url><loc>https://machinebehavior.io/aieo/measurement/</loc><lastmod>2026-12-16</lastmod></url>
@@ -123,8 +124,8 @@
   <url><loc>https://machinebehavior.io/privacy/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://machinebehavior.io/press/</loc><lastmod>2026-11-03</lastmod></url>
   <!-- docs:begin (scripts/build_docs.py) -->
-  <url><loc>https://machinebehavior.io/inside/docs/</loc><lastmod>2026-12-18</lastmod></url>
-  <url><loc>https://machinebehavior.io/inside/docs/health/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/health/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/</loc><lastmod>2026-10-25</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/access-model/</loc><lastmod>2026-10-09</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/add-a-page/</loc><lastmod>2026-10-27</lastmod></url>
@@ -185,12 +186,13 @@
   <url><loc>https://machinebehavior.io/inside/docs/eng/adr-0055-every-page-states-the-licence-of-its-text/</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/adr-0056-deploy-never-rolls-the-map-back/</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/adr-0057-powersuit-release-warns-on-main/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/eng/adr-0059-company-processes-by-seat/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/adr-0060-functions-fold-under-seats/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/adr-0061-finance-desk-sample-in-public/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/adr-0062-powersuit-pin-keeps-one-open-issue/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/adr-0063-seat-boards/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/agents/</loc><lastmod>2026-12-18</lastmod></url>
-  <url><loc>https://machinebehavior.io/inside/docs/eng/board/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/eng/board/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/changelog/</loc><lastmod>2026-10-09</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/cockpit/</loc><lastmod>2026-11-07</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/conformity-gate/</loc><lastmod>2026-12-16</lastmod></url>
@@ -199,7 +201,7 @@
   <url><loc>https://machinebehavior.io/inside/docs/eng/docs-tree/</loc><lastmod>2026-10-25</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/inside-portal/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/map-crawler/</loc><lastmod>2026-10-25</lastmod></url>
-  <url><loc>https://machinebehavior.io/inside/docs/eng/masthead/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/eng/masthead/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/runbook-gate-blocked/</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/runbook-pages-artifact/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/runbook-push-rejected/</loc><lastmod>2026-11-25</lastmod></url>

@@ -391,6 +391,11 @@
 "p": "/inside/docs/eng/decision-log/"
 },
 {
+"u": "/inside/docs/eng/adr-0059-company-processes-by-seat/",
+"t": "ADR-0059: Company processes live in one data file and show on every seat",
+"p": "/inside/docs/eng/decision-log/"
+},
+{
 "u": "/inside/docs/eng/adr-0060-functions-fold-under-seats/",
 "t": "ADR-0060: Functions fold under the existing seats until a split is needed",
 "p": "/inside/docs/eng/decision-log/"
