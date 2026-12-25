@@ -3,11 +3,11 @@ summary: scripts/crawl_map.py crawls the three sites and Substack into map/graph
 order: 50
 labels: map, crawler, graph
 owner: Stefan Coetzee
-reviewed: 2026-10-09
-review_by: 2027-01-07
+reviewed: 2026-12-25
+review_by: 2027-03-25
 type: reference
 created: 2026-10-09
-updated: 2026-10-25
+updated: 2026-12-25
 ---
 `scripts/crawl_map.py` builds `map/graph.json`, the data behind the [second brain](/map/) and the front page of [Inside](/inside/). It runs in the deploy job on every push and on the Monday schedule, and by hand.
 
@@ -19,14 +19,19 @@ python3 scripts/crawl_map.py map/graph.json
 
 1. Every URL in the `sitemap.xml` of machinebehavior.io, tychat.io and uncovertechtalent.com.
 2. Substack posts from the archive API; the RSS feed if the API fails; the posts in the previous snapshot if both fail.
-3. Each page once. Links to GitHub repositories and Reddit threads become nodes without being fetched.
+3. Each page once. A link target on the three sites that no sitemap lists becomes a node without being fetched, so a dead link stays on the map while a page links to it. Reddit threads and Grafana dashboards become nodes without being fetched. A GitHub repository is fetched once, for its description only; its links are not followed.
+
+## What counts as a page
+
+- On the three sites only an address that ends in `/` or `.html` is a page (`/index.html` becomes `/`). Files are not: the Markdown twins (`index.html.md`), `.jsonl`, `.yml`, images and fonts never become nodes.
+- An old machinebehavior.io address listed as a `from` in `site/redirects.yml` stands for its `to` page, in links read from pages and in links carried forward from the previous graph. The old address is never a node of its own, and its links count for the page it moved to. Only exact entries map; a prefix rule at the edge does not.
 
 ## What it records per node
 
 | Field | Source, in order of preference |
 |---|---|
 | `title` | `og:title`, else `<title>`, with the site name stripped |
-| `kind` | `page`, `doc` (pages under `/inside/docs/`), `service` (pages under `/inside/services/<id>/`), `tag`, `substack`, `github`, `reddit`, `dashboard` (public Grafana dashboards linked from a crawled page) |
+| `kind` | `page`, `doc` (pages under `/inside/docs/`), `service` (pages under `/inside/services/<id>/`), `topic` (the hubs under `/topics/`), `tag`, `substack`, `github`, `reddit`, `dashboard` (public Grafana dashboards linked from a crawled page) |
 | `desc` | `og:description` or meta description; "Originally published at" boilerplate stripped; 300 characters at most; a description shared by three or more nodes counts as a site default and is dropped |
 | `date` | `article:published_time`, a `<time datetime>`, the date in a machinebehavior.io header, the sitemap `lastmod`, the Substack post date, the previous snapshot |
 | `space`, `tags` | Docs pages only: the `docs-space` meta and the `article:tag` metas written from front matter |
@@ -34,7 +39,7 @@ python3 scripts/crawl_map.py map/graph.json
 ## Links
 
 - **body**: links inside the page content.
-- **nav**: links inside `<nav>`, `<footer>` and site headers. A tag index link and a tag page's "all posts" link count as navigation.
+- **nav**: links in the site's own frame. On machinebehavior.io that is everything between the `mb:bar` markers (skip link, top bar with the brand link and the CTO button, the demo strip with "Access model" and "Five-minute tour" on Inside pages) and the `mb:foot` markers, plus `header.mb-bar`, `aside.mb-demo` and `p.page-note` (the repository note under a docs page) by name for a page without the markers. On every site: `<nav>`, `<footer>`, and a `<header>` that holds a `<nav>`, has the class `site-header`, or has fewer than 12 words. A tag index link and a tag page's "all posts" link count as navigation. Docs, service and CTO powersuit pages record no nav links at all.
 - **tree**: a docs or service page's `<link rel="up">` to its parent page, so the documentation tree and the catalog appear in the graph.
 
 A dashboard node is not fetched: a Grafana page needs JavaScript to show its title. Its title is the link text used most often on the crawled pages, with generic texts such as "open" skipped.
@@ -42,6 +47,7 @@ A dashboard node is not fetched: a Grafana page needs JavaScript to show its tit
 ## Guards
 
 - Pages that answer with something other than HTML are dropped (Hugo tag pages without a template served RSS).
-- A page that fails to load keeps its outgoing links from the previous snapshot.
+- A page that fails to load keeps its outgoing links from the previous snapshot, after the same page and old-address rules, so an older graph cannot bring a file or an old address back. A carried body link to a target that this crawl found in a frame block (outside its `<nav>` and `<footer>`) is carried as navigation, because an older graph still holds the frame links as content.
 - Tag pages with no content links are dropped.
+- `scripts/test_crawl_map.py` runs the crawler over a small fake site (`urlopen` replaced, no network) in the Script tests job: frame links, content links, file targets, old addresses, and the carry-forward.
 - The deploy job seeds the crawl with the newer of the committed snapshot and the live graph, and keeps that baseline when a crawl returns fewer nodes or links; the map guard blocks a deploy that would shrink the map by more than 5% or take it back in time. See [Deploy pipeline](doc:eng/deploy-pipeline) and [ADR-0056](doc:eng/adr-0056-deploy-never-rolls-the-map-back).

@@ -3,14 +3,23 @@
 Usage: python3 scripts/crawl_map.py map/graph.json
 Body links and navigation links are kept apart (kind 'body' vs 'nav'); a docs or service page's parent link is kind 'tree'.
 Service pages (/inside/services/<id>/) are kind 'service'; public Grafana dashboards they link become 'dashboard' nodes.
-Topic hubs (/topics/ and /topics/<key>/, scripts/build_hubs.py) are kind 'topic'; their listings are body links."""
+Topic hubs (/topics/ and /topics/<key>/, scripts/build_hubs.py) are kind 'topic'; their listings are body links.
+The site's own frame (top bar, demo strip, page note, footer) is navigation, never content. On the three sites only
+addresses ending in '/' or '.html' are pages, and old machinebehavior.io addresses map to their new ones (site/redirects.yml)."""
 import json, os, re, sys, urllib.request, html, datetime
 from urllib.parse import urljoin, urlparse
+
+sys.dont_write_bytecode = True  # no __pycache__ in the repository
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mini_yaml  # noqa: E402
 
 SITES = {'machinebehavior.io': 'mb', 'tychat.io': 'tychat', 'uncovertechtalent.com': 'utt'}
 SUBSTACK = 'coetzeestefan.substack.com'
 GRAFANA = 'grafana.scoetzee.de'  # public dashboards only: /public-dashboards/<token>
 UA = {'User-Agent': 'Mozilla/5.0 (site-map crawler; uncovertechtalent)'}
+# old machinebehavior.io address -> new one, from the file that feeds the redirect stubs and the edge 301s (ADR-0038)
+REDIRECTS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'site', 'redirects.yml')
+REDIRECTS = {r['from']: r['to'] for r in (mini_yaml.load_file(REDIRECTS_FILE) or {}).get('redirects') or []}
 
 FAILED = set()
 CTYPE = {}     # url -> media type of the response
@@ -42,13 +51,15 @@ def norm(u):
         return f'https://reddit.com/r/{parts[1]}/comments/{parts[3]}/' + (parts[4] + '/' if len(parts) > 4 else '')
     path = re.sub(r'/index\.html$', '/', p.path or '/')
     if not path.endswith('/') and '.' not in path.rsplit('/', 1)[-1]: path += '/'
+    if host == 'machinebehavior.io': path = REDIRECTS.get(path, path)  # an old address counts for the page it moved to
     return f'https://{host}{path}'
 
 def kind_of(u):
     host = urlparse(u).netloc
     if host in SITES:
         path = urlparse(u).path
-        if re.search(r'\.(txt|xml|json|csv|css|js|png|jpg|svg|ico|pdf)/?$', path): return None
+        if not path.endswith(('/', '.html')): return None  # files (.md twins, .jsonl, .yml, images, fonts) are not pages
+        if re.search(r'\.(txt|xml|json|csv|css|js|png|jpg|svg|ico|pdf)/$', path): return None
         if '/tags/' in path or '/categories/' in path: return 'tag'
         if host == 'machinebehavior.io' and path.startswith('/inside/docs/'): return 'doc'
         if host == 'machinebehavior.io' and re.match(r'^/inside/services/[^/]+/$', path): return 'service'
@@ -83,12 +94,25 @@ def desc_of(doc):
     d = re.sub(r'^Originally published at \S+\s*', '', d)  # Substack cross-posts open with the canonical note
     return d if len(d) <= 300 else d[:297].rsplit(' ', 1)[0] + '…'
 
-def strip_chrome(doc):
-    body = re.sub(r'<(nav|footer)\b.*?</\1>', ' ', doc, flags=re.S | re.I)
-    # drop a <header> only when it is site chrome (it held the nav); keep hero headers with content
+# the site's own frame on machinebehavior.io (scripts/site_chrome.py, scripts/build_docs.py): links in it are navigation
+CHROME_MARKED = re.compile(r'<!--\s*mb:(bar|foot)\s*-->.*?<!--\s*/mb:\1\s*-->', re.S | re.I)  # skip link, top bar, demo strip; footer
+CHROME_NAMED = [re.compile(r'<(header|aside|p)\b[^>]*\bclass=["\'][^"\']*\b' + c + r'\b[^"\']*["\'][^>]*>.*?</\1>', re.S | re.I)
+                for c in ('mb-bar', 'mb-demo', 'page-note')]  # the same blocks by name, for a page without the markers
+
+FRAME = set()  # targets of frame links outside a <nav> or <footer>: an older graph can still hold these as body links
+
+def strip_chrome(doc, base=None):
+    def frame(m):  # remove a frame block; with a base, note its links that the crawler before the frame rule read as content
+        if base: FRAME.update(links(re.sub(r'<(nav|footer)\b.*?</\1>', ' ', m.group(0), flags=re.S | re.I), base))
+        return ' '
+    body = CHROME_MARKED.sub(frame, doc)
+    for rx in CHROME_NAMED: body = rx.sub(frame, body)
+    # drop a <header> only when it is site chrome (it holds a nav, or is short); keep hero headers with content.
+    # This runs before the navs are removed, or the <nav test could never match.
     def hdr(m):
-        return ' ' if re.search(r'class=["\']?site-header|<nav', m.group(0), re.I) or len(re.sub(r'<[^>]+>', '', m.group(0)).split()) < 12 else m.group(0)
-    return re.sub(r'<header\b.*?</header>', hdr, body, flags=re.S | re.I)
+        return ' ' if re.search(r'class=["\']?site-header|<nav\b', m.group(0), re.I) or len(re.sub(r'<[^>]+>', '', m.group(0)).split()) < 12 else m.group(0)
+    body = re.sub(r'<header\b.*?</header>', hdr, body, flags=re.S | re.I)
+    return re.sub(r'<(nav|footer)\b.*?</\1>', ' ', body, flags=re.S | re.I)
 
 DASH_TITLES = {}  # dashboard url -> link texts seen on the crawled pages (a Grafana page needs JavaScript to show its title)
 GENERIC = {'open', 'open in grafana', 'full history in grafana', 'dashboard', 'here', 'public dashboard'}
@@ -188,7 +212,7 @@ for u in sorted(set(pages)) + subs:
             pu = norm(urljoin(u, up.group(1)))
             add_node(pu, 'doc' if k == 'doc' else 'page'); add_edge(u, pu, 'tree')
         doc = re.sub(r'<link rel="up"[^>]*>', '', doc)
-    body = strip_chrome(doc)
+    body = strip_chrome(doc, u)
     if k == 'substack':  # only the post body counts on Substack
         m = re.search(r'<div class="available-content".*', doc, re.S)
         body = m.group(0) if m else ''
@@ -215,10 +239,12 @@ prev_nodes = {n['id']: n for n in PREV['nodes']}
 carried = 0
 for l in PREV['links']:
     if l['source'] in FAILED and l['source'] in nodes:
-        if l['target'] not in nodes and l['target'] in prev_nodes:
-            pn = prev_nodes[l['target']]; add_node(pn['id'], pn['kind'], pn.get('title'), pn.get('site'))
-        if (l['source'], l['target']) not in edges:
-            edges[(l['source'], l['target'])] = l['kind']; carried += 1
+        tgt = norm(l['target']) or l['target']  # an older graph can hold an old address or a file as a target
+        if urlparse(tgt).netloc in SITES and not kind_of(tgt): continue
+        if tgt not in nodes and tgt in prev_nodes:
+            pn = prev_nodes[tgt]; add_node(pn['id'], pn['kind'], pn.get('title'), pn.get('site'))
+        if (l['source'], tgt) not in edges:  # a body link to a frame target came from the frame: carry it as navigation
+            edges[(l['source'], tgt)] = 'nav' if l['kind'] == 'body' and tgt in FRAME else l['kind']; carried += 1
 for u in FAILED:
     if u in nodes and not nodes[u]['title'] and u in prev_nodes:
         nodes[u]['title'] = prev_nodes[u].get('title', '')
