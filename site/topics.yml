@@ -38,7 +38,7 @@ topics:
   - key: operations-and-sre
     title: Operations and SRE
     about: Running software and agents in production. Incidents written blameless, runbooks, error budgets, toil, and the operations practice that carries over to language models.
-    pages: [/research/articles/chaos-engineering-for-behaviour/, /inside/mission-control/, /inside/status/, /inside/services/, /inside/board/, /inside/services/deploy-job/, /inside/services/machinebehavior-io/, /research/articles/local-model-context-window-setup/, /research/articles/six-business-worries-one-gate-run/, /research/articles/logistics-of-state-nato-sustainment-doctrine/, /research/articles/who-should-your-next-caio-be/, /research/articles/ai-act-for-engineering-orgs/, /research/articles/cto-powersuit-0-9-0/, /research/articles/check-a-powersuit-release/]
+    pages: [/research/articles/chaos-engineering-for-behaviour/, /inside/mission-control/, /inside/status/, /inside/services/, /inside/board/, /inside/services/deploy-job/, /inside/services/machinebehavior-io/, /research/articles/local-model-context-window-setup/, /research/articles/six-business-worries-one-gate-run/, /research/articles/logistics-of-state-nato-sustainment-doctrine/, /research/articles/who-should-your-next-caio-be/, /research/articles/ai-act-for-engineering-orgs/, /research/articles/cto-powersuit-0-9-0/, /research/articles/check-a-powersuit-release/, /research/articles/cloud-bill-nobody-owns/, /research/articles/wrong-hires-too-few-managers/, /research/articles/knowledge-in-two-heads/]
     docs_labels: [runbook, incident, incident-management, slo]
     docs_spaces: [sre]
     map_tags: [SRE, Operations, Toil, Error Budgets, Root Cause Analysis, Chaos Engineering]
@@ -58,7 +58,7 @@ topics:
   - key: finops
     title: FinOps
     about: What the platform costs and how it is metered. The cost model, unit economics, showback, budgets and alerts, an anomaly case and a FOCUS export.
-    pages: [/inside/services/agent-sessions/, /inside/services/local-llm/, /research/articles/six-business-worries-one-gate-run/, /research/articles/logistics-of-state-nato-sustainment-doctrine/, /research/articles/harness-ran-the-experiment/]
+    pages: [/inside/services/agent-sessions/, /inside/services/local-llm/, /research/articles/six-business-worries-one-gate-run/, /research/articles/logistics-of-state-nato-sustainment-doctrine/, /research/articles/harness-ran-the-experiment/, /research/articles/cloud-bill-nobody-owns/]
     docs_labels: [finops, focus]
     docs_spaces: [fin]
     ticket_words: [cost, spend, budget, finops]

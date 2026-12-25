@@ -277,6 +277,15 @@ sections:
               - title: Check a CTO Powersuit release in two commands
                 url: /research/articles/check-a-powersuit-release/
                 published: 2026-12-18
+              - title: "The cloud bill grew faster than revenue, and nobody owned it"
+                url: /research/articles/cloud-bill-nobody-owns/
+                published: 2026-12-25
+              - title: "We hired the wrong people, and there were too few managers"
+                url: /research/articles/wrong-hires-too-few-managers/
+                published: 2026-12-25
+              - title: "Two people knew how it all worked. One left, and we stood still"
+                url: /research/articles/knowledge-in-two-heads/
+                published: 2026-12-25
               - title: "Close your allow_negative: the parts, with the powersuit or without it"
                 url: /research/articles/close-your-allow-negative/
                 published: 2026-12-25
