@@ -47,7 +47,7 @@ A dashboard node is not fetched: a Grafana page needs JavaScript to show its tit
 ## Guards
 
 - Pages that answer with something other than HTML are dropped (Hugo tag pages without a template served RSS).
-- A page that fails to load keeps its outgoing links from the previous snapshot, after the same page and old-address rules, so an older graph cannot bring a file or an old address back.
+- A page that fails to load keeps its outgoing links from the previous snapshot, after the same page and old-address rules, so an older graph cannot bring a file or an old address back. A carried body link to a target that this crawl found in a frame block (outside its `<nav>` and `<footer>`) is carried as navigation, because an older graph still holds the frame links as content.
 - Tag pages with no content links are dropped.
 - `scripts/test_crawl_map.py` runs the crawler over a small fake site (`urlopen` replaced, no network) in the Script tests job: frame links, content links, file targets, old addresses, and the carry-forward.
 - The deploy job seeds the crawl with the newer of the committed snapshot and the live graph, and keeps that baseline when a crawl returns fewer nodes or links; the map guard blocks a deploy that would shrink the map by more than 5% or take it back in time. See [Deploy pipeline](doc:eng/deploy-pipeline) and [ADR-0056](doc:eng/adr-0056-deploy-never-rolls-the-map-back).

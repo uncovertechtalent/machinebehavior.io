@@ -99,9 +99,14 @@ CHROME_MARKED = re.compile(r'<!--\s*mb:(bar|foot)\s*-->.*?<!--\s*/mb:\1\s*-->', 
 CHROME_NAMED = [re.compile(r'<(header|aside|p)\b[^>]*\bclass=["\'][^"\']*\b' + c + r'\b[^"\']*["\'][^>]*>.*?</\1>', re.S | re.I)
                 for c in ('mb-bar', 'mb-demo', 'page-note')]  # the same blocks by name, for a page without the markers
 
-def strip_chrome(doc):
-    body = CHROME_MARKED.sub(' ', doc)
-    for rx in CHROME_NAMED: body = rx.sub(' ', body)
+FRAME = set()  # targets of frame links outside a <nav> or <footer>: an older graph can still hold these as body links
+
+def strip_chrome(doc, base=None):
+    def frame(m):  # remove a frame block; with a base, note its links that the crawler before the frame rule read as content
+        if base: FRAME.update(links(re.sub(r'<(nav|footer)\b.*?</\1>', ' ', m.group(0), flags=re.S | re.I), base))
+        return ' '
+    body = CHROME_MARKED.sub(frame, doc)
+    for rx in CHROME_NAMED: body = rx.sub(frame, body)
     # drop a <header> only when it is site chrome (it holds a nav, or is short); keep hero headers with content.
     # This runs before the navs are removed, or the <nav test could never match.
     def hdr(m):
@@ -207,7 +212,7 @@ for u in sorted(set(pages)) + subs:
             pu = norm(urljoin(u, up.group(1)))
             add_node(pu, 'doc' if k == 'doc' else 'page'); add_edge(u, pu, 'tree')
         doc = re.sub(r'<link rel="up"[^>]*>', '', doc)
-    body = strip_chrome(doc)
+    body = strip_chrome(doc, u)
     if k == 'substack':  # only the post body counts on Substack
         m = re.search(r'<div class="available-content".*', doc, re.S)
         body = m.group(0) if m else ''
@@ -238,8 +243,8 @@ for l in PREV['links']:
         if urlparse(tgt).netloc in SITES and not kind_of(tgt): continue
         if tgt not in nodes and tgt in prev_nodes:
             pn = prev_nodes[tgt]; add_node(pn['id'], pn['kind'], pn.get('title'), pn.get('site'))
-        if (l['source'], tgt) not in edges:
-            edges[(l['source'], tgt)] = l['kind']; carried += 1
+        if (l['source'], tgt) not in edges:  # a body link to a frame target came from the frame: carry it as navigation
+            edges[(l['source'], tgt)] = 'nav' if l['kind'] == 'body' and tgt in FRAME else l['kind']; carried += 1
 for u in FAILED:
     if u in nodes and not nodes[u]['title'] and u in prev_nodes:
         nodes[u]['title'] = prev_nodes[u].get('title', '')

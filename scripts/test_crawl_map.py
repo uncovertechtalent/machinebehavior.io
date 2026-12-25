@@ -60,10 +60,12 @@ PAGES = {
                             'Research</a></nav></header><main id="main"><p>Content: <a href="/b/">page B</a>.</p>'),
 }
 SITEMAP = '<urlset>' + ''.join(f'<url><loc>{MB}{p}</loc></url>' for p in [*PAGES, '/e/']) + '</urlset>'
-# /e/ is in the sitemap and linked from /b/ but fails to load: its links come from the previous graph, which still holds an old address and a file
+# /e/ is in the sitemap and linked from /b/ but fails to load: its links come from the previous graph, which still holds
+# an old address, a file, and the frame links (brand link, CTO button) as body links, as the live graph did before this fix
 PREV = {'generated': '2026-01-01T00:00Z',
         'nodes': [{'id': f'{MB}{p}', 'title': p, 'kind': 'page', 'site': 'mb'} for p in ('/e/', '/claims/', '/e/index.html.md')],
-        'links': [{'source': f'{MB}/e/', 'target': f'{MB}{p}', 'kind': 'body'} for p in ('/claims/', '/e/index.html.md')]}
+        'links': [{'source': f'{MB}/e/', 'target': f'{MB}{p}', 'kind': 'body'}
+                  for p in ('/claims/', '/e/index.html.md', '/', '/your-next-cto/')]}
 
 
 class Response:
@@ -139,6 +141,8 @@ case('old address link counts for the new page', kind.get((f'{MB}/a/', f'{MB}/re
 
 case('carried-forward old address counts for the new page', kind.get((f'{MB}/e/', f'{MB}/research/claims/')), 'body')
 case('carried-forward file link is dropped', (f'{MB}/e/', f'{MB}/e/index.html.md') in kind, False)
+case('carried-forward brand link is no content link', kind.get((f'{MB}/e/', f'{MB}/')), 'nav')
+case('carried-forward CTO button link is no content link', kind.get((f'{MB}/e/', f'{MB}/your-next-cto/')), 'nav')
 
 if FAILED:
     print('\n'.join(FAILED))
