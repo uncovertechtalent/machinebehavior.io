@@ -7,7 +7,7 @@ reviewed: 2026-12-25
 review_by: 2027-03-25
 type: reference
 created: 2026-10-09
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 `scripts/crawl_map.py` builds `map/graph.json`, the data behind the [second brain](/map/) and the front page of [Inside](/inside/). It runs in the deploy job on every push and on the Monday schedule, and by hand.
 
@@ -36,7 +36,7 @@ python3 scripts/crawl_map.py map/graph.json
 | `date` | `article:published_time`, a `<time datetime>`, the date in a machinebehavior.io header, the sitemap `lastmod`, the Substack post date, the previous snapshot |
 | `space`, `tags` | Docs pages only: the `docs-space` meta and the `article:tag` metas written from front matter |
 | `cited` | `true` on a GitHub repository of an account other than the owner's (`uncovertechtalent` and `uncovertechtalent-git`, `OWN_GITHUB` in the script, compared without case); absent on every other node. The map draws these as rings, under "Cited repositories" |
-| `same_as` | On a later copy of a piece only: the address of its first copy (see below) |
+| `same_as` | On a copy of a piece only: the address of the piece's canonical copy (see below) |
 | `x`, `y` | Not written by the crawler: the deploy job adds the layout afterwards (see below) |
 
 ## Links
@@ -49,11 +49,16 @@ A dashboard node is not fetched: a Grafana page needs JavaScript to show its tit
 
 ## Copies of one piece
 
-A piece published on two hosts, such as a blog post and its Substack copy, is one piece with two addresses. The crawler ties them by title: pages, docs and Substack posts whose titles match (case and spacing aside) and have three words or more, on two or more hosts, form a group. The first copy is the one on the host ranked first: machinebehavior.io, then uncovertechtalent.com, tychat.io, and Substack. Every other copy gets `same_as` with the first copy's address. The rule is kept narrow on purpose: a group where one host holds the title twice is left out, and so is a group whose first copy carries a later date than one of its copies. The map draws a dotted line from each copy to its first copy, and the preview card of a copy lists the other address.
+A piece published on two hosts, such as a blog post and its Substack copy, is one piece with two addresses. The crawler ties them by title: pages, docs and Substack posts whose titles match (case and spacing aside) and have three words or more, on two or more hosts, form a group. One copy of the group is the canonical copy, and every other copy gets `same_as` with its address.
+
+1. **The canonical link decides.** The crawler reads the `<link rel="canonical">` of every page it fetches. When a copy's canonical link names another copy of the same group, that copy is the canonical one. The blog posts of the "Running the golem" series name their Substack copy ([ADR-0046](doc:eng/adr-0046-articles-index-lists-pieces-elsewhere)), and so do three research pages of this site, so for those pieces the Substack post is the canonical copy. A page whose canonical link names itself says nothing, and neither does a page the crawl could not read.
+2. **Otherwise the host rank decides.** When no copy names another, the canonical copy is the one on the host ranked first: machinebehavior.io, then uncovertechtalent.com, tychat.io, and Substack (`COPY_RANK`).
+
+The rule is kept narrow on purpose. A group is left out when one host holds the title twice, when its copies name two different canonical copies, or, under the host rank only, when the copy it picks carries a later date than another copy. The map draws a dotted line from each copy to the canonical copy, and the preview card of a copy lists the other addresses.
 
 ## Layout
 
-`scripts/layout_map.cjs` writes `x` and `y` into every node, with the force settings of the map page (navigation links left out, copies pulled to their first copy). The deploy job runs it on the picked graph after the map guard, so the deployed `graph.json` carries the layout and the page draws its first picture at once; the committed snapshot has none. The same input gives the same output. A failed run writes nothing, and without `x` and `y` the page computes the same layout itself before its first picture. `scripts/test_layout_map.mjs` tests it.
+`scripts/layout_map.cjs` writes `x` and `y` into every node, with the force settings of the map page (navigation links left out, copies pulled to their canonical copy). The deploy job runs it on the picked graph after the map guard, so the deployed `graph.json` carries the layout and the page draws its first picture at once; the committed snapshot has none. The same input gives the same output. A failed run writes nothing, and without `x` and `y` the page computes the same layout itself before its first picture. `scripts/test_layout_map.mjs` tests it.
 
 ```bash
 node scripts/layout_map.cjs map/graph.json

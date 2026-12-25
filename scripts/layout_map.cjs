@@ -1,6 +1,6 @@
 // Write the layout of the map into map/graph.json, so that https://machinebehavior.io/map/ draws its first picture at once.
 // It adds x and y to every node, computed with the force settings of the page (makeSim() in map/index.html): navigation
-// links left out, copies of one piece (same_as) pulled together. Every other field stays as it is. Without x and y the
+// links left out, copies of one piece pulled to their canonical copy (same_as). Every other field stays as it is. Without x and y the
 // page computes the same layout itself before its first picture.
 //
 //   node scripts/layout_map.cjs <graph.json> [<output file>]

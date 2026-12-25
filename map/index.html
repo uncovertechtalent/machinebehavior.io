@@ -198,7 +198,7 @@
   catch { status('The map data could not be loaded. Reload the page to try again.'); return; }
 
   // Fields read from a node: id, title, kind, site, space, date, desc, cited (a repository of someone else),
-  // same_as (the first address of the same piece), and x, y (the layout, when the deploy has computed it).
+  // same_as (the canonical copy of the same piece), and x, y (the layout, when the deploy has computed it).
   const nodes = graph.nodes.map((n, i) => ({ i, id: n.id, title: n.title || n.id, kind: n.kind, site: n.site, space: n.space || '', date: n.date || '', desc: n.desc || '',
     cited: !!n.cited, sameAs: n.same_as || '', x: n.x, y: n.y, lt: (n.title || '').toLowerCase(), ld: (n.desc || '').toLowerCase(), deg: 0, r: 2.5 }));
   const byId = new Map(nodes.map(n => [n.id, n]));
@@ -489,12 +489,15 @@
       const copies = vlinks.filter(l => l.kind === 'same' && (l.source === n || l.target === n)).map(l => l.source === n ? l.target : l.source);
       const near = nb.filter(m => !copies.includes(m)).sort((a, b) => b.deg - a.deg);
       const item = m => `<li><button type="button" data-i="${m.i}">${dotHtml(m)}<span class="t">${esc(m.title)}</span></button></li>`;
+      // copies share their title, so each copy is named by its site, and the canonical copy says so (same_as names it)
+      const siteOf = m => SITE_NAME[m.site] || new URL(m.id).hostname.replace(/^www\./, '');
+      const copyItem = m => `<li><button type="button" data-i="${m.i}">${dotHtml(m)}<span class="t">${esc(siteOf(m))}${m.id === n.sameAs ? ' · canonical copy' : ''}</span></button></li>`;
       const why = isMapPage(n.id) ? 'This page.' : `${name} does not allow its pages inside other sites, so here is the summary.`;
       sCard.innerHTML = `<div class="eyebrow">${esc(name)}${n.date ? ' · ' + esc(n.date) : ''}</div><h2>${esc(n.title)}</h2>` +
         (n.desc ? `<p>${esc(n.desc)}</p>` : '') +
         (n.cited ? '<p class="flag">A repository of someone else, cited in the work. It is not part of the published work.</p>' : '') +
         (isMapPage(n.id) ? '' : `<a class="s-cta" target="_blank" rel="noopener">Read on ${esc(name)} ↗</a>`) +
-        (copies.length ? `<div class="eyebrow">Also published at</div><ul class="s-near">${copies.map(item).join('')}</ul>` : '') +
+        (copies.length ? `<div class="eyebrow">Also published at</div><ul class="s-near">${copies.map(copyItem).join('')}</ul>` : '') +
         (near.length ? `<div class="eyebrow">Linked in the map · ${near.length}</div><ul class="s-near">${near.map(item).join('')}</ul>` : '') +
         `<p class="why">${esc(why)}</p>`;
       const cta = sCard.querySelector('.s-cta'); if (cta) cta.href = n.id;

@@ -543,7 +543,7 @@ jobs:
     # scripts/test_map_guard.py checks that a deploy never rolls the map back (the crawl, committed and live graphs);
     # scripts/test_crawl_map.py runs the map crawler over a fake site (urlopen replaced, no network): frame links are no content
     # links, content links stay, files are no nodes, an old address counts for its new page (site/redirects.yml), other
-    # people's repositories are cited, and a later copy of a piece names its first copy in same_as;
+    # people's repositories are cited, and a copy of a piece names its canonical copy in same_as;
     # scripts/test_layout_map.mjs runs the map layout (node --test): x and y on every node, nothing else changed, the same output each run;
     # scripts/test_build_masthead.py checks the seats.json contract, the masthead page blocks, and --check (#99);
     # scripts/test_build_inside_seats.py checks the seat cards and dashboards of the Inside landing page and --check (ADR-0034, ADR-0036);

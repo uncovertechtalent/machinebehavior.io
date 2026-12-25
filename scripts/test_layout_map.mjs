@@ -55,7 +55,7 @@ test('the same input gives the same output', () => {
   assert.equal(run(graph).read(), run(graph).read());
 });
 
-test('a copy sits closer to its first copy than an unlinked node does', () => {
+test('a copy sits closer to its canonical copy than an unlinked node does', () => {
   const { read } = run(graph);
   const at = Object.fromEntries(JSON.parse(read()).nodes.map(n => [n.id, n]));
   const d = (a, b) => Math.hypot(at[a].x - at[b].x, at[a].y - at[b].y);

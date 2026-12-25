@@ -34,8 +34,10 @@ NOTE = ('<p class="page-note">Built from <a href="' + REPO + '/tree/main/scripts
         '<a href="' + REPO + '/blob/main/scripts/build_docs.py">build_docs.py</a>.</p>')
 
 
-def page(title, body, frame=True, date=None):
+def page(title, body, frame=True, date=None, canonical=None, href_first=False):
     meta = f'<meta property="article:published_time" content="{date}">' if date else ''
+    if canonical:  # generators write the attributes in either order
+        meta += f'<link href="{canonical}" rel="canonical">' if href_first else f'<link rel="canonical" href="{canonical}">'
     head = f'<!doctype html><html><head><title>{title}</title>{meta}</head><body>'
     return head + (BAR if frame else '') + f'<main id="main">{body}</main>' + (FOOT if frame else '') + '</body></html>'
 
@@ -65,7 +67,16 @@ PAGES = {
                              '<a href="https://github.com/uncovertechtalent-git/site-infra/tree/main">site-infra</a> and '
                              '<a href="https://github.com/UncoverTechTalent/vault-kit">vault-kit</a>.</p>'),
     # copies: each title also names a Substack post in the archive below
-    '/f/': page('Write for the codec', '<p>The piece.</p>', date='2026-09-21'),
+    # the blog copy declares the Substack copy canonical (ADR-0046), as Substack writes it, without the closing slash
+    '/f/': page('Write for the codec', '<p>The piece.</p>', date='2026-09-21',
+                canonical='https://coetzeestefan.substack.com/p/write-for-the-codec'),
+    # a page that names itself canonical says nothing: the host rank picks this site
+    '/home-here/': page('A piece at home here', '<p>Home of the piece.</p>', canonical=f'{MB}/home-here/'),
+    # three hosts: both site copies name the Substack copy; and a group whose copies name two different copies
+    '/agree/': page('Three copies agree here', '<p>One.</p>', canonical='https://coetzeestefan.substack.com/p/three-copies-agree-here',
+                    href_first=True),
+    '/disagree/': page('Three copies disagree here', '<p>One.</p>',
+                       canonical='https://coetzeestefan.substack.com/p/three-copies-disagree-here'),
     '/g/': page('Short title', '<p>Two words only.</p>'),
     '/h1/': page('The same title twice', '<p>One.</p>'),
     '/h2/': page('The same title twice', '<p>Two.</p>'),
@@ -74,9 +85,18 @@ PAGES = {
 SUBSTACK = 'https://coetzeestefan.substack.com'
 ARCHIVE = [{'canonical_url': f'{SUBSTACK}/p/{slug}', 'title': title, 'post_date': f'{date}T08:00:00.000Z'}
            for slug, title, date in [('write-for-the-codec', 'Write for the codec', '2026-09-21'),
+                                     ('a-piece-at-home-here', 'A piece at home here', '2026-09-24'),
+                                     ('three-copies-agree-here', 'Three copies agree here', '2026-09-25'),
+                                     ('three-copies-disagree-here', 'Three copies disagree here', '2026-09-26'),
                                      ('short-title', 'Short title', '2026-09-22'),
                                      ('the-same-title-twice', 'The same title twice', '2026-09-23'),
                                      ('a-piece-dated-later', 'A piece dated later', '2026-10-01')]]
+UTT = 'https://uncovertechtalent.com'
+UTT_PAGES = {
+    '/blog/agree/': page('Three copies agree here', '<p>Two.</p>', frame=False, canonical=f'{SUBSTACK}/p/three-copies-agree-here'),
+    '/blog/disagree/': page('Three copies disagree here', '<p>Two.</p>', frame=False, canonical=f'{MB}/disagree/'),
+}
+UTT_SITEMAP = '<urlset>' + ''.join(f'<url><loc>{UTT}{p}</loc></url>' for p in UTT_PAGES) + '</urlset>'
 SITEMAP = '<urlset>' + ''.join(f'<url><loc>{MB}{p}</loc></url>' for p in [*PAGES, '/e/']) + '</urlset>'
 # /e/ is in the sitemap and linked from /b/ but fails to load: its links come from the previous graph, which still holds
 # an old address, a file, and the frame links (brand link, CTO button) as body links, as the live graph did before this fix
@@ -100,6 +120,10 @@ def fake_urlopen(req, timeout=None):
     url = getattr(req, 'full_url', req)
     if url == f'{MB}/sitemap.xml':
         return Response(SITEMAP, 'application/xml')
+    if url == f'{UTT}/sitemap.xml':
+        return Response(UTT_SITEMAP, 'application/xml')
+    if url.startswith(UTT) and url[len(UTT):] in UTT_PAGES:
+        return Response(UTT_PAGES[url[len(UTT):]], 'text/html')
     if url.startswith(f'{SUBSTACK}/api/v1/archive'):
         return Response(json.dumps(ARCHIVE), 'application/json')
     if url.startswith(MB) and url[len(MB):] in PAGES:
@@ -171,13 +195,21 @@ case('a repository of uncovertechtalent-git is not cited', 'cited' in node.get('
 case('a repository of UncoverTechTalent is not cited', 'cited' in node.get('https://github.com/UncoverTechTalent/vault-kit/', {'cited': 1}), False)
 case('a page is never cited', sorted(i for i, n in node.items() if n.get('cited') and n['kind'] != 'github'), [])
 
-# copies of one piece: the later copy names the first in same_as
-case('the Substack copy names the site page', node.get(f'{SUBSTACK}/p/write-for-the-codec/', {}).get('same_as'), f'{MB}/f/')
-case('the first copy has no same_as', 'same_as' in node.get(f'{MB}/f/', {'same_as': 1}), False)
+# copies of one piece: every copy but the canonical one names it in same_as
+case('a page whose canonical is the Substack copy names that copy', node.get(f'{MB}/f/', {}).get('same_as'), f'{SUBSTACK}/p/write-for-the-codec/')
+case('the canonical Substack copy has no same_as', 'same_as' in node.get(f'{SUBSTACK}/p/write-for-the-codec/', {'same_as': 1}), False)
+case('without a canonical to another copy, the Substack copy names the site page',
+     node.get(f'{SUBSTACK}/p/a-piece-at-home-here/', {}).get('same_as'), f'{MB}/home-here/')
+case('... and the site page has no same_as', 'same_as' in node.get(f'{MB}/home-here/', {'same_as': 1}), False)
+case('three hosts naming one canonical copy: both other copies name it',
+     [node.get(i, {}).get('same_as') for i in (f'{MB}/agree/', f'{UTT}/blog/agree/', f'{SUBSTACK}/p/three-copies-agree-here/')],
+     [f'{SUBSTACK}/p/three-copies-agree-here/', f'{SUBSTACK}/p/three-copies-agree-here/', None])
+case('copies naming two different canonical copies tie nothing',
+     sorted(i for i in (f'{MB}/disagree/', f'{UTT}/blog/disagree/', f'{SUBSTACK}/p/three-copies-disagree-here/') if 'same_as' in node.get(i, {})), [])
 case('a title of two words ties nothing', sorted(i for i in (f'{MB}/g/', f'{SUBSTACK}/p/short-title/') if 'same_as' in node.get(i, {})), [])
 case('a title twice on one host ties nothing',
      sorted(i for i in (f'{MB}/h1/', f'{MB}/h2/', f'{SUBSTACK}/p/the-same-title-twice/') if 'same_as' in node.get(i, {})), [])
-case('a first copy dated after its copy ties nothing',
+case('under the host rank, a pick dated after its copy ties nothing',
      sorted(i for i in (f'{MB}/late/', f'{SUBSTACK}/p/a-piece-dated-later/') if 'same_as' in node.get(i, {})), [])
 case('same_as names a node of the graph', sorted(n['same_as'] for n in g['nodes'] if n.get('same_as') and n['same_as'] not in node), [])
 
