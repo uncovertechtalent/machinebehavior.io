@@ -22,7 +22,7 @@ PRIVATE = [
 ]
 
 
-# Terms this public repository may not name (a former employer, private shorthand) are not written here: the exports and
+# Terms this public repository may not name are not written here: the exports and
 # the docs import read them from the owner's term list at run time, the same file the conformity dry run takes with
 # --private-terms, and fail closed without it. TERMS stays empty in CI, where the builders check the public patterns only.
 TERMS = []

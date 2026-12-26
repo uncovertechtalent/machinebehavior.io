@@ -12,8 +12,9 @@ What is published and what is changed (decided by Stefan Coetzee, 2026-10-09):
 - In: vault/SRE (minus homelab/, .claude/, CLAUDE.md and the README mirror of Home.md) and the 28
   standards clusters under vault/pillars listed in STD_CLUSTERS.
 - Redacted mechanically: private IPv4 addresses and LAN shorthand (a leading-dot host number), e-mail addresses,
-  the owner's private terms (a former employer's name and the like, from the file in VAULT_PRIVATE_TERMS, never written
-  in this repository), home directory paths, host names under the owner's private domain.
+  the owner's private terms (from the file in VAULT_PRIVATE_TERMS, never written in this repository), home directory
+  paths, host names under the owner's private domain. A vault file or folder name that holds a private term stops the
+  import: a name becomes a public file name and URL and cannot be redacted.
 - The private user name comes from the environment variable VAULT_PRIVATE_USER; the import refuses to run without it
   (set VAULT_PRIVATE_USER=- to import without that redaction on purpose).
 - Sections headed as home-lab detail ("Homelab worked example") are dropped whole: they describe the owner's hosts, keys and weak spots.
@@ -209,6 +210,7 @@ def clean(body, rel, has_clause):
 
 
 def redact_text(s):
+    s = INVISIBLE.sub('', s)
     for _, rx, rep in REDACT:
         s = rx.sub(rep, s)
     return s
@@ -222,9 +224,26 @@ def git_dates(path):
         return (None, None)
 
 
+def term_in_names(slug, meta_out, body):
+    """The label of the first private term in a page's slug, front matter or body, else None. File and folder names
+    reach the slug, the origin line and folder titles unredacted, and a name cannot be redacted without breaking its
+    links, so a hit stops the import. Separators in names count as spaces, so a two-word term matches in a slug too."""
+    for t in [slug, *(str(v) for v in meta_out.values()), body]:
+        t = INVISIBLE.sub('', t)
+        for cand in (t, re.sub(r'[-_./]+', ' ', t)):
+            for label, rx in vault_export.TERMS:
+                if rx.search(cand):
+                    return label
+    return None
+
+
 def emit(space, slug, meta_out, body):
     if slug in KEEP.get(space, ()):
         sys.exit(f'import_vault_docs: vault page {space}/{slug} would overwrite the hand-written page scripts/docs/{space}/{slug}.md')
+    hit = term_in_names(slug, meta_out, body)
+    if hit:
+        sys.exit(f'import_vault_docs: a vault file or folder name holds a {hit}; rename it in the vault (the name becomes '
+                 'a public file name and URL, so it cannot be redacted).')
     lines = [f'{k}: {v}' for k, v in meta_out.items() if v not in (None, '', [])]
     (OUT / space / f'{slug}.md').write_text('\n'.join(lines) + '\n---\n' + body.strip('\n') + '\n', encoding='utf-8')
 

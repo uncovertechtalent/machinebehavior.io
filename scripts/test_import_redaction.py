@@ -49,8 +49,8 @@ class Guard(unittest.TestCase):
             self.assertTrue((Path(out) / "sre").exists())
 
     def test_refuses_without_the_term_list(self):
-        # The owner's private terms (a former employer's name) are not written in this repository; without the list the
-        # import stops rather than publish them by a silent miss.
+        # The owner's private terms are not written in this repository; without the list the import stops rather than
+        # publish them by a silent miss.
         with tempfile.TemporaryDirectory() as vault, tempfile.TemporaryDirectory() as out:
             env = {"VAULT_PRIVATE_USER": "-"}
             r = subprocess.run([sys.executable, str(SCRIPT), vault], capture_output=True, text=True,
@@ -74,14 +74,14 @@ class Guard(unittest.TestCase):
         import vault_export
         with tempfile.TemporaryDirectory() as d:
             terms = Path(d) / "terms.txt"
-            terms.write_text("employer = Examplecorp\n")
+            terms.write_text("example = Examplecorp\n")
             self.addCleanup(lambda: vault_export.TERMS.__setitem__(slice(None), []))
             found = vault_export.load_private_terms("test", env={"VAULT_PRIVATE_TERMS": str(terms)})
             text = "Numbers from Examplecorp, and from EXAMPLECORP again."
             for _, rx in found:
                 text = rx.sub("[private term]", text)
             self.assertEqual(text, "Numbers from [private term], and from [private term] again.")
-            self.assertEqual(vault_export.private_hits("the examplecorp report"), ["private term employer"])
+            self.assertEqual(vault_export.private_hits("the examplecorp report"), ["private term example"])
 
     def test_the_import_redacts_a_term_split_across_a_line_or_by_a_soft_hyphen(self):
         # End to end through the script: a two-word invented term broken over a line, and once with a soft hyphen inside.
@@ -92,11 +92,30 @@ class Guard(unittest.TestCase):
             (sre / "Home.md").write_text("# Home\n\nThe handbook.\n")
             (sre / "x.md").write_text("# A note\n\nNumbers from Example\nHoldings, and from Exam\u00adple Holdings again.\n")
             terms = Path(d) / "terms.txt"
-            terms.write_text("employer = Example Holdings\n")
+            terms.write_text("example = Example Holdings\n")
             run({"VAULT_PRIVATE_USER": "-", "VAULT_PRIVATE_TERMS": str(terms)}, vault, out)
             text = (Path(out) / "sre" / "x.md").read_text()
             self.assertIn("Numbers from [private term], and from [private term] again.", text)  # in the body and the summary
             self.assertNotIn("example", text.lower())
+
+    def test_a_term_in_a_file_or_folder_name_stops_the_import(self):
+        # A name becomes a public file name, URL and origin line and cannot be redacted, so the import stops and names
+        # only the label. Once in a note's file name, once in a folder name spelled as a slug.
+        for rel in ("Example Holdings notes.md", "example-holdings/x.md"):
+            with self.subTest(rel=rel), tempfile.TemporaryDirectory() as vault, tempfile.TemporaryDirectory() as out, \
+                    tempfile.TemporaryDirectory() as d:
+                sre = Path(vault) / "SRE"
+                (sre / rel).parent.mkdir(parents=True, exist_ok=True)
+                (sre / "Home.md").write_text("# Home\n\nThe handbook.\n")
+                (sre / rel).write_text("# A note\n\nNothing private in here.\n")
+                terms = Path(d) / "terms.txt"
+                terms.write_text("example = Example Holdings\n")
+                r = run({"VAULT_PRIVATE_USER": "-", "VAULT_PRIVATE_TERMS": str(terms)}, vault, out)
+                self.assertNotEqual(r.returncode, 0)
+                self.assertIn("private term example", r.stderr)
+                self.assertNotIn("holdings", r.stderr.lower())
+                written = [f.read_text().lower() for f in Path(out).rglob("*.md")]
+                self.assertFalse(any("holdings" in t for t in written))
 
     def test_a_home_path_is_redacted_in_both_spellings(self):
         # An agent's project folder spells the home path with hyphens (found on two published pages, 2026-12-16).

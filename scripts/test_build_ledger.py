@@ -52,7 +52,7 @@ def main():
     ok('the base file passes', bl.check(base()) == [], str(bl.check(base())))
     ok('an empty ledger passes', bl.check(bl.empty(GEN)) == [])
     # the owner's term list is read at run time and never written here; an invented term stands in for it
-    bl.ve.TERMS[:] = bl.ve.parse_terms('employer = Examplecorp')
+    bl.ve.TERMS[:] = bl.ve.parse_terms('example = Examplecorp')
     cases = [
         ('a key outside the contract', lambda d: d.__setitem__('extra', 1), 'keys outside'),
         ('a missing key', lambda d: d.pop('window_days'), 'missing keys'),
@@ -70,7 +70,7 @@ def main():
         ('a private address', lambda d: d['items'][0].__setitem__('title', 'box at 10.0.0.9 down'), 'private IPv4'),
         ('a host shorthand', lambda d: d['items'][0].__setitem__('title', 'rsyslog on .77'), 'LAN shorthand'),
         ('an e-mail address', lambda d: d['items'][0].__setitem__('title', 'mail someone@example.org'), 'e-mail'),
-        ('a term of the owner\'s private list', lambda d: d['items'][0].__setitem__('title', 'Examplecorp numbers'), 'private term employer'),
+        ('a term of the owner\'s private list', lambda d: d['items'][0].__setitem__('title', 'Examplecorp numbers'), 'private term example'),
         ('a home path', lambda d: d['items'][0].__setitem__('title', 'fix ~/vault/x'), 'home path'),
         ('a placeholder word', lambda d: d['items'][0].__setitem__('title', 'TODO later'), 'placeholder'),
         ('a bad area', lambda d: d['items'][0].__setitem__('area', 'sales'), 'items[0].area'),
