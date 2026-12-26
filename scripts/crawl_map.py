@@ -202,6 +202,13 @@ if not subs:  # RSS fallback
             if pd:
                 try: DATES[u] = datetime.datetime.strptime(pd.group(1).strip()[:16], '%a, %d %b %Y').strftime('%Y-%m-%d')
                 except ValueError: pass
+NAMED = list(subs)  # what the archive or the feed named, for the report; the carried-forward posts below are not in it
+if subs and SUB_SOURCE == 'feed':  # the feed holds the newest posts only: keep the older ones of the previous snapshot (#425)
+    older = [n for n in PREV['nodes'] if n.get('kind') == 'substack' and '/p/' in n['id'] and n['id'] not in subs]
+    for n in older:
+        subs.append(n['id']); add_node(n['id'], 'substack', n.get('title'), 'substack')
+    if older:
+        print(f'substack feed lists {len(NAMED)} posts, carried forward {len(older)} older ones', file=sys.stderr)
 if not subs:  # last resort: posts known from the previous snapshot
     SUB_SOURCE = 'previous'
     for n in PREV['nodes']:
@@ -374,7 +381,7 @@ os.makedirs(os.path.dirname(OUT) or '.', exist_ok=True)
 json.dump(out, open(OUT, 'w'), indent=1)
 if REPORT:  # what this crawl could and could not read, so map_guard.py can tell a removed page from a failed one (ADR-0064)
     json.dump({'generated': out['generated'], 'sitemaps': SITEMAPS, 'listed': sorted(set(pages)),
-               'substack': {'host': SUBSTACK, 'limit': ARCHIVE_LIMIT, 'source': SUB_SOURCE, 'listed': sorted(set(subs))},
+               'substack': {'host': SUBSTACK, 'limit': ARCHIVE_LIMIT, 'source': SUB_SOURCE, 'listed': sorted(set(NAMED))},
                'gone': sorted(GONE), 'failed': sorted(FAILED - GONE)}, open(REPORT, 'w'), indent=1)
 from collections import Counter
 print('nodes', len(out['nodes']), Counter(n['kind'] for n in out['nodes']))
