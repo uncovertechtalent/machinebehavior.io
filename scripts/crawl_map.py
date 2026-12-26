@@ -175,13 +175,14 @@ ARGS = [a for a in sys.argv[1:] if not a.startswith('--report=')]
 REPORT = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--report=')), None)
 OUT = ARGS[0] if ARGS else 'graph.json'
 SUB_SOURCE = 'archive'
+ARCHIVE_LIMIT = 50  # posts asked of the Substack archive; the report names it, because a full listing proves no removal
 try:
     PREV = json.load(open(OUT))
 except Exception:
     PREV = {'nodes': [], 'links': []}
 subs = []
 try:
-    arch = json.loads(get(f'https://{SUBSTACK}/api/v1/archive?sort=new&limit=50') or '[]')
+    arch = json.loads(get(f'https://{SUBSTACK}/api/v1/archive?sort=new&limit={ARCHIVE_LIMIT}') or '[]')
     for p in arch:
         u = norm(p.get('canonical_url', ''))
         if u:
@@ -373,7 +374,7 @@ os.makedirs(os.path.dirname(OUT) or '.', exist_ok=True)
 json.dump(out, open(OUT, 'w'), indent=1)
 if REPORT:  # what this crawl could and could not read, so map_guard.py can tell a removed page from a failed one (ADR-0064)
     json.dump({'generated': out['generated'], 'sitemaps': SITEMAPS, 'listed': sorted(set(pages)),
-               'substack': {'source': SUB_SOURCE, 'listed': sorted(set(subs))},
+               'substack': {'host': SUBSTACK, 'limit': ARCHIVE_LIMIT, 'source': SUB_SOURCE, 'listed': sorted(set(subs))},
                'gone': sorted(GONE), 'failed': sorted(FAILED - GONE)}, open(REPORT, 'w'), indent=1)
 from collections import Counter
 print('nodes', len(out['nodes']), Counter(n['kind'] for n in out['nodes']))

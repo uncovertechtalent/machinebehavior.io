@@ -111,6 +111,8 @@ with tempfile.TemporaryDirectory() as t:
     case('outage keeps the live map', node_ids(out), set(everything))
     case('outage names the site', any('tychat.io' in r for r in decided(dec)['reasons']), True)
     case('outage verdict fails', quiet(map_guard.verdict, dec), 1)
+    # The guard step after a refused crawl: the live map is deployed unchanged, so check passes, even with the sitemap down.
+    case('check passes on the live map after an outage', quiet(map_guard.check, out, live, report=rep_outage), 0)
     # The same outage with the sitemap read but its pages failing: still refused, page by page.
     rep_failing = report(d, 'r_failing.json', all_listed + ids(MB, 30, 'new'), failed=ty, sub_listed=posts)
     case('failing pages are refused', quiet(map_guard.pick, out, outage, old, live, report=rep_failing), 'live')
@@ -136,6 +138,13 @@ with tempfile.TemporaryDirectory() as t:
                            sub_listed=posts)
     case('failed sitemap is refused', quiet(map_guard.pick, out, grown, old, live, report=rep_nositemap, decision=dec), 'live')
     case('failed sitemap is named', any('uncovertechtalent.com: the sitemap could not be read' in r for r in decided(dec)['reasons']), True)
+    case('check passes on the live map after a failed sitemap', quiet(map_guard.check, out, live, report=rep_nositemap), 0)
+    # The hosts and the archive limit come from the report: a site the report names is a site, whatever the defaults.
+    new_site = 'https://example.org'
+    with_new = graph(d, 'with_new.json', '2026-12-25T00:00Z', everything + [f'{new_site}/a/'], link)
+    rep_new_site = report(d, 'r_new_site.json', all_listed + [f'{new_site}/a/'], sub_listed=posts,
+                          sitemaps={'machinebehavior.io': True, 'tychat.io': True, 'uncovertechtalent.com': True, 'example.org': False})
+    case('a site named in the report counts as a site', quiet(map_guard.pick, out, grown, with_new, missing, report=rep_new_site), 'committed')
     # A post missing from the feed is not removed: the feed holds the newest posts only. Nor from a full archive listing.
     rep_feed = report(d, 'r_feed.json', all_listed, sub_source='feed', sub_listed=[p for p in posts if p != posts[1]])
     case('a post missing from the feed is refused', quiet(map_guard.pick, out, no_post, old, live, report=rep_feed), 'live')

@@ -34,7 +34,7 @@ Stefan Coetzee decided on 25 December 2026 that the guard compares addresses ins
   - anything else lost refuses the crawl.
 - **Per site.** A site whose sitemap could not be read refuses the crawl: its pages are not carried forward, and the next deploy tries again. A site that loses more than 10% of its pages in one crawl refuses it too, even when each loss looks explained, so an outage of one site cannot hide behind growth on another, and a short sitemap cannot empty a site.
 - **No report, no losses.** A crawl that left no report (it failed or overran its time) is taken only if it lost nothing.
-- **Guard.** `map_guard.py check`, a blocking step, compares the graph about to be deployed with the live graph by the same rules, and fails when it loses an address the report cannot explain, has an older `generated`, or the live graph cannot be read.
+- **Guard.** `map_guard.py check`, a blocking step, compares the graph about to be deployed with the live graph by the same address rules, without the per-site rules (a refused crawl deploys the unchanged baseline, which must pass), and fails when it loses an address the report cannot explain, has an older `generated`, or the live graph cannot be read.
 - **A refusal is visible.** `pick` writes its decision, with every refused and every accepted loss. The step "Map crawl taken" runs after the deploy, writes the reasons to the job summary, and turns red when the crawl was refused. It is `continue-on-error`, so a refused map never stops the site or the jobs after it (IndexNow): the site deploys with the previous map.
 
 ## Consequences

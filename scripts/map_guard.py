@@ -41,7 +41,8 @@ import datetime, json, os, shutil, sys
 from urllib.parse import urlparse
 
 MARKER = '[map-rollback-intended]'
-SITE_HOSTS = ('machinebehavior.io', 'tychat.io', 'uncovertechtalent.com')  # crawl_map.SITES
+# Used only when a report does not name them; crawl_map.py writes the sites, the Substack host and the archive limit.
+SITE_HOSTS = ('machinebehavior.io', 'tychat.io', 'uncovertechtalent.com')
 SUBSTACK = 'coetzeestefan.substack.com'
 MAX_SITE_DROP = 0.10  # share of a site's pages one crawl may lose
 SUBSTACK_ARCHIVE_LIMIT = 50  # crawl_map.py asks the archive for at most this many posts
@@ -97,9 +98,10 @@ def load_report(path):
     return None
 
 
-def judge(old, new, report):
+def judge(old, new, report, per_site=True):
     """Compare by address. Returns (refusals, accepted): refusals are the reasons not to take `new` over `old`,
-    accepted the lost addresses with the reason each loss is explained."""
+    accepted the lost addresses with the reason each loss is explained. per_site adds the rules about a whole site (a
+    failed sitemap, more than 10% lost); `check` leaves them out, because a refused crawl deploys the unchanged baseline."""
     new_ids = {n['id'] for n in new['nodes']}
     lost = [n for n in old['nodes'] if n['id'] not in new_ids]
     refusals, accepted = [], []
@@ -109,15 +111,18 @@ def judge(old, new, report):
         return refusals, accepted
     gone, failed, listed = set(report['gone']), set(report['failed']), set(report['listed'])
     sitemaps, sub = report['sitemaps'], report.get('substack') or {}
-    for host in SITE_HOSTS:
-        if not sitemaps.get(host):
-            refusals.append(f'{host}: the sitemap could not be read, so its pages are not carried forward')
+    hosts = tuple(sitemaps) or SITE_HOSTS  # the crawler names the sites it crawled
+    sub_host, sub_limit = sub.get('host') or SUBSTACK, sub.get('limit') or SUBSTACK_ARCHIVE_LIMIT
+    if per_site:
+        for host in hosts:
+            if not sitemaps.get(host):
+                refusals.append(f'{host}: the sitemap could not be read, so its pages are not carried forward')
     explained, rest = {}, []
     for n in lost:
         u, host = n['id'], urlparse(n['id']).netloc
         if u in gone:
             explained[u] = 'answers 404 or 410'
-        elif host in SITE_HOSTS:
+        elif host in hosts:
             if u in failed:
                 refusals.append(f'{u}: lost, and it failed to load')
             elif not sitemaps.get(host):
@@ -126,11 +131,11 @@ def judge(old, new, report):
                 refusals.append(f'{u}: lost, although the sitemap lists it')
             else:
                 explained[u] = 'its sitemap no longer lists it'
-        elif host == SUBSTACK and n.get('kind') == 'substack':
+        elif host == sub_host and n.get('kind') == 'substack':
             if sub.get('source') != 'archive':
                 refusals.append(f'{u}: lost, and only the feed or the previous graph listed the posts (the feed holds the newest only)')
-            elif len(sub.get('listed') or []) >= SUBSTACK_ARCHIVE_LIMIT:
-                refusals.append(f'{u}: lost, and the archive listing is full ({SUBSTACK_ARCHIVE_LIMIT}), so older posts are not in it')
+            elif len(sub.get('listed') or []) >= sub_limit:
+                refusals.append(f'{u}: lost, and the archive listing is full ({sub_limit}), so older posts are not in it')
             elif u in set(sub.get('listed') or []):
                 refusals.append(f'{u}: lost, although the Substack listing names it')
             else:
@@ -147,7 +152,7 @@ def judge(old, new, report):
             refusals.append(f'{u}: lost, and a page that linked to it failed to load or is missing ({bad[0]})')
         else:
             explained[u] = 'no page that loaded links to it any more'
-    for host in SITE_HOSTS + (SUBSTACK,):
+    for host in (hosts + (sub_host,)) if per_site else ():
         had = sum(1 for n in old['nodes'] if urlparse(n['id']).netloc == host)
         lose = sum(1 for n in lost if urlparse(n['id']).netloc == host)
         if had and lose > MAX_SITE_DROP * had:
@@ -215,7 +220,7 @@ def check(out, live, intended=False, report=None):
         problems.append('the live graph could not be read, so the deploy cannot show it keeps the map')
     else:
         print(f'deploying {stats(o)} | live {stats(l)}')
-        refusals, _ = judge(l, o, load_report(report) if report else None)
+        refusals, _ = judge(l, o, load_report(report) if report else None, per_site=False)
         problems += refusals
         if o['generated'] < l['generated']:
             problems.append(f"generated goes back from {l['generated']} to {o['generated']}")
