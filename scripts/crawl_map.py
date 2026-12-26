@@ -202,11 +202,21 @@ if not subs:  # RSS fallback
             if pd:
                 try: DATES[u] = datetime.datetime.strptime(pd.group(1).strip()[:16], '%a, %d %b %Y').strftime('%Y-%m-%d')
                 except ValueError: pass
+CARRIED = set()  # posts kept from the previous snapshot, not named by any listing
+NAMED = list(subs)  # what the archive or the feed named, for the report; the carried-forward posts below are not in it
+if subs and SUB_SOURCE == 'feed':  # the feed holds the newest posts only: keep the older ones of the previous snapshot (#425)
+    older = [n for n in PREV['nodes'] if n.get('kind') == 'substack' and '/p/' in n['id'] and n['id'] not in subs]
+    for n in older:
+        subs.append(n['id']); add_node(n['id'], 'substack', n.get('title'), 'substack')
+    CARRIED.update(n['id'] for n in older)
+    if older:
+        print(f'substack feed lists {len(NAMED)} posts, carried forward {len(older)} older ones', file=sys.stderr)
 if not subs:  # last resort: posts known from the previous snapshot
     SUB_SOURCE = 'previous'
     for n in PREV['nodes']:
         if n.get('kind') == 'substack' and '/p/' in n['id']:
             subs.append(n['id']); add_node(n['id'], 'substack', n.get('title'), 'substack')
+    CARRIED.update(subs)
     print(f'substack listing unreachable, carried forward {len(subs)} posts', file=sys.stderr)
 
 for u in sorted(set(pages)) + subs:
@@ -259,6 +269,14 @@ for u in sorted(set(pages)) + subs:
         elif tk == 'substack':
             add_node(tgt, 'substack', None, 'substack')
         add_edge(u, tgt, lk)
+
+# a carried-forward post that now answers 404 or 410 was deleted: it leaves the map, unless a page still links to it
+for u in sorted(CARRIED & GONE):
+    if not any(b == u and a != u for a, b in edges):
+        nodes.pop(u, None)
+        for key in [k for k in edges if u in k]:
+            del edges[key]
+        print('  dropped deleted post', u, file=sys.stderr)
 
 # carry forward: for any page we could not fetch, keep its outgoing links from the previous snapshot
 prev_nodes = {n['id']: n for n in PREV['nodes']}
@@ -374,7 +392,7 @@ os.makedirs(os.path.dirname(OUT) or '.', exist_ok=True)
 json.dump(out, open(OUT, 'w'), indent=1)
 if REPORT:  # what this crawl could and could not read, so map_guard.py can tell a removed page from a failed one (ADR-0064)
     json.dump({'generated': out['generated'], 'sitemaps': SITEMAPS, 'listed': sorted(set(pages)),
-               'substack': {'host': SUBSTACK, 'limit': ARCHIVE_LIMIT, 'source': SUB_SOURCE, 'listed': sorted(set(subs))},
+               'substack': {'host': SUBSTACK, 'limit': ARCHIVE_LIMIT, 'source': SUB_SOURCE, 'listed': sorted(set(NAMED))},
                'gone': sorted(GONE), 'failed': sorted(FAILED - GONE)}, open(REPORT, 'w'), indent=1)
 from collections import Counter
 print('nodes', len(out['nodes']), Counter(n['kind'] for n in out['nodes']))
