@@ -14,7 +14,8 @@ waiting first, the done lane the newest closed first. No link: a bead has no pub
 
 The contract allows exactly the keys below, fixed forms for every value, and as free text only a record's title, which
 may hold no control character and none of the private patterns of scripts/vault_export.py (a private address, a host
-shorthand, an e-mail address, a home path, the former employer). A record that breaks the contract keeps the whole file
+shorthand, an e-mail address, a home path; the owner's private terms are checked at export, where the list is read). A
+record that breaks the contract keeps the whole file
 off the page: the check names the record, and the fix happens at the source. The Conformity checks job runs --check.
 Stdlib only. Tests: python3 scripts/test_build_ledger.py.
 """
