@@ -18,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       map_rollback_intended:
-        description: "Deploy even if the map shrinks by more than 5% or goes back in time (ADR-0056)"
+        description: "Deploy even if the map loses addresses the crawl cannot explain, a site loses more than 10%, or the map goes back in time (ADR-0064)"
         type: boolean
         default: false
 
