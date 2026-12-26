@@ -26,13 +26,14 @@ PRIVATE = [
 # the docs import read them from the owner's term list at run time, the same file the conformity dry run takes with
 # --private-terms, and fail closed without it. TERMS stays empty in CI, where the builders check the public patterns only.
 TERMS = []
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TERM_LINE = re.compile(r"^([A-Za-z0-9][A-Za-z0-9_.-]*)\s+=\s+(\S.*)$")
 
 
 def parse_terms(text):
     """[(label, regex)] from a term list: "label = term", "label = re:expression", or a bare term per line; # starts a
-    comment. The format of the conformity check private.terms. A literal term matches without case, on word boundaries.
-    Errors name the line, never the term."""
+    comment. The format of the conformity check private.terms: a copy of pt_terms() in .github/actions/conformity/run.py,
+    so change both together. A literal term matches without case, on word boundaries. Errors name the line, never the term."""
     terms, seen = [], set()
     for n, raw in enumerate(text.splitlines(), 1):
         line = raw.strip()
@@ -68,6 +69,8 @@ def load_private_terms(script, env=None):
     if path == '-':
         TERMS[:] = []
         return TERMS
+    if path and os.path.realpath(path).startswith(os.path.realpath(REPO) + os.sep):
+        sys.exit(f'{script}: VAULT_PRIVATE_TERMS names a file inside this repository, where it could be committed; keep the list outside it.')
     if not path:
         sys.exit(f'{script}: set VAULT_PRIVATE_TERMS to the file of terms this public repository may not name (the list '
                  'the conformity dry run takes with --private-terms), or VAULT_PRIVATE_TERMS=- to run without it on purpose.')

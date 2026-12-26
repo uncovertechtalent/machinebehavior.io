@@ -71,7 +71,9 @@ if _priv_user != '-':
         ('user name', re.compile(r'\b' + _u + r'\b'), '[user]'),
     ]
 # The private terms come from the owner's term list (VAULT_PRIVATE_TERMS); the import stops without it, like the user name.
-REDACT += [(label, rx, '[private term]') for label, rx in vault_export.load_private_terms('import_vault_docs.py')]
+# The report (scripts/docs/IMPORT-REPORT.md) is committed: it names every private term 'private term', never its label.
+REDACT += [('private term', rx, '[private term]') for _, rx in vault_export.load_private_terms('import_vault_docs.py')]
+INVISIBLE = re.compile('[\u00ad\u200b-\u200d\u2060\ufeff]')  # a soft hyphen or zero-width character must not split a term
 PLACEHOLDER = [(re.compile(r'\bTODO\b'), 'to do'), (re.compile(r'\bTBD\b'), 'to be decided'), (re.compile(r'\bLINK PENDING\b'), 'link to follow')]
 
 report = []
@@ -192,7 +194,7 @@ def clean(body, rel, has_clause):
         lines_out.append(ln)
     if dropped:
         report.append(f'- `{rel}`: {dropped} blockquote lines dropped unread (clause note)')
-    body = '\n'.join(lines_out)
+    body = INVISIBLE.sub('', '\n'.join(lines_out))
     for name, rx, rep in REDACT:
         hits = rx.findall(body)
         if hits:

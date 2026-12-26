@@ -75,13 +75,28 @@ class Guard(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             terms = Path(d) / "terms.txt"
             terms.write_text("employer = Examplecorp\n")
+            self.addCleanup(lambda: vault_export.TERMS.__setitem__(slice(None), []))
             found = vault_export.load_private_terms("test", env={"VAULT_PRIVATE_TERMS": str(terms)})
             text = "Numbers from Examplecorp, and from EXAMPLECORP again."
             for _, rx in found:
                 text = rx.sub("[private term]", text)
             self.assertEqual(text, "Numbers from [private term], and from [private term] again.")
             self.assertEqual(vault_export.private_hits("the examplecorp report"), ["private term employer"])
-            vault_export.TERMS[:] = []
+
+    def test_the_import_redacts_a_term_split_across_a_line_or_by_a_soft_hyphen(self):
+        # End to end through the script: a two-word invented term broken over a line, and once with a soft hyphen inside.
+        # The fixture vault has no standards clusters, so the run stops after writing the SRE space; that part is enough.
+        with tempfile.TemporaryDirectory() as vault, tempfile.TemporaryDirectory() as out, tempfile.TemporaryDirectory() as d:
+            sre = Path(vault) / "SRE"
+            sre.mkdir()
+            (sre / "Home.md").write_text("# Home\n\nThe handbook.\n")
+            (sre / "x.md").write_text("# A note\n\nNumbers from Example\nHoldings, and from Exam\u00adple Holdings again.\n")
+            terms = Path(d) / "terms.txt"
+            terms.write_text("employer = Example Holdings\n")
+            run({"VAULT_PRIVATE_USER": "-", "VAULT_PRIVATE_TERMS": str(terms)}, vault, out)
+            text = (Path(out) / "sre" / "x.md").read_text()
+            self.assertIn("Numbers from [private term], and from [private term] again.", text)  # in the body and the summary
+            self.assertNotIn("example", text.lower())
 
     def test_a_home_path_is_redacted_in_both_spellings(self):
         # An agent's project folder spells the home path with hyphens (found on two published pages, 2026-12-16).
