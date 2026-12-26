@@ -79,3 +79,30 @@ test('it prints counts only, no titles', () => {
   const out = execFileSync(process.execPath, [SCRIPT, run(graph).file], { encoding: 'utf8' });
   assert.ok(!out.includes('codec') && !out.includes('machinebehavior.io'), out);
 });
+
+// The page (map/index.html, makeSim) and this script define the same forces, so the deployed x and y match what the
+// page would compute. The page also places navigation links, which this script leaves out: those two clauses are the
+// only difference allowed. A change to one copy without the other fails here.
+test('the page and the script define the same forces', () => {
+  const chain = src => {
+    const from = src.indexOf('d3.forceSimulation(ns)'), to = src.indexOf('.stop()', from);
+    assert.ok(from >= 0 && to > from, 'no force chain found');
+    return src.slice(from, to).replace(/\s+/g, '');
+  };
+  const page = chain(readFileSync(join(dirname(SCRIPT), '..', 'map', 'index.html'), 'utf8'))
+    .replace("l.kind==='nav'?120:", '').replace("l.kind==='nav'?0.02:", '');
+  assert.equal(page, chain(readFileSync(SCRIPT, 'utf8')));
+});
+
+// The deployed x and y depend on the degree and radius of each node and on the first run too, not only on the forces.
+test('the page and the script count degree, size circles and run the first layout the same way', () => {
+  const pageSrc = readFileSync(join(dirname(SCRIPT), '..', 'map', 'index.html'), 'utf8'), script = readFileSync(SCRIPT, 'utf8');
+  const deg = "if (l.kind === 'body') { l.source.deg++; l.target.deg++; }";
+  assert.ok(pageSrc.includes(deg) && script.includes(deg), 'degree counts body links in both');
+  const radius = s => (s.match(/n\.r = ([^;]+);/) || [])[1];
+  assert.equal(radius(pageSrc), radius(script));
+  const pageFirst = pageSrc.match(/arrange\(([\d.]+), (\d+), \(ns, to\) => \{[^\n]*begin\(\)/);
+  const scriptAlpha = script.match(/sim\.alpha\(([\d.]+)\)/), scriptTicks = script.match(/i < (\d+); i\+\+\) sim\.tick\(\)/);
+  assert.ok(pageFirst && scriptAlpha && scriptTicks, 'first run found in both');
+  assert.deepEqual([pageFirst[1], pageFirst[2]], [scriptAlpha[1], scriptTicks[1]]);
+});

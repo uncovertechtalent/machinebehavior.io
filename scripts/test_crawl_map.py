@@ -81,6 +81,7 @@ PAGES = {
     '/h1/': page('The same title twice', '<p>One.</p>'),
     '/h2/': page('The same title twice', '<p>Two.</p>'),
     '/late/': page('A piece dated later', '<p>Dated after its Substack copy.</p>', date='2026-10-05'),
+    '/linker/': page('A page that links the flipping piece', '<p><a href="/flip/">the piece</a></p>'),
 }
 SUBSTACK = 'https://coetzeestefan.substack.com'
 ARCHIVE = [{'canonical_url': f'{SUBSTACK}/p/{slug}', 'title': title, 'post_date': f'{date}T08:00:00.000Z'}
@@ -90,18 +91,21 @@ ARCHIVE = [{'canonical_url': f'{SUBSTACK}/p/{slug}', 'title': title, 'post_date'
                                      ('three-copies-disagree-here', 'Three copies disagree here', '2026-09-26'),
                                      ('short-title', 'Short title', '2026-09-22'),
                                      ('the-same-title-twice', 'The same title twice', '2026-09-23'),
-                                     ('a-piece-dated-later', 'A piece dated later', '2026-10-01')]]
+                                     ('a-piece-dated-later', 'A piece dated later', '2026-10-01'),
+                                     ('a-piece-that-flips-copies', 'A piece that flips copies', '2026-09-20')]]
 UTT = 'https://uncovertechtalent.com'
 UTT_PAGES = {
     '/blog/agree/': page('Three copies agree here', '<p>Two.</p>', frame=False, canonical=f'{SUBSTACK}/p/three-copies-agree-here'),
     '/blog/disagree/': page('Three copies disagree here', '<p>Two.</p>', frame=False, canonical=f'{MB}/disagree/'),
 }
 UTT_SITEMAP = '<urlset>' + ''.join(f'<url><loc>{UTT}{p}</loc></url>' for p in UTT_PAGES) + '</urlset>'
-SITEMAP = '<urlset>' + ''.join(f'<url><loc>{MB}{p}</loc></url>' for p in [*PAGES, '/e/', '/gone/']) + '</urlset>'
+SITEMAP = '<urlset>' + ''.join(f'<url><loc>{MB}{p}</loc></url>' for p in [*PAGES, '/e/', '/gone/', '/flip/']) + '</urlset>'
 # /e/ is in the sitemap and linked from /b/ but fails to load: its links come from the previous graph, which still holds
 # an old address, a file, and the frame links (brand link, CTO button) as body links, as the live graph did before this fix
 PREV = {'generated': '2026-01-01T00:00Z',
-        'nodes': [{'id': f'{MB}{p}', 'title': p, 'kind': 'page', 'site': 'mb'} for p in ('/e/', '/claims/', '/e/index.html.md')],
+        'nodes': [{'id': f'{MB}{p}', 'title': p, 'kind': 'page', 'site': 'mb'} for p in ('/e/', '/claims/', '/e/index.html.md')]
+                 + [{'id': f'{MB}/flip/', 'title': 'A piece that flips copies', 'kind': 'page', 'site': 'mb',
+                     'same_as': f'{SUBSTACK}/p/a-piece-that-flips-copies/'}],
         'links': [{'source': f'{MB}/e/', 'target': f'{MB}{p}', 'kind': 'body'}
                   for p in ('/claims/', '/e/index.html.md', '/', '/your-next-cto/')]}
 
@@ -228,6 +232,10 @@ case('a title twice on one host ties nothing',
      sorted(i for i in (f'{MB}/h1/', f'{MB}/h2/', f'{SUBSTACK}/p/the-same-title-twice/') if 'same_as' in node.get(i, {})), [])
 case('under the host rank, a pick dated after its copy ties nothing',
      sorted(i for i in (f'{MB}/late/', f'{SUBSTACK}/p/a-piece-dated-later/') if 'same_as' in node.get(i, {})), [])
+# /flip/ fails to load this time, so its canonical link is unknown; it keeps the tie of the previous snapshot instead of
+# letting the host rank flip it (machinebehavior.io ranks before Substack).
+case('a page that failed to load keeps its previous copy tie', node.get(f'{MB}/flip/', {}).get('same_as'), f'{SUBSTACK}/p/a-piece-that-flips-copies/')
+case('... and the copy it names has no same_as', 'same_as' in node.get(f'{SUBSTACK}/p/a-piece-that-flips-copies/', {'same_as': 1}), False)
 case('same_as names a node of the graph', sorted(n['same_as'] for n in g['nodes'] if n.get('same_as') and n['same_as'] not in node), [])
 
 # the crawl report that scripts/map_guard.py reads (ADR-0064)

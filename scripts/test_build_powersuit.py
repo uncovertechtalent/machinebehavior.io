@@ -134,6 +134,10 @@ def main():
     case('hand text: a release name stops the build', stops(lambda: bp.hand_text_stops(kb3, rel, '<p>Pinned to v0.2.0.</p>')), 2)
     case('hand text: a wrong count in a meta description stops the build',
          stops(lambda: bp.hand_text_stops(kb3, rel, '<meta name="description" content="19 Claude Code plugins">')), 2)
+    case('hand text: a link into the repository at a tag stops the build',
+         stops(lambda: bp.hand_text_stops(kb3, rel, '<p>See the <a href="https://github.com/uncovertechtalent/cto-powersuit/blob/v0.9.0/README.md#vault">private boundary</a>.</p>')), 2)
+    case('hand text: a link into the repository at main passes',
+         stops(lambda: bp.hand_text_stops(kb3, rel, '<p>See the <a href="https://github.com/uncovertechtalent/cto-powersuit/blob/main/README.md#vault">private boundary</a>.</p>')), 0)
     case('hand text: another licence stops the build', stops(lambda: bp.hand_text_stops(kb3, rel, '<p>The license is Apache-2.0.</p>')), 2)
     case('hand text: a count in words stops the build when it differs',
          stops(lambda: bp.hand_text_stops(kb3, rel, '<p>Four plugins for the knowledge layer.</p>')), 2)

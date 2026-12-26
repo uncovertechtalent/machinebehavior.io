@@ -66,7 +66,7 @@
   .toggle { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; color: var(--mb-text-soft); margin-bottom: 10px; }
   .toggle input { accent-color: var(--mb-amber); }
   .btn { width: 100%; font: 600 13px var(--mb-font-sans); padding: 8px 10px; border: 1px solid var(--mb-text); background: var(--mb-surface-raised); color: var(--mb-text);
-    border-radius: 8px; cursor: pointer; }
+    border-radius: 8px; cursor: pointer; margin-bottom: 10px; }
   .btn:hover { background: var(--mb-surface-sunken); }
   .collapse { position: absolute; right: 10px; top: 8px; width: 34px; height: 34px; background: none; border: 0; color: var(--mb-text-dim); font-size: 20px; cursor: pointer; border-radius: 8px; }
   .panel.min .body { display: none; }
@@ -131,14 +131,15 @@
     <div class="body" id="pbody">
       <p class="sub">The public part of the second brain: every published page, post, repo and thread, and the links between them. Click a circle to read it.</p>
       <div class="stats" id="stats"></div>
+      <!-- the two actions first, so they stay on screen in a low window; the legend may scroll -->
+      <label class="toggle"><input type="checkbox" id="nav"> Show navigation links</label>
+      <button type="button" class="btn" id="fit">Fit the map to the window</button>
       <label class="vh" for="q">Filter the map by title or description</label>
       <input id="q" type="search" placeholder="Filter by title or description" autocomplete="off">
       <div class="listhead" id="listhead"></div>
       <ul class="list" id="list"></ul>
       <fieldset class="filters" id="filters"><legend class="vh">Show on the map</legend></fieldset>
-      <div class="sizekey"><svg width="62" height="22" viewBox="0 0 62 22" aria-hidden="true" fill="currentColor"><circle cx="5" cy="11" r="3"/><circle cx="22" cy="11" r="6"/><circle cx="48" cy="11" r="10"/></svg><span>A bigger circle has more links</span></div>
-      <label class="toggle"><input type="checkbox" id="nav"> Show navigation links</label>
-      <button type="button" class="btn" id="fit">Fit the map to the window</button>
+      <div class="sizekey" data-md-skip><svg width="62" height="22" viewBox="0 0 62 22" aria-hidden="true" fill="currentColor"><circle cx="5" cy="11" r="3"/><circle cx="22" cy="11" r="6"/><circle cx="48" cy="11" r="10"/></svg><span>A bigger circle has more links</span></div>
       <!-- mb:foot --><footer class="mb-foot"><div class="mb-foot-in"><p class="mb-foot-site"><a href="/"><span aria-hidden="true">🛋️</span> Machine Behavior</a> · Stefan Coetzee</p><p class="mb-foot-conf"><span class="conf mono" data-conformity>conformity: <a class="mono" href="/conformity/">latest run</a></span> · self-assessment, not a certification</p><p class="mb-foot-licence">Text, images, and data: <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, credit "Stefan Coetzee, machinebehavior.io" with a link to the page. Quotations from other works keep their authors&#x27; rights, and model output keeps any terms its provider sets. Code: <a href="https://github.com/uncovertechtalent/machinebehavior.io/blob/main/LICENSE">MIT</a>.</p><nav class="mb-foot-links" aria-label="This page"><a href="https://github.com/uncovertechtalent/machinebehavior.io/blob/main/map/index.html">Page source</a><a href="https://github.com/uncovertechtalent/machinebehavior.io/commits/main/map/index.html">History</a><a href="https://github.com/uncovertechtalent/machinebehavior.io/issues/new?title=Page%20%2Fmap%2F%3A%20">Report an issue</a></nav><nav class="mb-foot-legal" aria-label="Legal"><a href="/impressum/">Impressum</a><a href="/privacy/">Privacy</a></nav></div></footer><script src="/conformity/footer.js" defer></script><script src="/inside/bar.js" defer></script><!-- /mb:foot -->
     </div>
   </aside>
@@ -213,13 +214,21 @@
   let hover = null, selected = null, lastPointer = 'mouse', userMoved = false, opener = null;
   let savedView = null, savedMoved = false, movedInSheet = false, panelWasOpen = true;
   let W = 0, H = 0, DPR = 1, t = d3.zoomIdentity, layoutRun = 0;
-  let vis = [], vlinks = [], neigh = new Map(), match = null, areas = [];
+  let vis = [], vlinks = [], dlinks = [], neigh = new Map(), match = null, areas = [];
   const rad = n => Math.max(n.r, 1.8 / t.k);
 
   function recompute() {
     vis = nodes.filter(n => on[n.key] !== false);
     const vs = new Set(vis);
     vlinks = links.filter(l => (showNav || l.kind !== 'nav') && vs.has(l.source) && vs.has(l.target));
+    // Two pages that link each other are one line on the canvas, not two on top of each other; the stronger kind draws.
+    // The forces keep both links, so the layout stays the one scripts/layout_map.cjs computed.
+    const RANK = { same: 0, tree: 1, body: 2, nav: 3 }, pair = new Map();
+    for (const l of vlinks) {
+      const key = l.source.id < l.target.id ? l.source.id + '\n' + l.target.id : l.target.id + '\n' + l.source.id, had = pair.get(key);
+      if (!had || (RANK[l.kind] ?? 2) < (RANK[had.kind] ?? 2)) pair.set(key, l);
+    }
+    dlinks = [...pair.values()];
     neigh = new Map(vis.map(n => [n, new Set()]));
     for (const l of vlinks) { neigh.get(l.source).add(l.target); neigh.get(l.target).add(l.source); }
     const groups = new Map();
@@ -358,7 +367,7 @@
     const focus = hover || selected, hl = focus ? neigh.get(focus) || new Set() : null;
     const lit = n => (!focus || n === focus || hl.has(n)) && (!match || match.has(n));
     const P = { body: new Path2D(), nav: new Path2D(), tree: new Path2D(), same: new Path2D(), dim: new Path2D(), active: new Path2D() };
-    for (const l of vlinks) {
+    for (const l of dlinks) {
       const a = l.source, b = l.target, active = focus && (a === focus || b === focus);
       const dimmed = (focus && !active) || (match && !(match.has(a) || match.has(b)));
       const p = active ? P.active : dimmed ? P.dim : P[l.kind] || P.body; p.moveTo(a.x, a.y); p.lineTo(b.x, b.y);
@@ -560,7 +569,7 @@
   boot();
 
   // read-only hook for browser tests
-  window.__map = { state: () => ({ ready, showNav, query, k: t.k, x: t.x, y: t.y, userMoved, selected: selected && selected.id, vis: vis.length, links: vlinks.length }),
+  window.__map = { state: () => ({ ready, showNav, query, k: t.k, x: t.x, y: t.y, userMoved, selected: selected && selected.id, vis: vis.length, links: vlinks.length, drawn: dlinks.length }),
     points: () => { const cr = canvas.getBoundingClientRect(); return vis.map(n => { const [x, y] = t.apply([n.x, n.y]); return [x + cr.left, y + cr.top, n.r * t.k, n.i]; }); } };
 })();
 </script>

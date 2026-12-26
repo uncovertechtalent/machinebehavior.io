@@ -125,7 +125,7 @@ def strip_chrome(doc, base=None):
     body = re.sub(r'<header\b.*?</header>', hdr, body, flags=re.S | re.I)
     return re.sub(r'<(nav|footer)\b.*?</\1>', ' ', body, flags=re.S | re.I)
 
-CANONICAL = {}  # url -> the address its <link rel="canonical"> names, for the pages this crawl could read
+CANONICAL = {}  # url -> the address its <link rel="canonical"> names, for the pages this crawl could read (see CARRIED_TIE)
 DASH_TITLES = {}  # dashboard url -> link texts seen on the crawled pages (a Grafana page needs JavaScript to show its title)
 GENERIC = {'open', 'open in grafana', 'full history in grafana', 'dashboard', 'here', 'public dashboard'}
 
@@ -365,6 +365,14 @@ for n in nodes.values():
 def copy_title(n):
     t = ' '.join((n.get('title') or '').lower().split())
     return t if len(t.split()) >= 3 else None
+# A page that failed to load has no canonical link this time. Without one, COPY_RANK would decide, and the tie could flip
+# between two crawls. Such a page keeps the copy the previous snapshot tied it to (#428, point 4), but only in a group where
+# no copy this crawl could read names a canonical copy: a canonical link read today wins over yesterday's tie.
+CARRIED_TIE = {}
+for u in FAILED:
+    prev_same = prev_nodes.get(u, {}).get('same_as')
+    if u in nodes and u not in CANONICAL and prev_same in nodes:
+        CARRIED_TIE[u] = prev_same
 copy_groups = {}
 for n in nodes.values():
     if n['kind'] in ('page', 'doc', 'substack') and copy_title(n):
@@ -374,6 +382,8 @@ for group in copy_groups.values():
     if len(set(hosts)) < 2 or len(set(hosts)) != len(hosts): continue
     ids = {n['id'] for n in group}
     named = {CANONICAL[n['id']] for n in group if CANONICAL.get(n['id']) in ids and CANONICAL[n['id']] != n['id']}
+    if not named:  # no readable copy names one: a copy that failed to load keeps its previous tie
+        named = {CARRIED_TIE[n['id']] for n in group if CARRIED_TIE.get(n['id']) in ids and CARRIED_TIE[n['id']] != n['id']}
     if len(named) > 1: continue
     if named:
         first = next(n for n in group if n['id'] in named)
