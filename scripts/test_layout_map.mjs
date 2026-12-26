@@ -93,3 +93,16 @@ test('the page and the script define the same forces', () => {
     .replace("l.kind==='nav'?120:", '').replace("l.kind==='nav'?0.02:", '');
   assert.equal(page, chain(readFileSync(SCRIPT, 'utf8')));
 });
+
+// The deployed x and y depend on the degree and radius of each node and on the first run too, not only on the forces.
+test('the page and the script count degree, size circles and run the first layout the same way', () => {
+  const pageSrc = readFileSync(join(dirname(SCRIPT), '..', 'map', 'index.html'), 'utf8'), script = readFileSync(SCRIPT, 'utf8');
+  const deg = "if (l.kind === 'body') { l.source.deg++; l.target.deg++; }";
+  assert.ok(pageSrc.includes(deg) && script.includes(deg), 'degree counts body links in both');
+  const radius = s => (s.match(/n\.r = ([^;]+);/) || [])[1];
+  assert.equal(radius(pageSrc), radius(script));
+  const pageFirst = pageSrc.match(/arrange\(([\d.]+), (\d+), \(ns, to\) => \{[^\n]*begin\(\)/);
+  const scriptAlpha = script.match(/sim\.alpha\(([\d.]+)\)/), scriptTicks = script.match(/i < (\d+); i\+\+\) sim\.tick\(\)/);
+  assert.ok(pageFirst && scriptAlpha && scriptTicks, 'first run found in both');
+  assert.deepEqual([pageFirst[1], pageFirst[2]], [scriptAlpha[1], scriptTicks[1]]);
+});
