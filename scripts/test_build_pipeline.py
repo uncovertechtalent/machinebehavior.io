@@ -51,6 +51,8 @@ def main():
     # 1. The contract
     ok('the base file passes', bp.check(base()) == [], str(bp.check(base())))
     ok('an empty pipeline passes', bp.check(bp.empty(GEN)) == [])
+    # the owner's term list is read at run time and never written here; an invented term stands in for it
+    bp.ve.TERMS[:] = bp.ve.parse_terms('employer = Examplecorp')
     cases = [
         ('a key outside the contract', lambda d: d.__setitem__('extra', 1), 'keys outside'),
         ('the wrong schema', lambda d: d.__setitem__('schema', True), 'schema'),
@@ -64,7 +66,7 @@ def main():
         ('a hidden character in the standfirst', lambda d: d['pieces'][0].__setitem__('standfirst', 'a⁠b'), 'pieces[0].standfirst'),
         ('a private address in the standfirst', lambda d: d['pieces'][0].__setitem__('standfirst', 'the box at 10.0.0.7'), 'private IPv4'),
         ('a host shorthand in the title', lambda d: d['pieces'][0].__setitem__('title', 'Notes from .77'), 'LAN shorthand'),
-        ('the former employer in the title', lambda d: d['pieces'][0].__setitem__('title', 'Inside Makersite'), 'employer'),
+        ('a term of the owner\'s private list in the title', lambda d: d['pieces'][0].__setitem__('title', 'Inside Examplecorp'), 'private term employer'),
         ('a bad stage', lambda d: d['pieces'][0].__setitem__('stage', 'published'), 'pieces[0].stage'),
         ('a bad home', lambda d: d['pieces'][0].__setitem__('home', 'medium'), 'pieces[0].home'),
         ('an address on a pending piece', lambda d: d['pieces'][0].__setitem__('url', 'https://machinebehavior.io/x/'), 'until the piece is live'),

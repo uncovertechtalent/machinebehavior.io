@@ -17,6 +17,7 @@ SCRIPT = Path(__file__).resolve().parent / "import_vault_docs.py"
 def run(env_extra, vault, out):
     env = dict(os.environ)
     env.pop("VAULT_PRIVATE_USER", None)
+    env["VAULT_PRIVATE_TERMS"] = "-"  # the term guard has its own cases below; the user-name cases run past it
     env.update(env_extra)
     env["IMPORT_OUT"] = out
     return subprocess.run([sys.executable, str(SCRIPT), vault], env=env, capture_output=True, text=True)
@@ -46,6 +47,41 @@ class Guard(unittest.TestCase):
             r = run({"VAULT_PRIVATE_USER": "-"}, vault, out)
             self.assertNotIn("set VAULT_PRIVATE_USER", r.stderr)
             self.assertTrue((Path(out) / "sre").exists())
+
+    def test_refuses_without_the_term_list(self):
+        # The owner's private terms (a former employer's name) are not written in this repository; without the list the
+        # import stops rather than publish them by a silent miss.
+        with tempfile.TemporaryDirectory() as vault, tempfile.TemporaryDirectory() as out:
+            env = {"VAULT_PRIVATE_USER": "-"}
+            r = subprocess.run([sys.executable, str(SCRIPT), vault], capture_output=True, text=True,
+                               env={k: v for k, v in dict(os.environ, **env, IMPORT_OUT=out).items() if k != "VAULT_PRIVATE_TERMS"})
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("VAULT_PRIVATE_TERMS", r.stderr)
+            self.assertFalse((Path(out) / "sre").exists())
+
+    def test_refuses_a_missing_or_empty_term_list(self):
+        with tempfile.TemporaryDirectory() as vault, tempfile.TemporaryDirectory() as out:
+            empty = Path(out) / "terms.txt"
+            empty.write_text("# only a comment\n")
+            for path, why in ((str(Path(out) / "missing.txt"), "cannot be read"), (str(empty), "holds no term")):
+                r = run({"VAULT_PRIVATE_USER": "-", "VAULT_PRIVATE_TERMS": path}, vault, out)
+                self.assertNotEqual(r.returncode, 0)
+                self.assertIn(why, r.stderr)
+
+    def test_a_term_of_the_list_is_redacted(self):
+        # An invented term stands in for the real ones, which stay in the owner's list.
+        sys.path.insert(0, str(SCRIPT.parent))
+        import vault_export
+        with tempfile.TemporaryDirectory() as d:
+            terms = Path(d) / "terms.txt"
+            terms.write_text("employer = Examplecorp\n")
+            found = vault_export.load_private_terms("test", env={"VAULT_PRIVATE_TERMS": str(terms)})
+            text = "Numbers from Examplecorp, and from EXAMPLECORP again."
+            for _, rx in found:
+                text = rx.sub("[private term]", text)
+            self.assertEqual(text, "Numbers from [private term], and from [private term] again.")
+            self.assertEqual(vault_export.private_hits("the examplecorp report"), ["private term employer"])
+            vault_export.TERMS[:] = []
 
     def test_a_home_path_is_redacted_in_both_spellings(self):
         # An agent's project folder spells the home path with hyphens (found on two published pages, 2026-12-16).

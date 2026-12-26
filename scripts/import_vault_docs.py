@@ -12,7 +12,8 @@ What is published and what is changed (decided by Stefan Coetzee, 2026-10-09):
 - In: vault/SRE (minus homelab/, .claude/, CLAUDE.md and the README mirror of Home.md) and the 28
   standards clusters under vault/pillars listed in STD_CLUSTERS.
 - Redacted mechanically: private IPv4 addresses and LAN shorthand (a leading-dot host number), e-mail addresses,
-  the former employer's name, home directory paths, host names under the owner's private domain.
+  the owner's private terms (a former employer's name and the like, from the file in VAULT_PRIVATE_TERMS, never written
+  in this repository), home directory paths, host names under the owner's private domain.
 - The private user name comes from the environment variable VAULT_PRIVATE_USER; the import refuses to run without it
   (set VAULT_PRIVATE_USER=- to import without that redaction on purpose).
 - Sections headed as home-lab detail ("Homelab worked example") are dropped whole: they describe the owner's hosts, keys and weak spots.
@@ -26,6 +27,10 @@ A report of every change is written to scripts/docs/IMPORT-REPORT.md.
 """
 import os, re, subprocess, sys
 from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import vault_export  # noqa: E402  the owner's private terms, read at run time
 
 ROOT = Path(__file__).resolve().parent.parent
 VAULT = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else Path.home() / 'vault'
@@ -43,7 +48,6 @@ REDACT = [
     ('private IPv4', re.compile(r'\b(?:10(?:\.\d{1,3}){3}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2}|192\.168(?:\.\d{1,3}){1,2})(?:/\d{1,2})?\b'), '[private IP]'),
     ('LAN shorthand', re.compile(r'(?<![\w.$/-])\.(?:1\d{1,2}|2[0-4]\d|25[0-5]|[1-9]\d?)\b(?![.\w%-])'), '[host]'),
     ('e-mail', re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[a-z]{2,}'), '[e-mail]'),
-    ('employer', re.compile(r'makersite', re.I), '[employer]'),
     ('agent project path', re.compile(r'~?/[^\s`)]*-Users-[^\s`)]+'), '[private path]'),  # ~/.claude/projects/-Users-<name>/...
     ('home path', re.compile(r'/Users/[a-z]+'), '~'),
     ('private host', re.compile(r'\b(?!grafana\.)[a-z0-9-]+\.scoetzee\.de\b', re.I), '[host]'),
@@ -66,6 +70,8 @@ if _priv_user != '-':
         ('ssh user', re.compile(r'\b' + _u + r'@'), '[user]@'),
         ('user name', re.compile(r'\b' + _u + r'\b'), '[user]'),
     ]
+# The private terms come from the owner's term list (VAULT_PRIVATE_TERMS); the import stops without it, like the user name.
+REDACT += [(label, rx, '[private term]') for label, rx in vault_export.load_private_terms('import_vault_docs.py')]
 PLACEHOLDER = [(re.compile(r'\bTODO\b'), 'to do'), (re.compile(r'\bTBD\b'), 'to be decided'), (re.compile(r'\bLINK PENDING\b'), 'link to follow')]
 
 report = []

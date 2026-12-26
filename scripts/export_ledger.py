@@ -67,6 +67,7 @@ def to_record(b, now):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    ve.load_private_terms('export_ledger.py')
     vault = Path(argv[0]).expanduser() if argv else Path.home() / 'vault'
     out = Path(argv[1]) if len(argv) > 1 else bl.DATA
     if not (vault / '.beads').is_dir():

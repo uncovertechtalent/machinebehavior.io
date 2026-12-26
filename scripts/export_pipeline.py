@@ -67,6 +67,7 @@ def to_piece(folder, meta, body, today):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    ve.load_private_terms('export_pipeline.py')
     vault = Path(argv[0]).expanduser() if argv else Path.home() / 'vault'
     out = Path(argv[1]) if len(argv) > 1 else bp.DATA
     drafts = sorted(p for p in (vault / 'articles').glob('*/*.md') if not p.name.startswith('_'))

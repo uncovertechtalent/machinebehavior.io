@@ -14,7 +14,7 @@ The docs at [/inside/docs/](/inside/docs/) are static pages built by `scripts/bu
 ## Build
 
 ```bash
-VAULT_PRIVATE_USER=<name> python3 scripts/import_vault_docs.py ~/vault   # set the private user name to redact; vault spaces sre, std; only on the machine with the vault
+VAULT_PRIVATE_USER=<name> VAULT_PRIVATE_TERMS=<term list> python3 scripts/import_vault_docs.py ~/vault   # the private user name and term list to redact; vault spaces sre, std; only on the machine with the vault
 python3 scripts/build_changelog.py             # eng/changelog.md from closed issues and commits (needs the network)
 python3 scripts/build_docs.py                  # all spaces, sitemap block, llms.txt section, docs search index
 python3 scripts/build_inside.py                # bar sync, services, status, the site-wide search index
@@ -71,8 +71,9 @@ Each page carries `<meta name="docs-space">`, `article:tag` metas, dates and `<l
 
 - In: `SRE/` without `homelab/`, `.claude/` and `CLAUDE.md`; 28 standards clusters under `pillars/`.
 - Kept (since 2026-10-09): on each run the import removes only the files it wrote before, those with an `origin` line, and leaves hand-written pages in `scripts/docs/sre/` and `scripts/docs/std/` in place. A vault note whose slug equals a hand-written file name stops the import with an error; rename one of the two. Before this change the import deleted both folders.
-- Redacted: private IPv4 addresses and LAN shorthand, e-mail addresses, the former employer's name, home directory paths, private host names. Each change is listed in `scripts/docs/IMPORT-REPORT.md`.
+- Redacted: private IPv4 addresses and LAN shorthand, e-mail addresses, the owner's private terms, home directory paths, private host names. Each change is listed in `scripts/docs/IMPORT-REPORT.md`.
 - The private user name is redacted too, read from the environment variable `VAULT_PRIVATE_USER`; the import refuses to run when it is unset, so the name is never published by a silent miss. Set `VAULT_PRIVATE_USER=-` to import without that redaction on purpose.
+- The private terms (a former employer's name and the like) are not written in this repository: the import reads them from the file in `VAULT_PRIVATE_TERMS`, the term list the conformity dry run takes with `--private-terms`, and refuses to run when the variable is unset, the file is missing, or it holds no term. `VAULT_PRIVATE_TERMS=-` runs without it on purpose. The ledger and pipeline exports read the same list.
 - ISO clause notes: blockquotes are dropped unread, so no standards text is machine-processed.
 - Every vault page carries a label: not reviewed against the source.
 - An alias of a vault note that equals another page's title is dropped on import and listed in the report; the title keeps the name.
