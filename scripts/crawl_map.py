@@ -9,7 +9,7 @@ addresses ending in '/' or '.html' are pages, and old machinebehavior.io address
 A GitHub repository of an account that is not the owner's is marked 'cited'. A copy of a piece on another host (the same
 title on a page, doc or Substack post) names the canonical copy in 'same_as': the copy that another copy's
 <link rel="canonical"> points to, else the copy on the host ranked first in COPY_RANK."""
-import json, os, re, sys, urllib.request, html, datetime
+import json, os, re, sys, urllib.request, urllib.error, html, datetime
 from urllib.parse import urljoin, urlparse
 
 sys.dont_write_bytecode = True  # no __pycache__ in the repository
@@ -30,6 +30,7 @@ REDIRECTS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 
 REDIRECTS = {r['from']: r['to'] for r in (mini_yaml.load_file(REDIRECTS_FILE) or {}).get('redirects') or []}
 
 FAILED = set()
+GONE = set()   # pages that answered 404 or 410: removed, not failed (map_guard.py accepts their loss)
 CTYPE = {}     # url -> media type of the response
 NONHTML = set()  # site pages that answer with something other than HTML (Hugo tag pages without a template serve RSS)
 BLOCK = set(filter(None, os.environ.get('CRAWL_BLOCK_HOSTS', '').split(',')))  # test hook: simulate blocked hosts
@@ -41,6 +42,8 @@ def get(u):
         r = urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=25)
         CTYPE[u] = r.headers.get_content_type()
         return r.read().decode('utf-8', 'ignore')
+    except urllib.error.HTTPError as e:
+        (GONE if e.code in (404, 410) else FAILED).add(u); print('  fetch failed', u, e, file=sys.stderr); return ''
     except Exception as e:
         FAILED.add(u); print('  fetch failed', u, e, file=sys.stderr); return ''
 
@@ -156,8 +159,10 @@ def add_edge(a, b, k):
 # 1. pages from sitemaps
 pages = []
 DATES = {}  # url -> YYYY-MM-DD, best known: the page's own date, else sitemap lastmod, else the Substack post date
+SITEMAPS = {}  # host -> True when its sitemap was read and lists pages (the crawl report, for map_guard.py)
 for host in SITES:
     sm = get(f'https://{host}/sitemap.xml')
+    SITEMAPS[host] = bool(re.search(r'<url>', sm))
     for entry in re.findall(r'<url>(.*?)</url>', sm, re.S):
         loc = re.search(r'<loc>([^<]+)</loc>', entry)
         n = norm(html.unescape(loc.group(1))) if loc else None
@@ -166,7 +171,10 @@ for host in SITES:
             lm = re.search(r'<lastmod>(\d{4}-\d{2}-\d{2})', entry)
             if lm: DATES[n] = lm.group(1)
 # 2. substack posts from the archive API
-OUT = sys.argv[1] if len(sys.argv) > 1 else 'graph.json'
+ARGS = [a for a in sys.argv[1:] if not a.startswith('--report=')]
+REPORT = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--report=')), None)
+OUT = ARGS[0] if ARGS else 'graph.json'
+SUB_SOURCE = 'archive'
 try:
     PREV = json.load(open(OUT))
 except Exception:
@@ -182,6 +190,7 @@ try:
 except Exception as e:
     print('substack archive failed', e, file=sys.stderr)
 if not subs:  # RSS fallback
+    SUB_SOURCE = 'feed'
     rss = get(f'https://{SUBSTACK}/feed')
     for item in re.findall(r'<item>(.*?)</item>', rss, re.S):
         lm = re.search(r'<link>([^<]+)</link>', item); tm = re.search(r'<title>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</title>', item, re.S)
@@ -193,6 +202,7 @@ if not subs:  # RSS fallback
                 try: DATES[u] = datetime.datetime.strptime(pd.group(1).strip()[:16], '%a, %d %b %Y').strftime('%Y-%m-%d')
                 except ValueError: pass
 if not subs:  # last resort: posts known from the previous snapshot
+    SUB_SOURCE = 'previous'
     for n in PREV['nodes']:
         if n.get('kind') == 'substack' and '/p/' in n['id']:
             subs.append(n['id']); add_node(n['id'], 'substack', n.get('title'), 'substack')
@@ -361,6 +371,10 @@ out = {
 }
 os.makedirs(os.path.dirname(OUT) or '.', exist_ok=True)
 json.dump(out, open(OUT, 'w'), indent=1)
+if REPORT:  # what this crawl could and could not read, so map_guard.py can tell a removed page from a failed one (ADR-0064)
+    json.dump({'generated': out['generated'], 'sitemaps': SITEMAPS, 'listed': sorted(set(pages)),
+               'substack': {'source': SUB_SOURCE, 'listed': sorted(set(subs))},
+               'gone': sorted(GONE), 'failed': sorted(FAILED - GONE)}, open(REPORT, 'w'), indent=1)
 from collections import Counter
 print('nodes', len(out['nodes']), Counter(n['kind'] for n in out['nodes']))
 print('cited', sum(1 for n in out['nodes'] if n.get('cited')), 'same_as', sum(1 for n in out['nodes'] if n.get('same_as')))

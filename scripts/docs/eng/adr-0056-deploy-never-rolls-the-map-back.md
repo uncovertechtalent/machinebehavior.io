@@ -4,7 +4,8 @@ summary: The deploy compares the map crawl against the newer of the committed sn
 parent: decision-log
 order: 56
 adr: 56
-status: accepted
+status: superseded
+superseded_by: adr-0064-map-guard-compares-addresses
 created: 2026-12-11
 supersedes: adr-0004-map-refresh-keeps-larger-snapshot
 labels: adr, decision, map, deploy
