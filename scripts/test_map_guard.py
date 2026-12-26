@@ -116,7 +116,7 @@ with tempfile.TemporaryDirectory() as t:
     # The same outage with the sitemap read but its pages failing: still refused, page by page.
     rep_failing = report(d, 'r_failing.json', all_listed + ids(MB, 30, 'new'), failed=ty, sub_listed=posts)
     case('failing pages are refused', quiet(map_guard.pick, out, outage, old, live, report=rep_failing), 'live')
-    # A site that loses more than 10% at once is refused even when each loss looks explained (a short sitemap).
+    # A site that loses more than 10% and more than two pages at once is refused even when each loss looks explained (a short sitemap).
     short_sitemap = [u for u in all_listed if u not in ty[:5]]
     lost_five = graph(d, 'lost5.json', '2026-12-26T01:00Z', [u for u in everything if u not in ty[:5]], link)
     rep_short = report(d, 'r_short.json', short_sitemap, sub_listed=posts)
@@ -124,6 +124,17 @@ with tempfile.TemporaryDirectory() as t:
     case('the 10% rule names the site', any(r.startswith('tychat.io:') and '5 of 20' in r for r in decided(dec)['reasons']), True)
     case('intended takes it', quiet(map_guard.pick, out, lost_five, old, live, intended=True, report=rep_short, decision=dec), 'crawl')
     case('intended verdict passes', quiet(map_guard.verdict, dec), 0)
+    # A small site (tychat.io has seven pages on the live map): one or two explained losses are taken, three refused.
+    small_ty = ids(TY, 7)
+    small_all = mb + small_ty + utt + posts
+    small_live = graph(d, 'small_live.json', '2026-12-26T00:05Z', small_all)
+    one_gone = graph(d, 'small_one.json', '2026-12-26T01:00Z', [u for u in small_all if u != small_ty[2]])
+    rep_one = report(d, 'r_small_one.json', [u for u in mb + small_ty + utt if u != small_ty[2]], gone=[small_ty[2]], sub_listed=posts)
+    case('a 7-page site losing one removed page is taken', quiet(map_guard.pick, out, one_gone, old, small_live, report=rep_one), 'crawl')
+    three_gone = graph(d, 'small_three.json', '2026-12-26T01:00Z', [u for u in small_all if u not in small_ty[:3]])
+    rep_three = report(d, 'r_small_three.json', [u for u in mb + small_ty + utt if u not in small_ty[:3]], gone=small_ty[:3], sub_listed=posts)
+    case('a 7-page site losing three removed pages is refused', quiet(map_guard.pick, out, three_gone, old, small_live, report=rep_three, decision=dec), 'live')
+    case('... and the reason names the floor', any('3 of 7' in r and 'more than 2' in r for r in decided(dec)['reasons']), True)
     # A page that failed to load and has no link in disappears from the crawl: refused, not accepted.
     vanished = graph(d, 'vanished.json', '2026-12-26T01:00Z', [u for u in everything if u != utt[7]], link)
     rep_vanished = report(d, 'r_vanished.json', [u for u in all_listed if u != utt[7]], failed=[utt[7]], sub_listed=posts)

@@ -22,8 +22,8 @@ failed to load. A lost page of the three sites is explained when it answered 404
 read, no longer lists it, and the page did not fail to load. A lost Substack post is explained when the archive was read,
 listed fewer posts than it was asked for, and no longer names it (the feed holds only the newest posts). Any other lost node is explained when every page that linked to it loaded and
 is still there, or was itself removed. A crawl is refused when it loses an address it cannot explain, when a site's
-sitemap could not be read (its pages are not carried forward), or when a site loses more than 10% of its pages at once
-(an outage must not hide behind growth on another site). A crawl without a report is refused when it loses anything.
+sitemap could not be read (its pages are not carried forward), or when a site loses more than 10% of its pages and more
+than two at once (an outage must not hide behind growth on another site; a small site may lose one or two). A crawl without a report is refused when it loses anything.
 OUT gets the winner; --decision writes what was refused and why, for `verdict`. A missing or unreadable file counts as
 absent, and so does a graph whose `generated` lies in the future.
 
@@ -44,7 +44,8 @@ MARKER = '[map-rollback-intended]'
 # Used only when a report does not name them; crawl_map.py writes the sites, the Substack host and the archive limit.
 SITE_HOSTS = ('machinebehavior.io', 'tychat.io', 'uncovertechtalent.com')
 SUBSTACK = 'coetzeestefan.substack.com'
-MAX_SITE_DROP = 0.10  # share of a site's pages one crawl may lose
+MAX_SITE_DROP = 0.10  # share of a site's pages one crawl may lose ...
+MIN_SITE_LOSS = 2     # ... but a site may always lose this many explained pages (tychat.io has 7: one is 14%)
 SUBSTACK_ARCHIVE_LIMIT = 50  # crawl_map.py asks the archive for at most this many posts
 
 
@@ -101,7 +102,7 @@ def load_report(path):
 def judge(old, new, report, per_site=True):
     """Compare by address. Returns (refusals, accepted): refusals are the reasons not to take `new` over `old`,
     accepted the lost addresses with the reason each loss is explained. per_site adds the rules about a whole site (a
-    failed sitemap, more than 10% lost); `check` leaves them out, because a refused crawl deploys the unchanged baseline."""
+    failed sitemap, more than 10% and more than two pages lost); `check` leaves them out, because a refused crawl deploys the unchanged baseline."""
     new_ids = {n['id'] for n in new['nodes']}
     lost = [n for n in old['nodes'] if n['id'] not in new_ids]
     refusals, accepted = [], []
@@ -155,8 +156,8 @@ def judge(old, new, report, per_site=True):
     for host in (hosts + (sub_host,)) if per_site else ():
         had = sum(1 for n in old['nodes'] if urlparse(n['id']).netloc == host)
         lose = sum(1 for n in lost if urlparse(n['id']).netloc == host)
-        if had and lose > MAX_SITE_DROP * had:
-            refusals.append(f'{host}: {lose} of {had} addresses lost at once, more than {MAX_SITE_DROP:.0%}')
+        if had and lose > max(MIN_SITE_LOSS, MAX_SITE_DROP * had):
+            refusals.append(f'{host}: {lose} of {had} addresses lost at once, more than {MAX_SITE_DROP:.0%} and more than {MIN_SITE_LOSS}')
     accepted = sorted(explained.items())
     return refusals, accepted
 

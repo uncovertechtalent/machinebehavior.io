@@ -1,6 +1,6 @@
 ---
 title: ADR-0064: The map guard compares addresses, not counts
-summary: The deploy takes the map crawl unless it loses an address that the crawl's own report cannot explain, a site's sitemap could not be read, or a site lost more than 10% of its pages at once. A refused crawl turns a step of the deploy red, and the site deploys with the previous map.
+summary: The deploy takes the map crawl unless it loses an address that the crawl's own report cannot explain, a site's sitemap could not be read, or a site lost more than 10% of its pages and more than two at once. A refused crawl turns a step of the deploy red, and the site deploys with the previous map.
 parent: decision-log
 order: 64
 adr: 64
@@ -32,7 +32,7 @@ Stefan Coetzee decided on 25 December 2026 that the guard compares addresses ins
   - a Substack post is removed when the archive was read, listed fewer posts than the 50 it was asked for, and no longer names it; the feed, the fallback when the archive refuses the runner, holds only the newest posts, so a post missing from it is not removed;
   - any other node (a repository, a dashboard, a post elsewhere) is removed when every page that linked to it loaded and is still on the map, or was itself removed;
   - anything else lost refuses the crawl.
-- **Per site.** A site whose sitemap could not be read refuses the crawl: its pages are not carried forward, and the next deploy tries again. A site that loses more than 10% of its pages in one crawl refuses it too, even when each loss looks explained, so an outage of one site cannot hide behind growth on another, and a short sitemap cannot empty a site.
+- **Per site.** A site whose sitemap could not be read refuses the crawl: its pages are not carried forward, and the next deploy tries again. A site that loses more than 10% of its pages and more than two in one crawl refuses it too (tychat.io has seven pages, so one removed page is 14%), even when each loss looks explained, so an outage of one site cannot hide behind growth on another, and a short sitemap cannot empty a site.
 - **No report, no losses.** A crawl that left no report (it failed or overran its time) is taken only if it lost nothing.
 - **Guard.** `map_guard.py check`, a blocking step, compares the graph about to be deployed with the live graph by the same address rules, without the per-site rules (a refused crawl deploys the unchanged baseline, which must pass), and fails when it loses an address the report cannot explain, has an older `generated`, or the live graph cannot be read.
 - **A refusal is visible.** `pick` writes its decision, with every refused and every accepted loss. The step "Map crawl taken" runs after the deploy, writes the reasons to the job summary, and turns red when the crawl was refused. It is `continue-on-error`, so a refused map never stops the site or the jobs after it (IndexNow): the site deploys with the previous map.
@@ -40,7 +40,7 @@ Stefan Coetzee decided on 25 December 2026 that the guard compares addresses ins
 ## Consequences
 
 - A removed page leaves the map with the next deploy, without the override.
-- A clean-up that removes more than 10% of one site's pages at once still needs the override.
+- A clean-up that removes more than 10% and more than two of one site's pages at once still needs the override.
 - A deploy whose crawl failed or timed out now shows a red step, where before it was a warning in a green job.
 - A refreshed snapshot committed by pull request is still the baseline once it is newer than the live graph. Deploying it over a larger live graph now needs the crawl's report to explain each address it drops, or the override; before, up to 5% fewer nodes passed.
 - The live site stays a dependency of the deploy path: when it cannot be read, the guard stops the deploy until the site answers or a run carries the override. See [Gate blocked a deploy](doc:eng/runbook-gate-blocked).

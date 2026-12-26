@@ -18,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       map_rollback_intended:
-        description: "Deploy even if the map loses addresses the crawl cannot explain, a site loses more than 10%, or the map goes back in time (ADR-0064)"
+        description: "Deploy even if the map loses addresses the crawl cannot explain, a site loses more than 10% and more than two pages, or the map goes back in time (ADR-0064)"
         type: boolean
         default: false
 
@@ -169,7 +169,7 @@ jobs:
         # committed snapshot from 2026-10-09 replaced the live graph). scripts/map_guard.py pick deploys the crawl unless
         # it loses an address, against the newer of the committed snapshot and the graph the site serves now, that the
         # crawl's report cannot explain (removed from a sitemap that was read, or 404/410), or a site's sitemap failed, or a
-        # site lost more than 10% at once (ADR-0064). A refused crawl is reported by the step "Map crawl taken".
+        # site lost more than 10% and more than two pages at once (ADR-0064). A refused crawl is reported by the step "Map crawl taken".
         # The crawl gets its own time limit inside the step, so the pick still runs when it overruns. Its output file is
         # seeded with that baseline, because crawl_map.py carries forward from the previous graph at its output path. ADR-0056.
         # The marker comes from the pushed commit, not HEAD: HEAD is the conformity bot's commit. It counts only as a line
