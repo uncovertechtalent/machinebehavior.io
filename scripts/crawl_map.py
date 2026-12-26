@@ -347,6 +347,12 @@ for n in nodes.values():
 def copy_title(n):
     t = ' '.join((n.get('title') or '').lower().split())
     return t if len(t.split()) >= 3 else None
+# A page that failed to load has no canonical link this time. Without one, COPY_RANK would decide, and the tie could flip
+# between two crawls. Such a page keeps the copy the previous snapshot tied it to (vault-0qkf, point 6).
+for u in FAILED:
+    prev_same = prev_nodes.get(u, {}).get('same_as')
+    if u in nodes and u not in CANONICAL and prev_same in nodes:
+        CANONICAL[u] = prev_same
 copy_groups = {}
 for n in nodes.values():
     if n['kind'] in ('page', 'doc', 'substack') and copy_title(n):

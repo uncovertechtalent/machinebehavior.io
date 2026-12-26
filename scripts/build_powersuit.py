@@ -447,11 +447,14 @@ def license_block(release):
 
 def hand_text_stops(cfg, release, overview):
     """The hand-written text of the overview (outside the static and chrome blocks) must agree with the pinned release:
-    no release name at all (those live in the static blocks), and every licence and count it states equal to the release's."""
+    no release name at all, in its words or in a link into the repository (those live in the static blocks; a link from
+    hand-written text points at main), and every licence and count it states equal to the release's."""
     hand = re.sub(r'<!-- (static|mb):(\S+) -->.*?<!-- /\1:\2 -->', '', overview, flags=re.S)
     text = html.unescape(re.sub(r'<[^>]+>', ' ', hand))
     meta = ' '.join(html.unescape(m) for m in re.findall(r'<meta [^>]*content="([^"]*)"', hand))
-    words = text + ' ' + meta
+    # a link into the repository at a tag names a release too, and the tag stays when the pin moves (it did: v0.9.0)
+    hrefs = ' '.join(re.findall(r'href="(https://github\.com/uncovertechtalent/cto-powersuit/[^"]*)"', hand))
+    words = text + ' ' + meta + ' ' + hrefs
     problems = [f'names {v}' for v in sorted(set(re.findall(r'\bv\d+\.\d+\.\d+\b', words)))]
     n_kb = len(cfg['knowledge']['modules'])
     num = r'(\d+|(?i:' + '|'.join(NUMBERS) + r'))'
