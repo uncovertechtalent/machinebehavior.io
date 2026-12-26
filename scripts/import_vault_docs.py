@@ -242,8 +242,8 @@ def emit(space, slug, meta_out, body):
         sys.exit(f'import_vault_docs: vault page {space}/{slug} would overwrite the hand-written page scripts/docs/{space}/{slug}.md')
     hit = term_in_names(slug, meta_out, body)
     if hit:
-        sys.exit(f'import_vault_docs: a vault file or folder name holds a {hit}; rename it in the vault (the name becomes '
-                 'a public file name and URL, so it cannot be redacted).')
+        sys.exit(f'import_vault_docs: a vault name, tag, or text holds a {hit}; fix it in the vault (names and tags '
+                 'become public file names, URLs and labels, so they cannot be redacted).')
     lines = [f'{k}: {v}' for k, v in meta_out.items() if v not in (None, '', [])]
     (OUT / space / f'{slug}.md').write_text('\n'.join(lines) + '\n---\n' + body.strip('\n') + '\n', encoding='utf-8')
 

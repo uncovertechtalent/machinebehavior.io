@@ -41,5 +41,5 @@ Built from `inside/board/ledger.json` by `scripts/build_ledger.py` and from `ins
 
 ## Amendment, 26 December 2026: private terms come from a list outside the repository
 
-The exports and the docs import read the terms that a public file may not hold from the owner's list at run time (`VAULT_PRIVATE_TERMS`, in the format of the conformity check `private.terms`) and stop without it. No term is written in this repository. The terms are checked where a text is written: at export, before a push, and before an issue or pull request text goes out. The checks in CI cover the public patterns: private addresses, host names, e-mail addresses, and home paths.
+The exports and the docs import read the terms that a public file may not hold from the owner's list at run time (`VAULT_PRIVATE_TERMS`, in the format of the conformity check `private.terms`) and stop without it. No term is written in this repository. The terms are checked where a text is written: at export, before a push, and before an issue or pull request text goes out. The checks in CI cover the public patterns: private addresses, host names, e-mail addresses, and home paths. For these terms this replaces the second check in the gate named above.
 
