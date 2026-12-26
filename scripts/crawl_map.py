@@ -5,7 +5,10 @@ Body links and navigation links are kept apart (kind 'body' vs 'nav'); a docs or
 Service pages (/inside/services/<id>/) are kind 'service'; public Grafana dashboards they link become 'dashboard' nodes.
 Topic hubs (/topics/ and /topics/<key>/, scripts/build_hubs.py) are kind 'topic'; their listings are body links.
 The site's own frame (top bar, demo strip, page note, footer) is navigation, never content. On the three sites only
-addresses ending in '/' or '.html' are pages, and old machinebehavior.io addresses map to their new ones (site/redirects.yml)."""
+addresses ending in '/' or '.html' are pages, and old machinebehavior.io addresses map to their new ones (site/redirects.yml).
+A GitHub repository of an account that is not the owner's is marked 'cited'. A copy of a piece on another host (the same
+title on a page, doc or Substack post) names the canonical copy in 'same_as': the copy that another copy's
+<link rel="canonical"> points to, else the copy on the host ranked first in COPY_RANK."""
 import json, os, re, sys, urllib.request, html, datetime
 from urllib.parse import urljoin, urlparse
 
@@ -15,6 +18,11 @@ import mini_yaml  # noqa: E402
 
 SITES = {'machinebehavior.io': 'mb', 'tychat.io': 'tychat', 'uncovertechtalent.com': 'utt'}
 SUBSTACK = 'coetzeestefan.substack.com'
+# the owner's GitHub accounts; a repository of any other account is cited work, not published work ('cited' on its node)
+OWN_GITHUB = {'uncovertechtalent', 'uncovertechtalent-git'}
+# copies of one piece: the canonical copy is the one another copy's <link rel="canonical"> names (ADR-0046: the blog posts of the
+# series name their Substack copy). Only when no copy names another does this rank pick it: the site the piece is written for first.
+COPY_RANK = {'mb': 0, 'utt': 1, 'tychat': 2, 'substack': 3}
 GRAFANA = 'grafana.scoetzee.de'  # public dashboards only: /public-dashboards/<token>
 UA = {'User-Agent': 'Mozilla/5.0 (site-map crawler; uncovertechtalent)'}
 # old machinebehavior.io address -> new one, from the file that feeds the redirect stubs and the edge 301s (ADR-0038)
@@ -114,6 +122,7 @@ def strip_chrome(doc, base=None):
     body = re.sub(r'<header\b.*?</header>', hdr, body, flags=re.S | re.I)
     return re.sub(r'<(nav|footer)\b.*?</\1>', ' ', body, flags=re.S | re.I)
 
+CANONICAL = {}  # url -> the address its <link rel="canonical"> names, for the pages this crawl could read
 DASH_TITLES = {}  # dashboard url -> link texts seen on the crawled pages (a Grafana page needs JavaScript to show its title)
 GENERIC = {'open', 'open in grafana', 'full history in grafana', 'dashboard', 'here', 'public dashboard'}
 
@@ -202,6 +211,12 @@ for u in sorted(set(pages)) + subs:
         (k == 'page' and re.search(r'class="[^"]*(?:eyebrow|kicker|dateline)[^"]*"[^>]*>[^<]{0,120}?(\d{4}-\d{2}-\d{2})', doc))  # machinebehavior.io headers
     if own: DATES[u] = own.group(1)
     dash_titles(doc, u)
+    for tag in re.findall(r'<link\b[^>]*>', doc[:60000], re.I):  # the copy this page declares canonical; attribute order varies
+        if re.search(r'\brel\s*=\s*["\']?canonical\b', tag, re.I):
+            href = re.search(r'\bhref\s*=\s*["\']?([^"\' >]+)', tag, re.I)
+            c = norm(urljoin(u, html.unescape(href.group(1)))) if href else None
+            if c: CANONICAL[u] = c
+            break
     if k in ('doc', 'service'):  # docs and service pages: front matter arrives as metas; the parent link is a tree edge
         sp = re.search(r'<meta name="docs-space" content="([^"]+)"', doc)
         if sp: nodes[u]['space'] = sp.group(1)
@@ -308,6 +323,37 @@ for u in [u for u, n in nodes.items() if n['kind'] == 'tag' and u not in has_bod
     del nodes[u]
 edges = {(a, b): k for (a, b), k in edges.items() if a in nodes and b in nodes}
 
+# repositories of other people are cited work: the map draws them apart from the owner's own repositories
+for n in nodes.values():
+    if n['kind'] == 'github' and urlparse(n['id']).path.strip('/').split('/')[0].lower() not in OWN_GITHUB:
+        n['cited'] = True
+
+# copies of one piece on two or more hosts: the same title, three words or more, on pages, docs and Substack posts.
+# Every copy but the canonical one names it in same_as. The canonical copy is the one that the <link rel="canonical"> of
+# another copy in the group names (a page that names itself says nothing). Conservative: a group where one host holds the
+# title twice is left out, and so is a group whose copies name two different canonical copies. Only when no copy names
+# another does COPY_RANK pick it, and then a group whose pick carries a later date than a copy is left out too.
+def copy_title(n):
+    t = ' '.join((n.get('title') or '').lower().split())
+    return t if len(t.split()) >= 3 else None
+copy_groups = {}
+for n in nodes.values():
+    if n['kind'] in ('page', 'doc', 'substack') and copy_title(n):
+        copy_groups.setdefault(copy_title(n), []).append(n)
+for group in copy_groups.values():
+    hosts = [urlparse(n['id']).netloc for n in group]
+    if len(set(hosts)) < 2 or len(set(hosts)) != len(hosts): continue
+    ids = {n['id'] for n in group}
+    named = {CANONICAL[n['id']] for n in group if CANONICAL.get(n['id']) in ids and CANONICAL[n['id']] != n['id']}
+    if len(named) > 1: continue
+    if named:
+        first = next(n for n in group if n['id'] in named)
+    else:
+        first = min(group, key=lambda n: (COPY_RANK.get(n['site'], 9), n['id']))
+        if any(first.get('date') and n.get('date') and n['date'] < first['date'] for n in group if n is not first): continue
+    for n in group:
+        if n is not first: n['same_as'] = first['id']
+
 out = {
     'generated': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
     'nodes': list(nodes.values()),
@@ -317,4 +363,5 @@ os.makedirs(os.path.dirname(OUT) or '.', exist_ok=True)
 json.dump(out, open(OUT, 'w'), indent=1)
 from collections import Counter
 print('nodes', len(out['nodes']), Counter(n['kind'] for n in out['nodes']))
+print('cited', sum(1 for n in out['nodes'] if n.get('cited')), 'same_as', sum(1 for n in out['nodes'] if n.get('same_as')))
 print('links', len(out['links']), Counter(l['kind'] for l in out['links']))
