@@ -129,7 +129,11 @@ def fake_urlopen(req, timeout=None):
             raise urllib.error.HTTPError(url, 403, 'Forbidden', email.message.Message(), None)
         return Response(json.dumps(ARCHIVE), 'application/json')
     if url == f'{SUBSTACK}/feed' and ARCHIVE_DOWN:
+        if FEED_DOWN:
+            raise urllib.error.HTTPError(url, 403, 'Forbidden', email.message.Message(), None)
         return Response(FEED, 'application/rss+xml')
+    if url == DELETED:  # an older post that was deleted on Substack
+        raise urllib.error.HTTPError(url, 404, 'Not Found', email.message.Message(), None)
     if url.startswith(MB) and url[len(MB):] in PAGES:
         return Response(PAGES[url[len(MB):]], 'text/html')
     if url == f'{MB}/gone/':  # removed: in the sitemap still, but the page answers 404
@@ -137,7 +141,8 @@ def fake_urlopen(req, timeout=None):
     raise urllib.error.URLError('not on the fake site')
 
 
-ARCHIVE_DOWN = False
+ARCHIVE_DOWN = FEED_DOWN = False
+DELETED = f'{SUBSTACK}/p/a-deleted-post/'
 FEED = (f'<rss><channel><item><title>Write for the codec</title><link>{SUBSTACK}/p/write-for-the-codec</link>'
         '<pubDate>Mon, 21 Sep 2026 08:00:00 GMT</pubDate></item></channel></rss>')
 
@@ -237,7 +242,8 @@ case('report: same generated as the graph', rep['generated'], g['generated'])
 # #425: the archive refuses the runner and the feed names only the newest post. The older posts of the previous graph
 # stay on the map, and the report lists only what the feed named, so map_guard.py cannot take an older post for removed.
 OLDER = f'{SUBSTACK}/p/an-older-post/'
-PREV_SUB = dict(PREV, nodes=PREV['nodes'] + [{'id': OLDER, 'title': 'An older post', 'kind': 'substack', 'site': 'substack'}])
+PREV_SUB = dict(PREV, nodes=PREV['nodes'] + [{'id': OLDER, 'title': 'An older post', 'kind': 'substack', 'site': 'substack'},
+                                            {'id': DELETED, 'title': 'A deleted post', 'kind': 'substack', 'site': 'substack'}])
 ARCHIVE_DOWN = True
 with tempfile.TemporaryDirectory() as t:
     g2 = crawl(Path(t) / 'graph.json', report=Path(t) / 'report.json', prev=PREV_SUB)
@@ -248,6 +254,17 @@ case('feed fallback: the report says the posts came from the feed', rep2['substa
 case('feed fallback: the feed post is listed', rep2['substack']['listed'], [f'{SUBSTACK}/p/write-for-the-codec/'])
 case('feed fallback: an older post is carried forward', node2.get(OLDER, {}).get('title'), 'An older post')
 case('feed fallback: the carried post is not listed as named', OLDER in rep2['substack']['listed'], False)
+case('feed fallback: a carried post that answers 404 leaves the map', DELETED in node2, False)
+
+# Both the archive and the feed refuse: the posts of the previous graph are carried forward, and nothing counts as named.
+ARCHIVE_DOWN = FEED_DOWN = True
+with tempfile.TemporaryDirectory() as t:
+    g3 = crawl(Path(t) / 'graph.json', report=Path(t) / 'report.json', prev=PREV_SUB)
+    rep3 = json.loads((Path(t) / 'report.json').read_text())
+ARCHIVE_DOWN = FEED_DOWN = False
+case('last resort: the report says previous', rep3['substack']['source'], 'previous')
+case('last resort: nothing is listed as named', rep3['substack']['listed'], [])
+case('last resort: the older post stays on the map', OLDER in {n['id'] for n in g3['nodes']}, True)
 
 if FAILED:
     print('\n'.join(FAILED))

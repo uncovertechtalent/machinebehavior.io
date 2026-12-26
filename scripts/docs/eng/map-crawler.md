@@ -18,7 +18,7 @@ python3 scripts/crawl_map.py map/graph.json
 ## What it crawls
 
 1. Every URL in the `sitemap.xml` of machinebehavior.io, tychat.io and uncovertechtalent.com.
-2. Substack posts from the archive API; the RSS feed if the API fails, plus the older posts of the previous snapshot, because the feed holds only the newest; the posts in the previous snapshot if both fail. The crawl report lists only the posts the archive or the feed named.
+2. Substack posts from the archive API; the RSS feed if the API fails, plus the older posts of the previous snapshot, because the feed holds only the newest; the posts in the previous snapshot if both fail. The crawl report lists only the posts the archive or the feed named. A carried-forward post that now answers 404 or 410 was deleted and leaves the map, unless a page still links to it.
 3. Each page once. A link target on the three sites that no sitemap lists becomes a node without being fetched, so a dead link stays on the map while a page links to it. Reddit threads and Grafana dashboards become nodes without being fetched. A GitHub repository is fetched once, for its description only; its links are not followed.
 
 ## What counts as a page
