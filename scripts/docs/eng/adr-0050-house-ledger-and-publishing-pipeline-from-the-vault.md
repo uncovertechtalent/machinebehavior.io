@@ -7,7 +7,7 @@ status: accepted
 created: 2026-10-31
 labels: adr, decision, inside, board, seats, publisher, vault
 owner: Stefan Coetzee
-reviewed: 2026-10-31
+reviewed: 2026-12-26
 review_by: 2027-01-29
 type: explanation
 ---
@@ -38,3 +38,13 @@ The vault is private by design. It holds client names, household matters, host n
 The work of the house is visible as tickets a reader can count, by lane and by seat, including the work that never was an issue. The publisher's dashboard shows what is coming before it exists on any surface, which is the purpose of a teaser, and links each piece once it is live. The two files are as fresh as the last export, not the last deploy; each block says so, and an export is one command and one pull request. A stranger cannot inject a record: the vault is local, the label is set by hand, and the gate refuses a file that breaks the contract. The bead ids become stable public handles for work that has no issue number. What this does not do: link a record to a page (a next change may let a bead name one public address through a label), count the ledger into the tab pills, or import a record's body.
 
 Built from `inside/board/ledger.json` by `scripts/build_ledger.py` and from `inside/publisher/pipeline.json` by `scripts/build_inside_seats.py`; the exports are `scripts/export_ledger.py` and `scripts/export_pipeline.py`.
+
+## Amendment, 26 December 2026: the owner's private terms are checked on the owner's machine
+
+The former employer's name stood in this public repository as a pattern of `scripts/vault_export.py` and of the docs import, so the filter published the name it removed ([#431](https://github.com/uncovertechtalent/machinebehavior.io/issues/431)). The owner's private terms (a former employer's name and the like) now come from the owner's term list at run time: the exports and the docs import read the file in `VAULT_PRIVATE_TERMS`, the list the conformity dry run takes with `--private-terms`, and stop without it.
+
+- **Where a term is checked.** At export, on the owner's machine, where the list is read, and by the owner's pre-push hook. The contract checks in the gate (`build_ledger.py --check`, `build_pipeline.py --check`) and the deploy builders (`build_boards.py`, `build_finance.py`) check the public patterns only: CI cannot hold the list, since nothing private goes into a workflow or a secret. This replaces "and again by the contract check in the gate" for the private terms; for the public patterns it stands.
+- **Why this is enough for the ledger and the pipeline.** Their files are written only by the exports, which refuse a record holding a term before anything is written.
+- **The residual: GitHub issue titles.** `build_boards.py` held back a seat-board card whose issue or pull request text named a term. In CI it no longer can, and an issue title is written through the web or the API, never through a git push, so the pre-push hook does not see it either. A private term in an issue title reaches GitHub, public at once, and from there the board, with no automated catch. The control there is discipline: no former employer's name in an issue or pull request title. The board then shows only what GitHub already shows. On the owner's machine, with `VAULT_PRIVATE_TERMS` set, `build_boards.py` loads the list and holds such a card back.
+- **Why not a hash of the terms in the repository.** A salted hash of a short public name is guessable, hides the word only from casual reading, and adds a matcher and a list to maintain. The rule it would serve is the house's positioning (former employers are not named), not a secret. Decided with the CISO seat on 26 December 2026.
+
