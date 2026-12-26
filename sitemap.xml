@@ -193,6 +193,7 @@
   <url><loc>https://machinebehavior.io/inside/docs/eng/adr-0061-finance-desk-sample-in-public/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/adr-0062-powersuit-pin-keeps-one-open-issue/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/adr-0063-seat-boards/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/eng/adr-0064-map-guard-compares-addresses/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/agents/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/board/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/changelog/</loc><lastmod>2026-10-09</lastmod></url>
@@ -204,7 +205,7 @@
   <url><loc>https://machinebehavior.io/inside/docs/eng/inside-portal/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/map-crawler/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/masthead/</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://machinebehavior.io/inside/docs/eng/runbook-gate-blocked/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://machinebehavior.io/inside/docs/eng/runbook-gate-blocked/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/runbook-pages-artifact/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/runbook-push-rejected/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://machinebehavior.io/inside/docs/eng/runbook-rollback/</loc><lastmod>2026-12-18</lastmod></url>

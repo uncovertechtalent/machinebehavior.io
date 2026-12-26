@@ -97,7 +97,7 @@ UTT_PAGES = {
     '/blog/disagree/': page('Three copies disagree here', '<p>Two.</p>', frame=False, canonical=f'{MB}/disagree/'),
 }
 UTT_SITEMAP = '<urlset>' + ''.join(f'<url><loc>{UTT}{p}</loc></url>' for p in UTT_PAGES) + '</urlset>'
-SITEMAP = '<urlset>' + ''.join(f'<url><loc>{MB}{p}</loc></url>' for p in [*PAGES, '/e/']) + '</urlset>'
+SITEMAP = '<urlset>' + ''.join(f'<url><loc>{MB}{p}</loc></url>' for p in [*PAGES, '/e/', '/gone/']) + '</urlset>'
 # /e/ is in the sitemap and linked from /b/ but fails to load: its links come from the previous graph, which still holds
 # an old address, a file, and the frame links (brand link, CTO button) as body links, as the live graph did before this fix
 PREV = {'generated': '2026-01-01T00:00Z',
@@ -128,13 +128,15 @@ def fake_urlopen(req, timeout=None):
         return Response(json.dumps(ARCHIVE), 'application/json')
     if url.startswith(MB) and url[len(MB):] in PAGES:
         return Response(PAGES[url[len(MB):]], 'text/html')
+    if url == f'{MB}/gone/':  # removed: in the sitemap still, but the page answers 404
+        raise urllib.error.HTTPError(url, 404, 'Not Found', email.message.Message(), None)
     raise urllib.error.URLError('not on the fake site')
 
 
-def crawl(out):
+def crawl(out, report=None):
     Path(out).write_text(json.dumps(PREV))  # the deploy seeds the output file with the baseline graph
     real, argv = urllib.request.urlopen, sys.argv
-    urllib.request.urlopen, sys.argv = fake_urlopen, [str(CRAWLER), str(out)]
+    urllib.request.urlopen, sys.argv = fake_urlopen, [str(CRAWLER), str(out)] + ([f'--report={report}'] if report else [])
     try:
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             runpy.run_path(str(CRAWLER), run_name='__main__')
@@ -152,7 +154,8 @@ def case(name, got, want):
 
 
 with tempfile.TemporaryDirectory() as t:
-    g = crawl(Path(t) / 'graph.json')
+    g = crawl(Path(t) / 'graph.json', report=Path(t) / 'report.json')
+    rep = json.loads((Path(t) / 'report.json').read_text())
 ids = {n['id'] for n in g['nodes']}
 kind = {(l['source'], l['target']): l['kind'] for l in g['links']}
 body_in = {}
@@ -212,6 +215,15 @@ case('a title twice on one host ties nothing',
 case('under the host rank, a pick dated after its copy ties nothing',
      sorted(i for i in (f'{MB}/late/', f'{SUBSTACK}/p/a-piece-dated-later/') if 'same_as' in node.get(i, {})), [])
 case('same_as names a node of the graph', sorted(n['same_as'] for n in g['nodes'] if n.get('same_as') and n['same_as'] not in node), [])
+
+# the crawl report that scripts/map_guard.py reads (ADR-0064)
+case('report: sitemaps read and failed', rep['sitemaps'], {'machinebehavior.io': True, 'tychat.io': False, 'uncovertechtalent.com': True})
+case('report: a page answering 404 is gone, not failed', (f'{MB}/gone/' in rep['gone'], f'{MB}/gone/' in rep['failed']), (True, False))
+case('report: a page that failed to load is failed', f'{MB}/e/' in rep['failed'], True)
+case('report: the sitemap lists its pages', {f'{MB}/e/', f'{MB}/gone/', f'{UTT}/blog/agree/'} <= set(rep['listed']), True)
+case('report: the Substack posts came from the archive', rep['substack']['source'], 'archive')
+case('report: the archive posts are listed', f'{SUBSTACK}/p/write-for-the-codec/' in rep['substack']['listed'], True)
+case('report: same generated as the graph', rep['generated'], g['generated'])
 
 if FAILED:
     print('\n'.join(FAILED))
