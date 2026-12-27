@@ -22,6 +22,7 @@ then the chrome of every page it wrote, and the cockpit page (scripts/build_cock
 area rows come from site/powersuit.yml and modules.json, then the masthead (scripts/build_masthead.py) and the seat tabs of
 the Inside landing page (scripts/build_inside_seats.py), which take the area titles the same way. A plugin page's lastmod, and the overview's line in the hand-written part of
 the sitemap, move to today only when the page's content changes.
+The preview picture of all these pages is cto-powersuit/preview.png, drawn by scripts/build_powersuit_preview.py.
 Every release name on the overview comes from its static blocks, and the note on the main branch (unreleased) may name
 only the pinned release; the build stops when the hand-written text names one,
 or states a licence or a plugin count that differs from the release. A newer release tag than the pin is a warning, and
@@ -355,7 +356,11 @@ def plugin_page(cfg, release, data, i, seq):
 <meta property="og:site_name" content="Machine Behavior">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(plain_line)}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="{BASE}/cto-powersuit/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="A yellow canary in a white hard hat and a steel chest plate stands on a deploy pipeline, next to the words: CTO powersuit, 30 years of enterprise, written down as a harness.">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="article:published_time" content="{cfg["published"]}">
 </head>
 <body class="ps-page">
