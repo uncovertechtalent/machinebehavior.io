@@ -4,11 +4,14 @@
 usage: python3 scripts/build_powersuit_preview.py [--chrome PATH]
 
 The words come from the og:title of cto-powersuit/index.html ("CTO powersuit: <headline>"), so run this again when the
-headline changes. The canary is cto-powersuit/canary.svg, a copy of assets/canary.svg in the powersuit repository; its
+headline changes. The canary is cto-powersuit/canary.svg, a copy of assets/canary.svg in the powersuit repository (commit d5070fd); its
 pipeline and its label are left out here, because the picture draws one pipeline across its whole width. The type is the
 site's Space Grotesk. Headless Chrome takes a 1200 x 627 screenshot, the size LinkedIn and other link previews show. The
 pages point to the file: the overview by hand, the plugin pages through scripts/build_powersuit.py. Needs a local
-Chrome."""
+Chrome.
+
+The headline also goes into the file as a text chunk, so that scripts/build_powersuit.py can tell an old picture. Look at the
+picture after each run: a longer headline takes more lines."""
 import argparse
 import base64
 import html
@@ -18,6 +21,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import zlib
+
+import build_powersuit
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "cto-powersuit", "index.html")
@@ -25,6 +31,7 @@ CANARY = os.path.join(ROOT, "cto-powersuit", "canary.svg")
 OUT = os.path.join(ROOT, "cto-powersuit", "preview.png")
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 W, H = 1200, 627
+MOST = 75  # characters of a headline: four lines at this size
 LINE = 500  # the height of the pipeline in the picture
 STAGES = [(90, "g"), (300, "g"), (510, "g"), (720, "g"), (1140, "a")]  # the canary stands between the last two
 
@@ -34,11 +41,11 @@ def read(path):
         return fh.read()
 
 
-def headline(page):
-    m = re.search(r'<meta property="og:title" content="CTO powersuit: ([^"]+)">', page)
-    if not m:
-        sys.exit('build_powersuit_preview: the overview has no og:title "CTO powersuit: <headline>"; nothing written')
-    return html.unescape(m.group(1))
+def with_headline(png, words):
+    """The picture with the headline in a tEXt chunk after the first chunk (IHDR, always 25 bytes)."""
+    body = b"tEXt" + b"Headline\0" + words.encode("latin-1")
+    chunk = (len(body) - 4).to_bytes(4, "big") + body + zlib.crc32(body).to_bytes(4, "big")
+    return png[:33] + chunk + png[33:]
 
 
 def bird(svg):
@@ -78,15 +85,22 @@ def main():
     a = ap.parse_args()
     if not shutil.which(a.chrome) and not os.path.exists(a.chrome):
         sys.exit(f"build_powersuit_preview: no Chrome at {a.chrome}; pass --chrome")
-    words = headline(read(PAGE))
+    words = build_powersuit.headline(read(PAGE))
+    if len(words) > MOST:
+        sys.exit(f"build_powersuit_preview: the headline has {len(words)} characters; above {MOST} it would run into the pipeline")
     with tempfile.TemporaryDirectory() as tmp:
         page, shot = os.path.join(tmp, "picture.html"), os.path.join(tmp, "preview.png")
         with open(page, "w", encoding="utf-8") as fh:
             fh.write(picture(words, bird(read(CANARY))))
-        subprocess.run([a.chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
-                        f"--window-size={W},{H}", "--virtual-time-budget=2000", f"--screenshot={shot}", "file://" + page],
-                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        shutil.copyfile(shot, OUT)
+        run = subprocess.run([a.chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
+                              f"--window-size={W},{H}", "--virtual-time-budget=2000", f"--screenshot={shot}", "file://" + page],
+                             capture_output=True, text=True)
+        if run.returncode or not os.path.exists(shot):
+            sys.exit(f"build_powersuit_preview: Chrome wrote no picture\n{run.stderr}")
+        with open(shot, "rb") as fh:
+            png = fh.read()
+        with open(OUT, "wb") as fh:
+            fh.write(with_headline(png, words))
     print(f'build_powersuit_preview: {os.path.relpath(OUT, ROOT)} ({os.path.getsize(OUT):,} bytes, {W} x {H}): "{words}"')
 
 
