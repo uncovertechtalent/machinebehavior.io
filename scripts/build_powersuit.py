@@ -535,7 +535,7 @@ def llms_entry(cfg, release, data):
     areas = ', '.join(a['title'] for a in cfg['areas'])
     mods = ', '.join(m['name'] for a in cfg['areas'] for m in a['modules'])
     kb = ', '.join(m['name'] for m in cfg['knowledge']['modules'])
-    return (f'- [CTO powersuit]({BASE}/cto-powersuit/): the CTO powersuit is an open-source set of Claude Code agent skills by Stefan Coetzee, '
+    return (f'- [CTO powersuit]({BASE}/cto-powersuit/): the CTO powersuit is an open-source set of agent skills by Stefan Coetzee, '
             f'{release["plugins"]} plugins under the {release["license"]} license in one Claude Code plugin marketplace: '
             f'{release["plugins"] - n_kb} modules, one per CTO function ({mods}), and {n_kb} knowledge infrastructure plugins ({kb}). '
             f'The plugins as tiles in {len(cfg["areas"])} areas of the CTO job ({areas}) plus the knowledge layer, each with one line, '
