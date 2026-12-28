@@ -15,6 +15,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True  # no __pycache__ in the repository
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_powersuit as bp  # noqa: E402
+import build_powersuit_preview as pic  # noqa: E402
 
 REL = {'repo': 'https://github.com/o/r', 'ref': 'v9.9.9'}
 FILES = {
@@ -212,6 +213,18 @@ def main():
         case('newer tags: release tags above the pin, in version order, other tags left out',
              bp.newer_tags(str(Path(tmp) / 'remote'), 'v0.0.1'), ['v0.0.2', 'v0.10.0'])
         case('newer tags: none above the newest', bp.newer_tags(str(Path(tmp) / 'remote'), 'v0.10.0'), [])
+
+    title = '<meta property="og:title" content="CTO powersuit: Words &amp; more">'
+    alt = f'<meta property="og:image:alt" content="{bp.esc(bp.preview_alt("Words & more"))}">'
+    png = b'\x89PNG\r\n\x1a\n' + (13).to_bytes(4, 'big') + b'IHDR' + bytes(17) + bytes(4) + b'IEND' + bytes(4)
+    case('preview: the headline comes from the title', bp.headline(title), 'Words & more')
+    case('preview: an overview without the title stops the build', stops(lambda: bp.headline('<title>x</title>')), 2)
+    case('preview: a picture carries its headline', bp.png_headline(pic.with_headline(png, 'Words & more')), 'Words & more')
+    case('preview: a picture without a headline has none', bp.png_headline(png), None)
+    case('preview: title, picture, and description agree', bp.preview_stops(title + alt, pic.with_headline(png, 'Words & more')), None)
+    case('preview: an old picture stops the build', stops(lambda: bp.preview_stops(title + alt, pic.with_headline(png, 'Old words'))), 2)
+    case('preview: an old description stops the build', stops(lambda: bp.preview_stops(title, pic.with_headline(png, 'Words & more'))), 2)
+    case('preview: the bird without the pipeline and the label', pic.bird('<a/><!-- tail --><b/>\n  <!-- label --><c/>'), '<!-- tail --><b/>')
 
     for f in failures:
         print(f, file=sys.stderr)
