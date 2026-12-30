@@ -4,7 +4,7 @@ measured, the blocks on the committed pages, and --check on an edited page. Stdl
 
     python3 scripts/test_build_processes.py
 """
-import copy, shutil, sys, tempfile, unittest
+import copy, re, shutil, sys, tempfile, unittest
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -84,6 +84,16 @@ class Committed(unittest.TestCase):
             with self.subTest(s):
                 self.assertIn(pr.seat_block(s, doc), inside)
                 self.assertIn(pr.seat_block(s, doc, 'h4'), mast)
+
+    def test_every_page_with_a_seat_block_loads_its_rules(self):
+        pages = [p for p in pr.ROOT.rglob('*.html') if 'class="pr-seat"' in p.read_text(encoding='utf-8')]
+        self.assertTrue(pages)
+        for page in pages:
+            rel = page.relative_to(pr.ROOT).as_posix()
+            with self.subTest(rel):
+                hrefs = re.findall(r'<link rel="stylesheet" href="(/[^"?#]+)', page.read_text(encoding='utf-8'))
+                css = ''.join((pr.ROOT / h.lstrip('/')).read_text(encoding='utf-8') for h in hrefs)
+                self.assertRegex(re.sub(r'/\*.*?\*/', '', css, flags=re.S), r'\.pr-seat\b')
 
     def test_check_passes_then_fails_on_an_edited_page(self):
         self.assertEqual(pr.main(['--check']), 0)

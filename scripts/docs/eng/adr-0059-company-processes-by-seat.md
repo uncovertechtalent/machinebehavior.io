@@ -29,6 +29,8 @@ The seats file says who holds each seat, which questions the seat asks, and whic
 
 **The private register stays private.** Gaps, client and supplier names, and contract terms stay out of the file.
 
+The states (in use, designed, draft) and the "Not measured yet" lines are public on purpose; the owner confirmed this on 2026-12-30.
+
 ## Consequences
 
 A change of owner, state, or KPI source is one edit, then three builds: `build_processes.py`, `build_masthead.py`, and `build_inside_seats.py`. The Conformity checks job compares all four pages with the file.

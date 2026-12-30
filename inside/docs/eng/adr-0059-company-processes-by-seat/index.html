@@ -51,6 +51,7 @@
 <p><strong>A KPI has a source or says that it has none.</strong> <code>measured</code> is true only when the linked page shows the figure today. Every other KPI reads "Not measured yet" on every page. The file has no field for a number, so no page built from it can show an invented one.</p>
 <p><strong>Four places.</strong> The <a href="/inside/processes/">Processes page</a> holds the full list. The state band of each dashboard on <a href="/inside/">Inside</a> and each seat's tab on the <a href="/inside/masthead/">masthead</a> show the processes of that seat. <a href="/inside/mission-control/">Mission Control</a> shows all of them in one table. This adds one block to the state band of <a href="/inside/docs/eng/adr-0049-seat-pane-grammar/">ADR-0049</a>; the order of the bands does not change.</p>
 <p><strong>The private register stays private.</strong> Gaps, client and supplier names, and contract terms stay out of the file.</p>
+<p>The states (in use, designed, draft) and the "Not measured yet" lines are public on purpose; the owner confirmed this on 2026-12-30.</p>
 <h2 id="consequences">Consequences</h2>
 <p>A change of owner, state, or KPI source is one edit, then three builds: <code>build_processes.py</code>, <code>build_masthead.py</code>, and <code>build_inside_seats.py</code>. The Conformity checks job compares all four pages with the file.</p>
 <p>Most KPIs after the first contact with a client are not measured yet. Each one needs a record before <code>measured</code> can become true.</p>
