@@ -48,13 +48,15 @@ def test_markdown():
              '<table><tr><th>a</th><th>b</th></tr><tr><td>1|2</td><td>3</td></tr></table>'
              '<dl><dt>term</dt><dd>meaning</dd><dt>two</dt><dd>second</dd></dl>'
              '<p><a href="/research/claims/">claims</a><a href="#top">top</a> <a href="https://tychat.io/">tychat</a></p>'
-             '<p hidden>secret</p><p aria-hidden="true">decor</p><p><span>Owner</span><span>Me</span></p>')
+             '<p hidden>secret</p><p aria-hidden="true">decor</p><p><span>Owner</span><span>Me</span></p>'
+             '<fieldset><legend>Show on the map</legend></fieldset><div data-md-skip><span>A bigger circle</span></div>')
     for want in ('# T', 'One **bold** and *soft* word, `a|b`.', '## Lists', '- first\n  - nested\n- second',
                  '3. three\n4. four', '```\nline 1\n  line 2\n```', '> quoted', '| a | b |\n|---|---|\n| 1\\|2 | 3 |',
                  '**term**\n: meaning\n\n**two**\n: second', f'[claims]({BASE}/research/claims/) top [tychat](https://tychat.io/)',
                  'Owner Me'):
         check('markdown has ' + want.split('\n')[0], want in out, repr(out))
-    for gone in ('Skip to content', 'Research', 'Home', 'Updated 2026', 'Topics', 'Gate', 'script text', 'secret', 'decor'):
+    for gone in ('Skip to content', 'Research', 'Home', 'Updated 2026', 'Topics', 'Gate', 'script text', 'secret', 'decor',
+                 'Show on the map', 'A bigger circle'):
         check('markdown drops ' + gone, gone not in out, repr(out))
 
 

@@ -7,7 +7,7 @@ status: accepted
 created: 2026-10-31
 labels: adr, decision, inside, board, seats, publisher, vault
 owner: Stefan Coetzee
-reviewed: 2026-10-31
+reviewed: 2026-12-26
 review_by: 2027-01-29
 type: explanation
 ---
@@ -38,3 +38,8 @@ The vault is private by design. It holds client names, household matters, host n
 The work of the house is visible as tickets a reader can count, by lane and by seat, including the work that never was an issue. The publisher's dashboard shows what is coming before it exists on any surface, which is the purpose of a teaser, and links each piece once it is live. The two files are as fresh as the last export, not the last deploy; each block says so, and an export is one command and one pull request. A stranger cannot inject a record: the vault is local, the label is set by hand, and the gate refuses a file that breaks the contract. The bead ids become stable public handles for work that has no issue number. What this does not do: link a record to a page (a next change may let a bead name one public address through a label), count the ledger into the tab pills, or import a record's body.
 
 Built from `inside/board/ledger.json` by `scripts/build_ledger.py` and from `inside/publisher/pipeline.json` by `scripts/build_inside_seats.py`; the exports are `scripts/export_ledger.py` and `scripts/export_pipeline.py`.
+
+## Amendment, 26 December 2026: private terms come from a list outside the repository
+
+The exports and the docs import read the terms that a public file may not hold from the owner's list at run time (`VAULT_PRIVATE_TERMS`, in the format of the conformity check `private.terms`) and stop without it. No term is written in this repository. The terms are checked where a text is written: at export, before a push, and before an issue or pull request text goes out. The checks in CI cover the public patterns: private addresses, host names, e-mail addresses, and home paths. For these terms this replaces the second check in the gate named above.
+

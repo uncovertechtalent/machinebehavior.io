@@ -6,13 +6,15 @@ removes the pages it wrote before (those with an `origin:` line in the front mat
 hand-written pages in the same folders (the SRE principles in practice) survive a re-import. A vault page whose
 slug equals a hand-written file name stops the import. Run from the repo root on the machine that holds the vault:
 
-    VAULT_PRIVATE_USER=<name> python3 scripts/import_vault_docs.py [~/vault]
+    VAULT_PRIVATE_USER=<name> VAULT_PRIVATE_TERMS=<term list> python3 scripts/import_vault_docs.py [~/vault]
 
 What is published and what is changed (decided by Stefan Coetzee, 2026-10-09):
 - In: vault/SRE (minus homelab/, .claude/, CLAUDE.md and the README mirror of Home.md) and the 28
   standards clusters under vault/pillars listed in STD_CLUSTERS.
 - Redacted mechanically: private IPv4 addresses and LAN shorthand (a leading-dot host number), e-mail addresses,
-  the former employer's name, home directory paths, host names under the owner's private domain.
+  the owner's private terms (from the file in VAULT_PRIVATE_TERMS, never written in this repository), home directory
+  paths, host names under the owner's private domain. A vault file or folder name that holds a private term stops the
+  import: a name becomes a public file name and URL and cannot be redacted.
 - The private user name comes from the environment variable VAULT_PRIVATE_USER; the import refuses to run without it
   (set VAULT_PRIVATE_USER=- to import without that redaction on purpose).
 - Sections headed as home-lab detail ("Homelab worked example") are dropped whole: they describe the owner's hosts, keys and weak spots.
@@ -26,6 +28,10 @@ A report of every change is written to scripts/docs/IMPORT-REPORT.md.
 """
 import os, re, subprocess, sys
 from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import vault_export  # noqa: E402  the owner's private terms, read at run time
 
 ROOT = Path(__file__).resolve().parent.parent
 VAULT = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else Path.home() / 'vault'
@@ -43,7 +49,6 @@ REDACT = [
     ('private IPv4', re.compile(r'\b(?:10(?:\.\d{1,3}){3}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2}|192\.168(?:\.\d{1,3}){1,2})(?:/\d{1,2})?\b'), '[private IP]'),
     ('LAN shorthand', re.compile(r'(?<![\w.$/-])\.(?:1\d{1,2}|2[0-4]\d|25[0-5]|[1-9]\d?)\b(?![.\w%-])'), '[host]'),
     ('e-mail', re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[a-z]{2,}'), '[e-mail]'),
-    ('employer', re.compile(r'makersite', re.I), '[employer]'),
     ('agent project path', re.compile(r'~?/[^\s`)]*-Users-[^\s`)]+'), '[private path]'),  # ~/.claude/projects/-Users-<name>/...
     ('home path', re.compile(r'/Users/[a-z]+'), '~'),
     ('private host', re.compile(r'\b(?!grafana\.)[a-z0-9-]+\.scoetzee\.de\b', re.I), '[host]'),
@@ -66,6 +71,10 @@ if _priv_user != '-':
         ('ssh user', re.compile(r'\b' + _u + r'@'), '[user]@'),
         ('user name', re.compile(r'\b' + _u + r'\b'), '[user]'),
     ]
+# The private terms come from the owner's term list (VAULT_PRIVATE_TERMS); the import stops without it, like the user name.
+# The report (scripts/docs/IMPORT-REPORT.md) is committed: it names every private term 'private term', never its label.
+REDACT += [('private term', rx, '[private term]') for _, rx in vault_export.load_private_terms('import_vault_docs.py')]
+INVISIBLE = re.compile('[\u00ad\u200b-\u200d\u2060\ufeff]')  # a soft hyphen or zero-width character must not split a term
 PLACEHOLDER = [(re.compile(r'\bTODO\b'), 'to do'), (re.compile(r'\bTBD\b'), 'to be decided'), (re.compile(r'\bLINK PENDING\b'), 'link to follow')]
 
 report = []
@@ -186,7 +195,7 @@ def clean(body, rel, has_clause):
         lines_out.append(ln)
     if dropped:
         report.append(f'- `{rel}`: {dropped} blockquote lines dropped unread (clause note)')
-    body = '\n'.join(lines_out)
+    body = INVISIBLE.sub('', '\n'.join(lines_out))
     for name, rx, rep in REDACT:
         hits = rx.findall(body)
         if hits:
@@ -201,6 +210,7 @@ def clean(body, rel, has_clause):
 
 
 def redact_text(s):
+    s = INVISIBLE.sub('', s)
     for _, rx, rep in REDACT:
         s = rx.sub(rep, s)
     return s
@@ -214,9 +224,26 @@ def git_dates(path):
         return (None, None)
 
 
+def term_in_names(slug, meta_out, body):
+    """The label of the first private term in a page's slug, front matter or body, else None. File and folder names
+    reach the slug, the origin line and folder titles unredacted, and a name cannot be redacted without breaking its
+    links, so a hit stops the import. Separators in names count as spaces, so a two-word term matches in a slug too."""
+    for t in [slug, *(str(v) for v in meta_out.values()), body]:
+        t = INVISIBLE.sub('', t)
+        for cand in (t, re.sub(r'[-_./]+', ' ', t)):
+            for label, rx in vault_export.TERMS:
+                if rx.search(cand):
+                    return label
+    return None
+
+
 def emit(space, slug, meta_out, body):
     if slug in KEEP.get(space, ()):
         sys.exit(f'import_vault_docs: vault page {space}/{slug} would overwrite the hand-written page scripts/docs/{space}/{slug}.md')
+    hit = term_in_names(slug, meta_out, body)
+    if hit:
+        sys.exit(f'import_vault_docs: a vault name, tag, or text holds a {hit}; fix it in the vault (names and tags '
+                 'become public file names, URLs and labels, so they cannot be redacted).')
     lines = [f'{k}: {v}' for k, v in meta_out.items() if v not in (None, '', [])]
     (OUT / space / f'{slug}.md').write_text('\n'.join(lines) + '\n---\n' + body.strip('\n') + '\n', encoding='utf-8')
 

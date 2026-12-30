@@ -28,7 +28,7 @@ The rules, each with a test in scripts/test_build_boards.py:
 
 Stdlib only. Tests: python3 scripts/test_build_boards.py.
 """
-import datetime, json, re, sys
+import datetime, json, os, re, sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -519,6 +519,8 @@ def main(argv=None):
     if argv not in ([], ['--check'], ['--fetch']):
         print('usage: build_boards.py [--check | --fetch]', file=sys.stderr)
         return 2
+    if os.environ.get('VAULT_PRIVATE_TERMS'):  # on the owner's machine the private terms hold back a card too; CI has no list
+        ve.load_private_terms('build_boards.py')
     try:
         doc = bm.load(bm.DATA)
     except bm.ContractError as e:

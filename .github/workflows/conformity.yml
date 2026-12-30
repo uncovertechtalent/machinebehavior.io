@@ -18,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       map_rollback_intended:
-        description: "Deploy even if the map shrinks by more than 5% or goes back in time (ADR-0056)"
+        description: "Deploy even if the map loses addresses the crawl cannot explain, a site loses more than 10% and more than two pages, or the map goes back in time (ADR-0064)"
         type: boolean
         default: false
 
@@ -172,8 +172,10 @@ jobs:
 
       - name: Refresh the map snapshot (artifact only, never committed)
         # The deploy must never roll the map back (2026-12-10: the crawl hit the old 5-minute step limit and the
-        # committed snapshot from 2026-10-09 replaced the live graph). scripts/map_guard.py pick deploys the crawl only
-        # if it lost no nodes or links against the newer of the committed snapshot and the graph the site serves now.
+        # committed snapshot from 2026-10-09 replaced the live graph). scripts/map_guard.py pick deploys the crawl unless
+        # it loses an address, against the newer of the committed snapshot and the graph the site serves now, that the
+        # crawl's report cannot explain (removed from a sitemap that was read, or 404/410), or a site's sitemap failed, or a
+        # site lost more than 10% and more than two pages at once (ADR-0064). A refused crawl is reported by the step "Map crawl taken".
         # The crawl gets its own time limit inside the step, so the pick still runs when it overruns. Its output file is
         # seeded with that baseline, because crawl_map.py carries forward from the previous graph at its output path. ADR-0056.
         # The marker comes from the pushed commit, not HEAD: HEAD is the conformity bot's commit. It counts only as a line
@@ -188,14 +190,15 @@ jobs:
           curl -fsS --retry 3 --max-time 30 -o "$RUNNER_TEMP/graph.live.json" https://machinebehavior.io/map/graph.json \
             || echo "::warning::could not download the live map graph"
           python3 scripts/map_guard.py base "$RUNNER_TEMP/graph.crawl.json" "$RUNNER_TEMP/graph.committed.json" "$RUNNER_TEMP/graph.live.json" || true
-          timeout 600 python3 scripts/crawl_map.py "$RUNNER_TEMP/graph.crawl.json" \
-            || { echo "::warning::map crawl failed or timed out"; rm -f "$RUNNER_TEMP/graph.crawl.json"; }
+          timeout 600 python3 scripts/crawl_map.py "$RUNNER_TEMP/graph.crawl.json" --report="$RUNNER_TEMP/graph.crawl.report.json" \
+            || { echo "::warning::map crawl failed or timed out"; rm -f "$RUNNER_TEMP/graph.crawl.json" "$RUNNER_TEMP/graph.crawl.report.json"; }
           intended=""
           if printf '%s\n' "$HEAD_MESSAGE" | tr -d '\r' | sed 's/[[:space:]]*$//' | grep -qxF '[map-rollback-intended]' || [ "$ROLLBACK_INPUT" = "true" ]; then intended="--intended"; fi
           python3 scripts/map_guard.py pick map/graph.json "$RUNNER_TEMP/graph.crawl.json" \
-            "$RUNNER_TEMP/graph.committed.json" "$RUNNER_TEMP/graph.live.json" $intended
+            "$RUNNER_TEMP/graph.committed.json" "$RUNNER_TEMP/graph.live.json" $intended \
+            --report "$RUNNER_TEMP/graph.crawl.report.json" --decision "$RUNNER_TEMP/map-decision.json"
 
-      - name: Map guard (fails the deploy when the map would shrink by more than 5% or go back in time)
+      - name: Map guard (fails the deploy when the map would lose an address it cannot explain or go back in time)
         # Not continue-on-error: this step is the stop. The pushed commit can carry [map-rollback-intended], on a line of its own, for a deliberate cut.
         timeout-minutes: 2
         env:
@@ -207,7 +210,15 @@ jobs:
           fi
           intended=""
           if printf '%s\n' "$HEAD_MESSAGE" | tr -d '\r' | sed 's/[[:space:]]*$//' | grep -qxF '[map-rollback-intended]' || [ "$ROLLBACK_INPUT" = "true" ]; then intended="--intended"; fi
-          python3 scripts/map_guard.py check map/graph.json "$RUNNER_TEMP/graph.live.json" $intended
+          python3 scripts/map_guard.py check map/graph.json "$RUNNER_TEMP/graph.live.json" $intended --report "$RUNNER_TEMP/graph.crawl.report.json"
+
+      - name: Lay out the map (artifact only, never committed)
+        # x and y for every node of the picked graph, with the force settings of the map page, so /map/ draws its first
+        # picture at once. It runs after the guard and changes no node or link. The runner's own Node runs it, as in the
+        # Script tests job; d3 comes from vendor/. A failed run writes nothing, and the page then computes the layout itself.
+        continue-on-error: true
+        timeout-minutes: 1
+        run: node scripts/layout_map.cjs map/graph.json
 
       - name: Rebuild the search index from the refreshed map (artifact only, never committed)
         # /inside/search.json merges the docs, the services and map/graph.json; rebuilt here so search matches the deployed map.
@@ -351,6 +362,15 @@ jobs:
         id: deployment_retry
         if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      - name: Map crawl taken (red when the crawl was refused; the site is deployed with the previous map)
+        # ADR-0064: a refused crawl must be visible, and it must not stop the site. This step runs after the deploy and
+        # fails when scripts/map_guard.py pick refused the crawl; the job summary and the annotations give the reasons.
+        # continue-on-error keeps the job green, so the jobs that need it (IndexNow) still run; the step itself shows red.
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 1
+        run: python3 scripts/map_guard.py verdict "$RUNNER_TEMP/map-decision.json"
 
   indexnow:
     name: Submit changed URLs to IndexNow
@@ -539,6 +559,10 @@ jobs:
     name: Script tests
     # Tests of the site's scripts (#85, #90, #99, ADR-0031): scripts/test_indexnow.py checks which URLs the indexnow job submits;
     # scripts/test_map_guard.py checks that a deploy never rolls the map back (the crawl, committed and live graphs);
+    # scripts/test_crawl_map.py runs the map crawler over a fake site (urlopen replaced, no network): frame links are no content
+    # links, content links stay, files are no nodes, an old address counts for its new page (site/redirects.yml), other
+    # people's repositories are cited, and a copy of a piece names its canonical copy in same_as;
+    # scripts/test_layout_map.mjs runs the map layout (node --test): x and y on every node, nothing else changed, the same output each run;
     # scripts/test_build_masthead.py checks the seats.json contract, the masthead page blocks, and --check (#99);
     # scripts/test_build_inside_seats.py checks the seat cards and dashboards of the Inside landing page and --check (ADR-0034, ADR-0036);
     # scripts/test_build_ledger.py and scripts/test_build_pipeline.py check the house ledger and publishing pipeline contracts and blocks (ADR-0050);
@@ -578,6 +602,12 @@ jobs:
 
       - name: Map guard tests (the deploy never rolls the map back)
         run: python3 scripts/test_map_guard.py
+
+      - name: Map crawler tests (frame links, file nodes, old addresses, cited repositories, copies)
+        run: python3 scripts/test_crawl_map.py
+
+      - name: Map layout tests
+        run: node --test scripts/test_layout_map.mjs
 
       - name: Vault import refuses without VAULT_PRIVATE_USER
         run: python3 scripts/test_import_redaction.py

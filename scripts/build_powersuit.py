@@ -22,6 +22,8 @@ then the chrome of every page it wrote, and the cockpit page (scripts/build_cock
 area rows come from site/powersuit.yml and modules.json, then the masthead (scripts/build_masthead.py) and the seat tabs of
 the Inside landing page (scripts/build_inside_seats.py), which take the area titles the same way. A plugin page's lastmod, and the overview's line in the hand-written part of
 the sitemap, move to today only when the page's content changes.
+The preview picture of all these pages is cto-powersuit/preview.png, drawn by scripts/build_powersuit_preview.py; the build stops
+when the picture or its description does not have the headline of the overview.
 Every release name on the overview comes from its static blocks, and the note on the main branch (unreleased) may name
 only the pinned release; the build stops when the hand-written text names one,
 or states a licence or a plugin count that differs from the release. A newer release tag than the pin is a warning, and
@@ -40,6 +42,7 @@ BASE = 'https://machinebehavior.io'
 CFG_FILE = ROOT / 'site' / 'powersuit.yml'
 OUT = ROOT / 'cto-powersuit'
 OVERVIEW = OUT / 'index.html'
+PREVIEW = OVERVIEW.parent / 'preview.png'
 MODULES_JSON = OUT / 'modules.json'
 TODAY = datetime.date.today().isoformat()
 WARN = '::warning::' if os.environ.get('GITHUB_ACTIONS') == 'true' else 'warning: '
@@ -206,6 +209,42 @@ def readme_intro(text):
     return '\n\n'.join(keep)
 
 
+def headline(overview):
+    """The headline in the overview's preview title, "CTO powersuit: <headline>"."""
+    m = re.search(r'<meta property="og:title" content="CTO powersuit: ([^"]+)">', overview)
+    if not m:
+        fail('cto-powersuit/index.html: no og:title "CTO powersuit: <headline>"')
+    return html.unescape(m.group(1))
+
+
+def preview_alt(words):
+    return ('A yellow canary in a white hard hat and a steel chest plate stands on a deploy pipeline, next to the words: '
+            f'CTO powersuit, {words}.')
+
+
+def png_headline(data):
+    """The headline that scripts/build_powersuit_preview.py wrote into the picture (a tEXt chunk), None without one."""
+    at = 8
+    while at + 8 <= len(data):
+        size, kind = int.from_bytes(data[at:at + 4], 'big'), data[at + 4:at + 8]
+        if kind == b'tEXt':
+            key, _, value = data[at + 8:at + 8 + size].partition(b'\0')
+            if key == b'Headline':
+                return value.decode('latin-1')
+        at += 12 + size
+    return None
+
+
+def preview_stops(overview, picture):
+    """The words of the picture, its description on the overview, and the overview's title have to agree."""
+    words = headline(overview)
+    if png_headline(picture) != words:
+        fail(f'cto-powersuit/preview.png was drawn with {png_headline(picture)!r}, the overview says {words!r}: '
+             'run scripts/build_powersuit_preview.py')
+    if f'<meta property="og:image:alt" content="{esc(preview_alt(words))}">' not in overview:
+        fail(f'cto-powersuit/index.html: og:image:alt is not "{preview_alt(words)}"')
+
+
 def definition():
     """The definition of the term, from the overview's entry in site/nav.yml: one copy for every page that carries it."""
     def walk(items):
@@ -355,7 +394,11 @@ def plugin_page(cfg, release, data, i, seq):
 <meta property="og:site_name" content="Machine Behavior">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(plain_line)}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="{BASE}/cto-powersuit/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="{esc(cfg["preview_alt"])}">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="article:published_time" content="{cfg["published"]}">
 </head>
 <body class="ps-page">
@@ -447,11 +490,14 @@ def license_block(release):
 
 def hand_text_stops(cfg, release, overview):
     """The hand-written text of the overview (outside the static and chrome blocks) must agree with the pinned release:
-    no release name at all (those live in the static blocks), and every licence and count it states equal to the release's."""
+    no release name at all, in its words or in a link into the repository (those live in the static blocks; a link from
+    hand-written text points at main), and every licence and count it states equal to the release's."""
     hand = re.sub(r'<!-- (static|mb):(\S+) -->.*?<!-- /\1:\2 -->', '', overview, flags=re.S)
     text = html.unescape(re.sub(r'<[^>]+>', ' ', hand))
     meta = ' '.join(html.unescape(m) for m in re.findall(r'<meta [^>]*content="([^"]*)"', hand))
-    words = text + ' ' + meta
+    # a link into the repository at a tag names a release too, and the tag stays when the pin moves (it did: v0.9.0)
+    hrefs = ' '.join(re.findall(r'href="(https://github\.com/uncovertechtalent/cto-powersuit/[^"]*)"', hand))
+    words = text + ' ' + meta + ' ' + hrefs
     problems = [f'names {v}' for v in sorted(set(re.findall(r'\bv\d+\.\d+\.\d+\b', words)))]
     n_kb = len(cfg['knowledge']['modules'])
     num = r'(\d+|(?i:' + '|'.join(NUMBERS) + r'))'
@@ -532,7 +578,7 @@ def llms_entry(cfg, release, data):
     areas = ', '.join(a['title'] for a in cfg['areas'])
     mods = ', '.join(m['name'] for a in cfg['areas'] for m in a['modules'])
     kb = ', '.join(m['name'] for m in cfg['knowledge']['modules'])
-    return (f'- [CTO powersuit]({BASE}/cto-powersuit/): the CTO powersuit is an open-source set of Claude Code agent skills by Stefan Coetzee, '
+    return (f'- [CTO powersuit]({BASE}/cto-powersuit/): the CTO powersuit is an open-source set of agent skills by Stefan Coetzee, '
             f'{release["plugins"]} plugins under the {release["license"]} license in one Claude Code plugin marketplace: '
             f'{release["plugins"] - n_kb} modules, one per CTO function ({mods}), and {n_kb} knowledge infrastructure plugins ({kb}). '
             f'The plugins as tiles in {len(cfg["areas"])} areas of the CTO job ({areas}) plus the knowledge layer, each with one line, '
@@ -627,6 +673,8 @@ def main(argv):
                        ('powersuit-knowledge', knowledge_block(cfg)), ('powersuit-release', release_block(release, data, cfg['source'].get('unreleased')))):
         overview = put_static(overview, name, body)
     hand_text_stops(cfg, release, overview)
+    preview_stops(overview, PREVIEW.read_bytes())
+    cfg['preview_alt'] = preview_alt(headline(overview))
     write(MODULES_JSON, json.dumps(modules_json(cfg, release, data, overview), ensure_ascii=False, indent=1) + '\n')
     if check and differs:
         print('differs:', *differs)

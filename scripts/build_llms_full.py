@@ -49,7 +49,7 @@ PASSAGE_MAX = 1200
 
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
 SKIP = {'script', 'style', 'noscript', 'template', 'svg', 'canvas', 'iframe', 'button', 'form', 'select', 'textarea',
-        'nav', 'head', 'dialog', 'input', 'label'}
+        'nav', 'head', 'dialog', 'input', 'label', 'fieldset'}
 # Site chrome by class: the top bar, the footer, the intranet notice. Navigation elements are skipped as a whole (SKIP).
 CHROME_CLASS = re.compile(r'(?:^|\s)(?:mb-bar|mb-foot|mb-demo|mb-menu[\w-]*|mb-crumb\w*|mb-side[\w-]*|mb-skip|mb-sr|mb-topics|'
                           r'skip-link|sr-only)(?:\s|$)')
@@ -131,7 +131,8 @@ def text_of(node):
 
 def skipped(node):
     a = node.attrs
-    return (node.tag in SKIP or 'hidden' in a or a.get('aria-hidden') == 'true'
+    # data-md-skip: shown to readers and screen readers, but only a key to the drawing, so no text for a model (/map/ size key)
+    return (node.tag in SKIP or 'hidden' in a or a.get('aria-hidden') == 'true' or 'data-md-skip' in a
             or bool(CHROME_CLASS.search(a.get('class') or '')) or (a.get('role') in ('navigation', 'search')))
 
 

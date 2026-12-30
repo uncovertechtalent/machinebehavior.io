@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-18",
+ "generated": "2026-12-25",
  "source": "site/topics.yml",
  "topics": [
   {
@@ -104,6 +104,8 @@
     "/research/articles/ai-generated-nuclei-templates-clean-targets/",
     "/research/articles/cto-powersuit-0-9-0/",
     "/research/articles/check-a-powersuit-release/",
+    "/research/articles/find-your-allow-negative/",
+    "/research/articles/close-your-allow-negative/",
     "/conformity/standard/",
     "/conformity/standard/why-test-the-running-system/",
     "/conformity/standard/the-six-month-problem/",
@@ -369,6 +371,9 @@
     "/research/articles/ai-act-for-engineering-orgs/",
     "/research/articles/cto-powersuit-0-9-0/",
     "/research/articles/check-a-powersuit-release/",
+    "/research/articles/cloud-bill-nobody-owns/",
+    "/research/articles/wrong-hires-too-few-managers/",
+    "/research/articles/knowledge-in-two-heads/",
     "/inside/mission-control/",
     "/inside/status/",
     "/inside/services/",
@@ -718,6 +723,7 @@
     "/research/articles/six-business-worries-one-gate-run/",
     "/research/articles/logistics-of-state-nato-sustainment-doctrine/",
     "/research/articles/harness-ran-the-experiment/",
+    "/research/articles/cloud-bill-nobody-owns/",
     "/inside/services/agent-sessions/",
     "/inside/services/local-llm/",
     "/inside/docs/fin/",
@@ -752,6 +758,8 @@
     "/research/articles/local-model-context-window-setup/",
     "/research/articles/logistics-of-state-nato-sustainment-doctrine/",
     "/research/articles/harness-ran-the-experiment/",
+    "/research/articles/find-your-allow-negative/",
+    "/research/articles/close-your-allow-negative/",
     "/inside/services/agent-sessions/",
     "/inside/services/local-llm/",
     "/inside/docs/fin/anomaly-the-phantom-two-million/",
