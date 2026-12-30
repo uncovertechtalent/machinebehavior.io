@@ -11,7 +11,8 @@ bundle, lens questions, the functions folded into it with the condition that spl
 machinery that runs its staff work, and the gates that apply, each gate with where it runs. The house name sits in its one field `house`; every mention of the name in the generated blocks comes from
 there, so a rename is one edit.
 
-The page has one tab per seat next to the static seats tab. A seat's tab is its dashboard: the lens questions, then
+The page has one tab per seat next to the static seats tab. A seat's tab is its dashboard: the lens questions, the seat's
+processes with their KPIs (ADR-0059, inside/processes/processes.json), then
 the cockpit's panels (totals, the 14-day trend, the area sections) for the seat's areas only, rendered by the cockpit
 generator's own functions from inside/cockpit/cockpit.json, the one data source the cockpit page has (ADR-0031). The
 chief executive's tab shows every area at the level of the cockpit's totals, plus the open decisions. The tabs are
@@ -30,7 +31,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import build_cockpit, site_chrome  # noqa: E402
+import build_cockpit, build_processes, site_chrome  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = 'https://machinebehavior.io'
@@ -359,13 +360,13 @@ def decisions(ck, day):
     return f'<ul class="ck-items">{"".join(bc.card(x, day) for x in live)}</ul>'
 
 
-def seat_panel(s, ck, info, day, titles, named=True):
+def seat_panel(s, ck, info, day, titles, named=True, procs=None):
     key, areas = s['seat'], s['areas']
     f = filtered(ck, areas)
     heading = f'{esc(s["title"])} · {esc(s["holder"])}' if named else esc(s['title'])
     head = (f'<h3 id="mh-tab-h-{esc(key)}">{heading}</h3>'
             f'<ul class="mh-areas" aria-label="Areas">{area_chips(areas, titles)}</ul>')
-    body = lens_block(s)
+    body = lens_block(s) + build_processes.seat_block(key, procs or build_processes.empty(), 'h4')
     if key == 'ceo':
         body += (f'<p class="note">Every area at the level of the cockpit\'s totals, then the open decisions across all areas; '
                  f'items with an area label in the public cockpit data as of {bc.stamp(ck)}.</p>'
@@ -384,7 +385,7 @@ def seat_panel(s, ck, info, day, titles, named=True):
     return f'<section class="mh-panel" id="mh-panel-{esc(key)}" aria-labelledby="mh-tab-h-{esc(key)}">{head}{body}</section>'
 
 
-def b_tabs(doc, ck=None):
+def b_tabs(doc, ck=None, procs=None):
     ck = bc.load(bc.DATA) if ck is None else ck
     info, day, titles = bc.area_info(), bc.today(ck), area_titles()
     keys = [s['seat'] for s in doc['seats']]
@@ -393,7 +394,7 @@ def b_tabs(doc, ck=None):
     labels = ('<label for="mh-tab-seats">Seats</label>'
               + ''.join(f'<label for="mh-tab-{esc(s["seat"])}">{esc(s["title"])}</label>' for s in doc['seats']))
     named = named_seats(doc)
-    panels = ''.join(seat_panel(s, ck, info, day, titles, named) for s in doc['seats'])
+    panels = ''.join(seat_panel(s, ck, info, day, titles, named, procs) for s in doc['seats'])
     return f'{inputs}<div class="mh-tablist" aria-label="Seat tabs">{labels}</div>{panels}'
 
 
@@ -418,10 +419,10 @@ def block(src, name):
     return found[0]
 
 
-def put_blocks(src, doc, ck=None):
+def put_blocks(src, doc, ck=None, procs=None):
     for name, fn in BLOCKS.items():
         block(src, name)
-        body = fn(doc, ck) if name == 'masthead-tabs' else fn(doc)
+        body = fn(doc, ck, procs) if name == 'masthead-tabs' else fn(doc)
         src = block_rx(name).sub(lambda _: f'<!-- static:{name} -->{body}<!-- /static:{name} -->', src, count=1)
     return src
 
@@ -459,8 +460,15 @@ def main(argv=None):
         for line in str(e).splitlines():
             print('  ' + line, file=sys.stderr)
         return 1
+    try:
+        procs = build_processes.load(build_processes.DATA)
+    except build_processes.ContractError as e:
+        print(f'build_masthead: {build_processes.DATA.name} breaks the processes contract (ADR-0059):', file=sys.stderr)
+        for line in str(e).splitlines():
+            print('  ' + line, file=sys.stderr)
+        return 1
     page = PAGE.read_text(encoding='utf-8')
-    new = put_blocks(page, doc, ck)
+    new = put_blocks(page, doc, ck, procs)
     sitemap = SITEMAP.read_text(encoding='utf-8')
     day = doc['updated']
     summary = (f'{plural(len(doc["seats"]), "seat")}, {plural(len(holders(doc)), "holder")}, house {doc["house"]}, updated {day}, '
