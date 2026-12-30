@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-15",
+ "updated": "2026-12-30",
  "source": "The public copy of the process register of the house: each process with its start, its end, the seat that runs it, and its KPIs. Edited by hand. A KPI with no record behind it says so and carries no number.",
  "states": {
   "in use": "the process runs on the work of the house today",
@@ -130,7 +130,7 @@
    "key": "staff-the-engagement",
    "name": "Staff the engagement",
    "start": "A contract has a start date.",
-   "end": "A named lead and a named stand-in hold the engagement.",
+   "end": "A named lead holds the engagement.",
    "lead": "chro",
    "with": [
     "ceo",
@@ -140,7 +140,7 @@
    "kpis": [
     {
      "name": "Engagements staffed before the start",
-     "what": "Share of engagements with a lead and a stand-in named before the first day.",
+     "what": "Share of engagements with the lead named before the first day.",
      "measured": false,
      "source": null
     }
