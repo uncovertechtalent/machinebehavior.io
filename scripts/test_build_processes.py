@@ -35,6 +35,8 @@ BAD = {
     'measured as a word': (lambda p: p['kpis'][0].__setitem__('measured', 'no'), 'not true or false'),
     'source off the site': (lambda p: p['kpis'][1]['source'].__setitem__('url', 'https://example.com/'), 'root-absolute'),
     'source page missing': (lambda p: p['kpis'][1]['source'].__setitem__('url', '/no-such-page/'), 'no such page'),
+    'source anchor missing': (lambda p: p['kpis'][1]['source'].__setitem__('url', '/inside/#seat-nobody'), 'source anchor missing'),
+    'source dashboard tab missing': (lambda p: p['kpis'][1]['source'].__setitem__('url', '/inside/#dashboards/nothing'), 'source anchor missing'),
 }
 
 

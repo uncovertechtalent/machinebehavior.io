@@ -7,8 +7,8 @@ status: accepted
 created: 2026-12-15
 labels: adr, decision, inside, seats, processes, kpi
 owner: Stefan Coetzee
-reviewed: 2026-12-15
-review_by: 2027-03-15
+reviewed: 2026-12-30
+review_by: 2027-03-30
 type: explanation
 ---
 ## Context

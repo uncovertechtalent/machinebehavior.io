@@ -44,6 +44,14 @@ class ContractError(ValueError):
     pass
 
 
+def has_anchor(html, frag):
+    """True when the page holds the anchor: an id, or for dashboards/<tab> the tab key in a data-dashes list."""
+    if frag.startswith('dashboards/'):
+        tab = frag.split('/', 1)[1]
+        return any(tab in keys.split(',') for keys in re.findall(r'\sdata-dashes="([^"]*)"', html))
+    return re.search(rf'\sid="{re.escape(frag)}"', html) is not None
+
+
 def check(doc):
     """The contract errors of a parsed processes.json, in order; empty when it conforms."""
     bm, errs = _bm(), []
@@ -102,8 +110,13 @@ def check(doc):
                 bm._text(src['label'], bm.NAME_RX, f'{kw}.source.label', errs)
                 if not (isinstance(src['url'], str) and URL_RX.fullmatch(src['url'])):
                     errs.append(f'{kw}.source.url: not a root-absolute path on this site')
-                elif not (ROOT / src['url'].split('#')[0].strip('/') / 'index.html').is_file():
-                    errs.append(f'{kw}.source.url: no such page')
+                else:
+                    path, _, frag = src['url'].partition('#')
+                    page = ROOT / path.strip('/') / 'index.html'
+                    if not page.is_file():
+                        errs.append(f'{kw}.source.url: no such page')
+                    elif frag and not has_anchor(page.read_text(encoding='utf-8'), frag):
+                        errs.append(f'{kw}.source.url: source anchor missing: {src["url"]}')
     return errs
 
 
